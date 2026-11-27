@@ -16,6 +16,7 @@ let UPG_RAF = 0;
 let UPG_TIMER = 0;
 let UPG_PENDING = null;
 const upg = {sourceUid:null, mult:2, targetKey:null, srcPage:0, tgtPage:0, pickMode:"src", busy:false};
+let upgHistory = [];
 
 /* Szansa maleje wykładniczo z mnożnikiem: 2×≈56%, 5×≈30%, 10×≈17%, 100×≈4%. */
 function upgChance(mult){
@@ -103,6 +104,8 @@ function renderUpgrader(){
   if(upg.tgtPage*UPG_PAGE >= targets.length) upg.tgtPage = Math.max(0, Math.floor((targets.length-1)/UPG_PAGE));
   const pct = src && target ? upgChance(upg.mult) : 0;
   const realMult = src && target ? (target.value/Math.max(1,src.value)) : 0;
+  const ev = src && target ? Math.round(100 * (pct/100) * target.value / Math.max(1,src.value)) : 0;
+  const risk = !src || !target ? {k:"none",n:"WYBIERZ SKIN"} : pct >= 50 ? {k:"safe",n:"BEZPIECZNY"} : pct >= 20 ? {k:"mid",n:"ŚREDNI"} : {k:"extreme",n:"EKSTREMALNY"};
 
   const list = upg.pickMode === "tgt"
     ? (!src ? "" : targets.slice(upg.tgtPage*UPG_PAGE, upg.tgtPage*UPG_PAGE+UPG_PAGE)
@@ -112,6 +115,9 @@ function renderUpgrader(){
   const listEmpty = upg.pickMode === "tgt"
     ? (!src ? "Najpierw wybierz skin źródłowy." : "Brak celów — zmień mnożnik.")
     : "Ekwipunek jest pusty — najpierw otwórz skrzynkę.";
+  const historyHTML = upgHistory.length
+    ? upgHistory.slice(0,6).map(h=>`<span class="ug-hist ${h.ok?"ok":"bad"}" title="${esc(h.title)}"><b>${h.ok?"✅":"💥"}</b> ×${h.mult}<small>${esc(h.name)}</small></span>`).join("")
+    : `<span class="ug-hist-empty">Brak prób w tej sesji — pierwszy upgrade pojawi się tutaj.</span>`;
 
   body.innerHTML = `
     <div class="cc-head ug-head">
@@ -121,7 +127,7 @@ function renderUpgrader(){
       </div>
       <span class="tag">${us.done ? us.done+" prób · "+us.wins+"✔ / "+us.losses+"✖ · ×"+us.bestMult : "NOWY SYSTEM"}</span>
     </div>
-    <p class="muted ug-desc">Wybierz skin i mnożnik. <b>Wygrana</b> daje skin docelowy, <b>porażka</b> niszczy przedmiot. Im wyższy mnożnik, tym mniejsza szansa.</p>
+    <p class="muted ug-desc">Wybierz skin i mnożnik. <b>Wygrana</b> daje skin docelowy, <b>porażka</b> niszczy przedmiot. Im wyższy mnożnik, tym mniejsza szansa. Przycisk <b>🎯 Auto</b> dobierze cel najbliższy wybranemu mnożnikowi, a pasek niżej pokaże realną szansę i oczekiwany zwrot.</p>
 
     <div class="ug-top">
       <div class="ug-left">
@@ -136,17 +142,19 @@ function renderUpgrader(){
       </div>
 
       <div class="ug-gauge" id="upgGauge">
-        <div class="ug-ring" style="--pct:${pct}">
+        <div class="ug-ring" style="--pct:${pct};--arc:${pct>=50?"#22c55e":pct>=20?"#fbbf24":"#ef4444"}">
+          <span class="ug-ticks" aria-hidden="true"></span>
           <span class="ug-ring-arc"></span>
           <div class="ug-ring-in"><b id="upgChance">${pct?pct+"%":"—"}</b><small>WIN CHANCE</small></div>
         </div>
+        <div class="ug-risk ${risk.k}" id="upgRisk">${risk.n}</div>
         <div class="ug-mult">×${upg.mult} <span>mnożnik</span></div>
         <div class="ug-real" id="upgMult">${realMult?"×"+realMult.toFixed(2):"—"}</div>
         <div class="ug-arrow">➜</div>
       </div>
 
       <div class="ug-right">
-        <div class="ug-label">SKIN DOCELOWY <button class="ug-mini-btn" data-upg-pick="tgt">Zmień</button></div>
+        <div class="ug-label">SKIN DOCELOWY <span class="ug-label-actions"><button class="ug-mini-btn" data-upg-auto="1" title="Dobierz cel najbliższy wybranemu mnożnikowi">🎯 Auto</button><button class="ug-mini-btn" data-upg-pick="tgt">Zmień</button></span></div>
         <div class="ug-right-box">
           ${target ? upgItemCard(target, "CEL") : `<div class="ug-empty-slot">?</div>`}
         </div>
@@ -154,7 +162,17 @@ function renderUpgrader(){
       </div>
     </div>
 
+    <div class="ug-facts">
+      <div><span>Szansa</span><b>${pct?pct+"%":"—"}</b></div>
+      <div><span>Realny mnożnik</span><b>${realMult?"×"+realMult.toFixed(2):"—"}</b></div>
+      <div><span>Wartość celu</span><b>${target?"🪙 "+fmtShort(target.value):"—"}</b></div>
+      <div><span>Oczekiwany zwrot</span><b>${src&&target?ev+"%":"—"}</b></div>
+    </div>
+
     <div class="ug-feedback" id="upgFeedback" aria-live="assertive"></div>
+
+    <div class="ug-history-head"><b>Ostatnie próby</b><span>sesja</span></div>
+    <div class="ug-history" id="upgHistory">${historyHTML}</div>
 
     <div class="ug-pick-head">
       <b>${upg.pickMode==="tgt"?"Wybierz skin docelowy":"Wybierz skin z ekwipunku"}</b>
@@ -246,6 +264,8 @@ function upgFinalize(src, target, success){
   stats.done++;
   stats.spent += numFrom(src.value);
   stats.bestMult = Math.max(numFrom(stats.bestMult), success ? upg.mult : 0);
+  upgHistory.unshift({ok:success, mult:upg.mult, name:src.n, title:src.w+" · "+src.n+" → "+target.w+" · "+target.n});
+  upgHistory = upgHistory.slice(0,8);
   if(success){
     stats.wins++;
     const item = {
@@ -268,8 +288,8 @@ function upgFinalize(src, target, success){
   if(fb){
     fb.className = "ug-feedback "+(success?"win":"lose");
     fb.innerHTML = success
-      ? `<div class="ug-fb-ico">✅</div><div><b>SUKCES!</b><span>${esc(src.w)} · ${esc(src.n)} → ${esc(target.w)} · ${esc(target.n)} · 🪙 ${fmtShort(target.value)}</span></div>`
-      : `<div class="ug-fb-ico">💥</div><div><b>PORAŻKA</b><span>${esc(src.w)} · ${esc(src.n)} został zniszczony. Szansa wynosiła ${upgChance(upg.mult)}%.</span></div>`;
+      ? `<div class="ug-fb-ico">✅</div><div><b>SUKCES!</b><span>${esc(src.w)} · ${esc(src.n)} → ${esc(target.w)} · ${esc(target.n)} · 🪙 ${fmtShort(target.value)}</span>${fl("win")}</div>`
+      : `<div class="ug-fb-ico">💥</div><div><b>PORAŻKA</b><span>${esc(src.w)} · ${esc(src.n)} został zniszczony. Szansa wynosiła ${upgChance(upg.mult)}%.</span>${fl("loss")}</div>`;
   }
   toast(success
     ? "⚗️ <b>Upgrade udany!</b> Nowy skin: "+esc(target.n)
@@ -289,6 +309,17 @@ function runUpgrade(){
 const upgView = document.getElementById("upgPanel");
 if(upgView) upgView.addEventListener("click", e=>{
   if(upg.busy) return;
+  const auto = e.target.closest("[data-upg-auto]");
+  if(auto){
+    const src = upgSource();
+    if(!src){ toast("Najpierw wybierz skin źródłowy.", "bad"); return; }
+    const list = upgTargets(src);
+    if(!list.length){ toast("Brak pasujących celów — zmień mnożnik.", "bad"); return; }
+    const ideal = src.value * upg.mult;
+    const best = list.slice().sort((a,b)=>Math.abs(a.value-ideal)-Math.abs(b.value-ideal))[0];
+    upg.targetKey = best.key; upg.tgtPage = 0;
+    sfxCoin(); renderUpgrader(); return;
+  }
   const pk = e.target.closest("[data-upg-pick]");
   if(pk){
     upg.pickMode = pk.dataset.upgPick === "tgt" ? "tgt" : "src";

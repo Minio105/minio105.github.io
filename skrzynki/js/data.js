@@ -1589,146 +1589,184 @@ const ULTRA_CASES = [
                   ["M4A4","Granica Wszechświata","rifle"]],
       special:   [["Karambit","Omega","knife"],["Nóż Motylkowy","Absolut","knife"],
                   ["Nóż Talon","Ostateczny","knife"],["Bayonet","Koniec","knife"],
-                  ["Nóż Skeleton","Punkt Zero","knife"]] } }
+                  ["Nóż Skeleton","Punkt Zero","knife"]] } },
+
+  { id:"finality", name:"Skrzynka Ostateczności", price:5e16, color:"#ef4444", icon:"⛔", ultra:true,
+    sub:"Pięćdziesiąt kwadrylionów monet. Tu kończy się zwykła skala.",
+    odds:{mil:.0002, restricted:.080, classified:.300, covert:.6113, special:.0085},
+    items:{
+      mil:       [["MP9","Ostatni Kadr","smg"],["P250","Kres","pistol"],["Galil AR","Finalność","rifle"],
+                  ["Nova","Epilog","shotgun"],["Tec-9","Zamknięcie","pistol"],["MAC-10","Nieuchronność","smg"]],
+      restricted:[["AK-47","Ostateczny Werdykt","rifle"],["AWP","Linia Końca","awp"],
+                  ["M4A1-S","Ostatni Rozdział","rifle"],["USP-S","Pieczęć Końca","pistol"]],
+      classified:[["AK-47","Pan Ostateczności","rifle"],["Desert Eagle","Sąd Ostateczny","pistol"],
+                  ["AWP","Poza Granicą","awp"],["P90","Koniec Czasu","smg"]],
+      covert:    [["AWP","Finalność","awp"],["AK-47","Ostatni Bastion","rifle"],
+                  ["M4A4","Nieodwracalność","rifle"]],
+      special:   [["Karambit","Finalność","knife"],["Nóż Motylkowy","Ostatni Kurs","knife"],
+                  ["Nóż Talon","Kres","knife"],["Bayonet","Epilog","knife"],
+                  ["Nóż Skeleton","Nieuchronność","knife"]] } },
+
+  { id:"hyperfinite", name:"Skrzynka Hipernieskończoności", price:5e17, color:"#8b5cf6", icon:"♾️", ultra:true,
+    sub:"Pięćset kwadrylionów monet. Skala zaczyna się zaginać.",
+    odds:{mil:.0001, restricted:.060, classified:.270, covert:.6614, special:.0085},
+    items:{
+      mil:       [["MP9","Hiper","smg"],["P250","Nieskończony Początek","pistol"],["Galil AR","Skala","rifle"],
+                  ["Nova","Wielokroć","shotgun"],["Tec-9","Bez Granic","pistol"],["MAC-10","Nieskończony","smg"]],
+      restricted:[["AK-47","Hiperprzestrzeń","rifle"],["AWP","Horyzont Bez Końca","awp"],
+                  ["M4A1-S","Zagięcie","rifle"],["USP-S","Pętla","pistol"]],
+      classified:[["AK-47","Pan Hiper","rifle"],["Desert Eagle","Osobliwość","pistol"],
+                  ["AWP","Zagięcie Czasu","awp"],["P90","Fala Bez Końca","smg"]],
+      covert:    [["AWP","Hiper","awp"],["AK-47","Nieskończony","rifle"],
+                  ["M4A4","Hipermateria","rifle"]],
+      special:   [["Karambit","Hiper","knife"],["Nóż Motylkowy","Bez Granic","knife"],
+                  ["Nóż Talon","Zagięcie","knife"],["Bayonet","Nieskończoność","knife"],
+                  ["Nóż Skeleton","Skala","knife"]] } },
+
+  { id:"ultima", name:"Skrzynka Ultima", price:5e18, color:"#fbbf24", icon:"🌟", ultra:true,
+    sub:"Pięć kwintylionów monet. Ostatni cel, na który zbiera się naprawdę długo.",
+    odds:{mil:.00005, restricted:.040, classified:.240, covert:.71145, special:.0085},
+    items:{
+      mil:       [["MP9","Ultima","smg"],["P250","Ostatni Numer","pistol"],["Galil AR","Koniec Kresu","rifle"],
+                  ["Nova","Ostatni Dźwięk","shotgun"],["Tec-9","Zerowy Punkt","pistol"],["MAC-10","Ostateczność","smg"]],
+      restricted:[["AK-47","Absolutna Kres","rifle"],["AWP","Ostatnie Światło","awp"],
+                  ["M4A1-S","Koniec Wszechświata","rifle"],["USP-S","Ostatni Kurs","pistol"]],
+      classified:[["AK-47","Pan Wszystkiego","rifle"],["Desert Eagle","Ostateczna Pieczęć","pistol"],
+                  ["AWP","Poza Ostatnią Granicą","awp"],["P90","Szczyt","smg"]],
+      covert:    [["AWP","Ultima","awp"],["AK-47","Szczyt Wszechświata","rifle"],
+                  ["M4A4","Ostatnia Materia","rifle"]],
+      special:   [["Karambit","Ultima","knife"],["Nóż Motylkowy","Szczyt","knife"],
+                  ["Nóż Talon","Ostateczność","knife"],["Bayonet","Koniec","knife"],
+                  ["Nóż Skeleton","Punkt Zero","knife"]] } },
+
+  { id:"beyond", name:"Skrzynka Poza Granicą", price:5e22, color:"#f472b6", icon:"💫", ultra:true,
+    sub:"50 sekstylionów monet. 10 000× droższa niż Ultima — absolutny, długofalowy cel.",
+    odds:{mil:.00001, restricted:.020, classified:.180, covert:.79149, special:.0085},
+    items:{
+      mil:       [["MP9","Poza","smg"],["P250","Nieosiągalne","pistol"],["Galil AR","Hiper-skala","rifle"],
+                  ["Nova","Ostatni horyzont","shotgun"],["Tec-9","Zerowa granica","pistol"],["MAC-10","Bezmiar","smg"]],
+      restricted:[["AK-47","Transcendencja","rifle"],["AWP","Poza Wszechświatem","awp"],
+                  ["M4A1-S","Niewypowiedziane","rifle"],["USP-S","Kres Wszelki","pistol"]],
+      classified:[["AK-47","Pan Bezmiaru","rifle"],["Desert Eagle","Ostateczna Osobliwość","pistol"],
+                  ["AWP","Zagięcie Nieskończoności","awp"],["P90","Fala Ponad","smg"]],
+      covert:    [["AWP","Poza Granicą","awp"],["AK-47","Bezmiar","rifle"],
+                  ["M4A4","Ostatnia Nieskończoność","rifle"]],
+      special:   [["Karambit","Poza","knife"],["Nóż Motylkowy","Bezmiar","knife"],
+                  ["Nóż Talon","Transcendencja","knife"],["Bayonet","Ostatni Horyzont","knife"],
+                  ["Nóż Skeleton","Zerowa Granica","knife"]] } },
+
+  { id:"apex", name:"Skrzynka Apeksu", price:5e23, color:"#22d3ee", icon:"🔺", ultra:true,
+    sub:"500 sekstylionów monet. Szczyt, z którego widać wszystko poniżej.",
+    odds:{mil:.000008, restricted:.015, classified:.150, covert:.826492, special:.0085},
+    items:{
+      mil:       [["MP9","Apeks","smg"],["P250","Szczyt","pistol"],["Galil AR","Wierzchołek","rifle"],
+                   ["Nova","Ostatni Krok","shotgun"],["Tec-9","Zenit","pistol"],["MAC-10","Ponad","smg"]],
+      restricted:[["AK-47","Apeks","rifle"],["AWP","Szczytowa Linia","awp"],
+                   ["M4A1-S","Wysokość","rifle"],["USP-S","Ostatni Stopień","pistol"]],
+      classified:[["AK-47","Pan Szczytu","rifle"],["Desert Eagle","Apeks","pistol"],
+                   ["AWP","Ponad Chmurami","awp"],["P90","Wznoszenie","smg"]],
+      covert:    [["AWP","Apeks","awp"],["AK-47","Wierzchołek","rifle"],
+                   ["M4A4","Ostatni Szczyt","rifle"]],
+      special:   [["Karambit","Apeks","knife"],["Nóż Motylkowy","Szczyt","knife"],
+                   ["Nóż Talon","Wierzchołek","knife"],["Bayonet","Zenit","knife"],
+                   ["Nóż Skeleton","Ponad","knife"]] } },
+
+  { id:"zenith", name:"Skrzynka Zenitu", price:5e24, color:"#818cf8", icon:"🌠", ultra:true,
+    sub:"5 septylionów monet. Punkt, w którym skala przestaje mieć znaczenie.",
+    odds:{mil:.000006, restricted:.012, classified:.120, covert:.859494, special:.0085},
+    items:{
+      mil:       [["MP9","Zenit","smg"],["P250","Niebo","pistol"],["Galil AR","Góra","rifle"],
+                   ["Nova","Ostatni Promień","shotgun"],["Tec-9","Fiolet","pistol"],["MAC-10","Astral","smg"]],
+      restricted:[["AK-47","Zenit","rifle"],["AWP","Linia Nieba","awp"],
+                   ["M4A1-S","Gwiaździsta","rifle"],["USP-S","Ostatni Blask","pistol"]],
+      classified:[["AK-47","Pan Zenitu","rifle"],["Desert Eagle","Gwiazda","pistol"],
+                   ["AWP","Ponad Gwiazdami","awp"],["P90","Orbita","smg"]],
+      covert:    [["AWP","Zenit","awp"],["AK-47","Niebo","rifle"],
+                   ["M4A4","Gwiaździsta Materia","rifle"]],
+      special:   [["Karambit","Zenit","knife"],["Nóż Motylkowy","Gwiazda","knife"],
+                   ["Nóż Talon","Niebo","knife"],["Bayonet","Orbita","knife"],
+                   ["Nóż Skeleton","Astral","knife"]] } },
+
+  { id:"paradox", name:"Skrzynka Paradoksu", price:5e25, color:"#f472b6", icon:"🌀", ultra:true,
+    sub:"50 septylionów monet. Prawdopodobieństwo zaczyna się zachowywać dziwnie.",
+    odds:{mil:.000004, restricted:.009, classified:.100, covert:.882496, special:.0085},
+    items:{
+      mil:       [["MP9","Paradoks","smg"],["P250","Sprzeczność","pistol"],["Galil AR","Pętla","rifle"],
+                   ["Nova","Odwrotność","shotgun"],["Tec-9","Dylemat","pistol"],["MAC-10","Antymateria","smg"]],
+      restricted:[["AK-47","Paradoks","rifle"],["AWP","Sprzeczna Linia","awp"],
+                   ["M4A1-S","Pętla Czasu","rifle"],["USP-S","Odbicie","pistol"]],
+      classified:[["AK-47","Pan Paradoksu","rifle"],["Desert Eagle","Dylemat","pistol"],
+                   ["AWP","Ponad Prawdą","awp"],["P90","Anty Fala","smg"]],
+      covert:    [["AWP","Paradoks","awp"],["AK-47","Sprzeczność","rifle"],
+                   ["M4A4","Pętla","rifle"]],
+      special:   [["Karambit","Paradoks","knife"],["Nóż Motylkowy","Dylemat","knife"],
+                   ["Nóż Talon","Odbicie","knife"],["Bayonet","Pętla","knife"],
+                   ["Nóż Skeleton","Antymateria","knife"]] } },
+
+  { id:"eternal", name:"Skrzynka Wieczności", price:5e26, color:"#fbbf24", icon:"👑", ultra:true,
+    sub:"500 septylionów monet. Ostatni cel na bardzo, bardzo długą grę.",
+    odds:{mil:.000002, restricted:.007, classified:.080, covert:.904498, special:.0085},
+    items:{
+      mil:       [["MP9","Wieczność","smg"],["P250","Nigdy","pistol"],["Galil AR","Zawsze","rifle"],
+                   ["Nova","Ostatni Wieki","shotgun"],["Tec-9","Bez Końca","pistol"],["MAC-10","Eternal","smg"]],
+      restricted:[["AK-47","Wieczność","rifle"],["AWP","Linia Wieczności","awp"],
+                   ["M4A1-S","Nieskończony","rifle"],["USP-S","Ostatni Raz","pistol"]],
+      classified:[["AK-47","Pan Wieczności","rifle"],["Desert Eagle","Zawsze","pistol"],
+                   ["AWP","Ponad Czasem","awp"],["P90","Fala Wieczna","smg"]],
+      covert:    [["AWP","Wieczność","awp"],["AK-47","Nigdy","rifle"],
+                   ["M4A4","Eternal","rifle"]],
+      special:   [["Karambit","Wieczność","knife"],["Nóż Motylkowy","Zawsze","knife"],
+                   ["Nóż Talon","Nigdy","knife"],["Bayonet","Eternal","knife"],
+                   ["Nóż Skeleton","Bez Końca","knife"]] } },
+
+  { id:"chasm", name:"Skrzynka Przepaści", price:5e29, color:"#0ea5e9", icon:"🕳️", ultra:true,
+    sub:"1 000× droższa niż Wieczność. Most pomiędzy skrajnie drogimi skrzynkami.",
+    odds:{mil:.0000015, restricted:.005, classified:.060, covert:.9264985, special:.0085},
+    items:{
+      mil:       [["MP9","Otchłań","smg"],["P250","Głębia","pistol"],["Galil AR","Ciemność","rifle"],
+                   ["Nova","Bez Dna","shotgun"],["Tec-9","Mrok","pistol"],["MAC-10","Cisza","smg"]],
+      restricted:[["AK-47","Otchłań","rifle"],["AWP","Czarna Linia","awp"],
+                   ["M4A1-S","Głębia","rifle"],["USP-S","Ostatni Szept","pistol"]],
+      classified:[["AK-47","Pan Otchłani","rifle"],["Desert Eagle","Bez Dna","pistol"],
+                   ["AWP","Ponad Mrokiem","awp"],["P90","Fala Głębin","smg"]],
+      covert:    [["AWP","Otchłań","awp"],["AK-47","Ciemność","rifle"],
+                   ["M4A4","Głębia","rifle"]],
+      special:   [["Karambit","Otchłań","knife"],["Nóż Motylkowy","Mrok","knife"],
+                   ["Nóż Talon","Bez Dna","knife"],["Bayonet","Cisza","knife"],
+                   ["Nóż Skeleton","Głębia","knife"]] } },
+
+  { id:"absolute", name:"Skrzynka Absolutu", price:5e32, color:"#f43f5e", icon:"💎", ultra:true,
+    sub:"1 000 000× droższa niż Wieczność. Ostatni, absolutny cel na bardzo długą grę.",
+    odds:{mil:.000001, restricted:.004, classified:.050, covert:.937499, special:.0085},
+    items:{
+      mil:       [["MP9","Absolut","smg"],["P250","Koniec Wszystkiego","pistol"],["Galil AR","Ostatnia Granica","rifle"],
+                   ["Nova","Zerowy Punkt","shotgun"],["Tec-9","Bezpowrotnie","pistol"],["MAC-10","Absolutny","smg"]],
+      restricted:[["AK-47","Absolut","rifle"],["AWP","Linia Absolutu","awp"],
+                   ["M4A1-S","Ostatnia Granica","rifle"],["USP-S","Kres Kresu","pistol"]],
+      classified:[["AK-47","Pan Absolutu","rifle"],["Desert Eagle","Ostatnia Prawda","pistol"],
+                   ["AWP","Ponad Wszystkim","awp"],["P90","Fala Absolutna","smg"]],
+      covert:    [["AWP","Absolut","awp"],["AK-47","Bezpowrotnie","rifle"],
+                   ["M4A4","Ostatnia Granica","rifle"]],
+      special:   [["Karambit","Absolut","knife"],["Nóż Motylkowy","Kres Kresu","knife"],
+                   ["Nóż Talon","Ostatnia Prawda","knife"],["Bayonet","Absolut","knife"],
+                   ["Nóż Skeleton","Bezpowrotnie","knife"]] } },
+
+  { id:"omni", name:"Skrzynka Wszechmocy", price:5e38, color:"#facc15", icon:"👁️", ultra:true,
+    sub:"1 000 000× droższa niż Absolut. Ostatni cel, którego nie da się kupić bez cierpliwości.",
+    odds:{mil:.0000005, restricted:.003, classified:.040, covert:.9484995, special:.0085},
+    items:{
+      mil:       [["MP9","Wszechmoc","smg"],["P250","Ostatnie Słowo","pistol"],["Galil AR","Ponad Wszystko","rifle"],
+                   ["Nova","Koniec Prawa","shotgun"],["Tec-9","Nieuchronne","pistol"],["MAC-10","Ostatni Segment","smg"]],
+      restricted:[["AK-47","Wszechmoc","rifle"],["AWP","Linia Wszechmocy","awp"],
+                   ["M4A1-S","Ponad Granicą","rifle"],["USP-S","Ostateczny Kurs","pistol"]],
+      classified:[["AK-47","Pan Wszechmocy","rifle"],["Desert Eagle","Ostatnie Słowo","pistol"],
+                   ["AWP","Ponad Wszystkim","awp"],["P90","Fala Wszechmocy","smg"]],
+      covert:    [["AWP","Wszechmoc","awp"],["AK-47","Ponad Wszystko","rifle"],
+                   ["M4A4","Ostatni Segment","rifle"]],
+      special:   [["Karambit","Wszechmoc","knife"],["Nóż Motylkowy","Ostateczny Kurs","knife"],
+                   ["Nóż Talon","Nieuchronne","knife"],["Bayonet","Ponad Granicą","knife"],
+                   ["Nóż Skeleton","Koniec Prawa","knife"]] } }
 ];
-
-/* =======================================================================
-   1a9. 🌌 SKRZYNKI KOSMICZNE — 1 Qd → Qn → Sx → Sp → O → N → D → ... → Qid
-   Dwanaście skrzynek z cenami od 1e15 do 1e48. Oznaczone ultra:true, więc
-   trafiają do kategorii „Specjalne” i dostają ultrastył. Im wyższa skala,
-   tym lepsze szanse (mniej Mil-Spec, więcej Covert i noży).
-   ======================================================================= */
-const COSMIC_UNITS = [
-  {id:"cos_qd",  word:"Kwadrylion",      name:"Kwadryliona",      price:1e15, color:"#a855f7", icon:"🔷", sub:"Jeden kwadrylion monet. Tu zaczyna się prawdziwa skala."},
-  {id:"cos_qn",  word:"Kwintylion",      name:"Kwintyliona",      price:1e18, color:"#6366f1", icon:"💠", sub:"Kwintylion monet. Liczba przestaje mieć sens."},
-  {id:"cos_sx",  word:"Sekstylion",      name:"Sekstyliona",      price:1e21, color:"#22d3ee", icon:"🌀", sub:"Sekstylion monet. Skala przekracza wyobrażenie."},
-  {id:"cos_sp",  word:"Septylion",       name:"Septyliona",       price:1e24, color:"#14b8a6", icon:"🧿", sub:"Septylion monet. Siedem wymiarów portfela."},
-  {id:"cos_oct", word:"Oktylion",        name:"Oktyliona",        price:1e27, color:"#f59e0b", icon:"🔶", sub:"Oktylion monet. Ósmy krąg ekstazy."},
-  {id:"cos_non", word:"Nonylion",        name:"Nonyliona",        price:1e30, color:"#ec4899", icon:"🔮", sub:"Nonylion monet. Dziewięć otchłani w jednym depozycie."},
-  {id:"cos_dec", word:"Decylion",        name:"Decyliona",        price:1e33, color:"#ef4444", icon:"⭕", sub:"Decylion monet. Dziesięć pieczęci pęka naraz."},
-  {id:"cos_ud",  word:"Undecylion",      name:"Undecyliona",      price:1e36, color:"#84cc16", icon:"🟢", sub:"Undecylion monet. Jedenasty poziom ezoteryki."},
-  {id:"cos_dd",  word:"Duodecylion",     name:"Duodecyliona",     price:1e39, color:"#38bdf8", icon:"🔵", sub:"Duodecylion monet. Dwanaście niebios na wagę złota."},
-  {id:"cos_td",  word:"Tridecylion",     name:"Tridecyliona",     price:1e42, color:"#fbbf24", icon:"🟡", sub:"Tridecylion monet. Trzynasty tron, trzynasty wyrok."},
-  {id:"cos_qad", word:"Kwadrydecylion",  name:"Kwadrydecyliona",  price:1e45, color:"#f472b6", icon:"🟣", sub:"Kwadrydecylion monet. Metryka wszechświata się łamie."},
-  {id:"cos_qid", word:"Kwintadecylion",  name:"Kwintadecyliona",  price:1e48, color:"#e2e8f0", icon:"⚪", sub:"Kwintadecylion monet. Ostatni liczbowy horyzont."}
-];
-
-/* Wspólny zestaw kształtów — każda skrzynka dostaje własny przedrostek,
-   więc nazwy skinów nie kolidują ani ze sobą, ani ze starymi skrzynkami. */
-const COSMIC_ITEMS = {
-  mil:       [["MP9","Pył","smg"],["P250","Moneta","pistol"],["Galil AR","Rdzeń","rifle"],
-              ["Nova","Cień","shotgun"],["Tec-9","Iskra","pistol"]],
-  restricted:[["AK-47","Korona","rifle"],["AWP","Horyzont","awp"],["M4A1-S","Sygil","rifle"],
-              ["USP-S","Pieczęć","pistol"],["AUG","Węzeł","rifle"],["MP7","Efekt","smg"]],
-  classified:[["AK-47","Oko","rifle"],["AWP","Zwierciadło","awp"],["M4A4","Rzeczywistość","rifle"],
-              ["P90","Fala","smg"],["R8 Revolver","Klucz","revolver"]],
-  covert:    [["AWP","Sąd","awp"],["AK-47","Niezniszczalny","rifle"],["M4A1-S","Prawo","rifle"],
-              ["Desert Eagle","Wyrok","pistol"]],
-  special:   [["Karambit","Ostrze","knife"],["Nóż Motylkowy","Skrzydło","knife"],
-              ["Nóż Talon","Klimat","knife"],["Bayonet","Punkt","knife"],["Nóż Skeleton","Forma","knife"]]
-};
-
-const COSMIC_CASES = COSMIC_UNITS.map((u,i)=>{
-  const r6 = x => Math.round(x*1e6)/1e6;
-  const mil        = r6(0.0004  - 0.000025*i);
-  const restricted = r6(0.12    - 0.004*i);
-  const classified = r6(0.34    - 0.008*i);
-  const special    = r6(0.0085  + 0.00025*i);
-  const covert     = r6(1 - (mil+restricted+classified+special));
-  const items = {};
-  for(const t of ["mil","restricted","classified","covert","special"]){
-    items[t] = COSMIC_ITEMS[t].map(([w,n,art])=>[w, u.word+" "+n, art]);
-  }
-  return {
-    id:u.id, name:"Skrzynka "+u.name, price:u.price, color:u.color, icon:u.icon,
-    ultra:true, cosmic:true, sub:u.sub,
-    odds:softNerfOdds({mil, restricted, classified, covert, special}),
-    items
-  };
-});
-
-/* =======================================================================
-   1a9b. 🌌 MIĘDZY 1 Qn A 1 Sx — nierówno rozstawione przystanki
-   Luka 1e18 → 1e21 była zbyt duża. Sześć skrzynek z cenami 10/35/50/
-   120/250/600 Qn. Szanse celowo nie rosną równomiernie — część jest
-   „dobra”, część tylko droższa.
-   ======================================================================= */
-const COSMIC_MID_UNITS = [
-  {id:"cos_mid10",  word:"10 Qn",  name:"10 Qn",  price:10e18,  color:"#8b5cf6", icon:"🔸", sub:"Dziesięć kwintylionów. Mały krok przed sekstylionem.",
-   odds:{mil:.00036, restricted:.112, classified:.332, covert:.54664, special:.009}},
-  {id:"cos_mid35",  word:"35 Qn",  name:"35 Qn",  price:35e18,  color:"#c084fc", icon:"🔹", sub:"Trzydzieści pięć kwintylionów. Szansa bywa kapryśna.",
-   odds:{mil:.00020, restricted:.095, classified:.310, covert:.58230, special:.0125}},
-  {id:"cos_mid50",  word:"50 Qn",  name:"50 Qn",  price:50e18,  color:"#a78bfa", icon:"🔺", sub:"Pięćdziesiąt kwintylionów. Droższa, nie zawsze lepsza.",
-   odds:{mil:.00030, restricted:.130, classified:.360, covert:.50270, special:.007}},
-  {id:"cos_mid120", word:"120 Qn", name:"120 Qn", price:120e18, color:"#818cf8", icon:"🔻", sub:"Sto dwadzieścia kwintylionów. Tu już robi się przyzwoicie.",
-   odds:{mil:.00015, restricted:.080, classified:.290, covert:.61585, special:.014}},
-  {id:"cos_mid250", word:"250 Qn", name:"250 Qn", price:250e18, color:"#6366f1", icon:"🟦", sub:"Dwieście pięćdziesiąt kwintylionów. Pół drogi do sekstylionu.",
-   odds:{mil:.00028, restricted:.105, classified:.330, covert:.55672, special:.008}},
-  {id:"cos_mid600", word:"600 Qn", name:"600 Qn", price:600e18, color:"#4f46e5", icon:"🟪", sub:"Sześćset kwintylionów. Ostatni przystanek przed 1 Sx.",
-   odds:{mil:.00010, restricted:.065, classified:.260, covert:.65890, special:.016}}
-];
-
-const COSMIC_MID_CASES = COSMIC_MID_UNITS.map(u=>{
-  const items = {};
-  for(const t of ["mil","restricted","classified","covert","special"]){
-    items[t] = COSMIC_ITEMS[t].map(([w,n,art])=>[w, u.word+" "+n, art]);
-  }
-  return {
-    id:u.id, name:"Skrzynka "+u.name, price:u.price, color:u.color, icon:u.icon,
-    ultra:true, cosmic:true, sub:u.sub, odds:softNerfOdds(u.odds), items
-  };
-});
-
-/* =======================================================================
-   1a9c. 🌉 MOSTY CENOWE — po 10× i 100× między każdymi dwoma jednostkami
-   Skoki 1 Qd → 1 Qn → 1 Sx → ... były za duże. Teraz zawsze jest krok
-   pośredni. Szanse znów krążą — nie każdy most jest „dobry”.
-   ======================================================================= */
-const COSMIC_SYM = {
-  cos_qd:"Qd", cos_qn:"Qn", cos_sx:"Sx", cos_sp:"Sp",
-  cos_oct:"O", cos_non:"N", cos_dec:"D", cos_ud:"Ud",
-  cos_dd:"Dd", cos_td:"Td", cos_qad:"Qad", cos_qid:"Qid"
-};
-const COSMIC_STEP_ODDS = [
-  {mil:.00032, restricted:.105, classified:.325, covert:.55938, special:.0103},
-  {mil:.00022, restricted:.090, classified:.300, covert:.59828, special:.0115},
-  {mil:.00030, restricted:.125, classified:.350, covert:.51420, special:.0105},
-  {mil:.00018, restricted:.075, classified:.280, covert:.62432, special:.0205},
-  {mil:.00026, restricted:.110, classified:.330, covert:.54824, special:.0115},
-  {mil:.00014, restricted:.085, classified:.295, covert:.60836, special:.0115}
-];
-const COSMIC_STEP_COLORS = ["#a855f7","#6366f1","#22d3ee","#14b8a6","#f59e0b","#ec4899","#ef4444","#84cc16","#38bdf8","#fbbf24","#f472b6","#e2e8f0"];
-const COSMIC_STEP_ICONS  = ["🔸","🔹","🔺","🔻","🟦","🟪","🟩","🟨","🟧","🟥","⬛","⬜"];
-
-const COSMIC_STEP_UNITS = [];
-for(let i=0;i<COSMIC_UNITS.length-1;i++){
-  const lo = COSMIC_UNITS[i], sym = COSMIC_SYM[lo.id], key = lo.id.replace(/^cos_/,"");
-  /* 10 Qn już istnieje w COSMIC_MID_UNITS — dokładamy tylko 100 Qn. */
-  const steps = lo.id === "cos_qn" ? [100] : [10,100];
-  for(const m of steps){
-    const j = COSMIC_STEP_UNITS.length;
-    COSMIC_STEP_UNITS.push({
-      id:"cos_step_"+key+m,
-      word:m+" "+sym,
-      name:m+" "+sym,
-      price:lo.price*m,
-      color:COSMIC_STEP_COLORS[j%COSMIC_STEP_COLORS.length],
-      icon:COSMIC_STEP_ICONS[j%COSMIC_STEP_ICONS.length],
-      sub:m+" "+sym+". Krok pośredni przed następną jednostką.",
-      odds:COSMIC_STEP_ODDS[j%COSMIC_STEP_ODDS.length]
-    });
-  }
-}
-const COSMIC_STEP_CASES = COSMIC_STEP_UNITS.map(u=>{
-  const items = {};
-  for(const t of ["mil","restricted","classified","covert","special"]){
-    items[t] = COSMIC_ITEMS[t].map(([w,n,art])=>[w, u.word+" "+n, art]);
-  }
-  return {
-    id:u.id, name:"Skrzynka "+u.name, price:u.price, color:u.color, icon:u.icon,
-    ultra:true, cosmic:true, sub:u.sub, odds:softNerfOdds(u.odds), items
-  };
-});
 
 /* =======================================================================
    1a8. 🎟️ LIMITOWANE SKRZYNKI EVENTOWE
@@ -1814,9 +1852,40 @@ const EVENT_CASES = [
       special:   [["Karambit","Sezonowy","knife"],["Nóż Motylkowy","Laur","knife"],["Nóż Talon","Mistrzowski","knife"],
                   ["Bayonet","Puchar","knife"]]
      } },
+  /* 🧠 BRAINROT — własne, oryginalne nazwy i grafiki z silnika broni.
+     Zero cudzych postaci, logo, muzyki i sloganów. Tylko klimat memów. */
+  { id:"ev_sahur", name:"Skrzynka Bębna Sahura", price:20000, color:"#a855f7", icon:"🥁",
+    eventOnly:true, noBattle:true, noAlbum:true,
+    sub:"Limitowana zdobycz z Inwazji Brainrotu. Rytm puka głośniej niż nos.",
+    odds:{mil:.550, restricted:.270, classified:.120, covert:.050, special:.010},
+    items:{
+      mil:       [["MP9","Bęben","smg"],["P250","Rytm","pistol"],["Galil AR","Sahur","rifle"],
+                  ["Nova","Pukacz","shotgun"],["Tec-9","Poranny","pistol"]],
+      restricted:[["AK-47","Głośny Rytm","rifle"],["AWP","Bęben Cienia","awp"],["M4A1-S","Sahur Nocą","rifle"],
+                  ["USP-S","Dzwon","pistol"],["AUG","Takt","rifle"]],
+      classified:[["AK-47","Pan Bębna","rifle"],["Desert Eagle","Wyrok Rytmu","pistol"],
+                  ["AWP","Sahur Prime","awp"],["P90","Kolęda","smg"]],
+      covert:    [["AWP","Ostatni Dźwięk","awp"],["AK-47","Rytm Sahura","rifle"],["M4A4","Głośniej","rifle"]],
+      special:   [["Karambit","Sahur","knife"],["Nóż Motylkowy","Bęben","knife"],["Nóż Talon","Poranny Rytm","knife"]]
+    } },
+
+  { id:"ev_67", name:"Skrzynka 67", price:15000, color:"#22d3ee", icon:"🧠",
+    eventOnly:true, noBattle:true, noAlbum:true,
+    sub:"Sześć-siedem. Bez sensu, ale z nagrodą. Limitowane na czas eventu.",
+    odds:{mil:.580, restricted:.260, classified:.105, covert:.045, special:.010},
+    items:{
+      mil:       [["MP9","Sześć","smg"],["P250","Siedem","pistol"],["Galil AR","Sześć-Siedem","rifle"],
+                  ["Nova","Liczba","shotgun"],["MAC-10","Cyfra","smg"]],
+      restricted:[["AK-47","Równe Siedem","rifle"],["AWP","Sześć Siódemek","awp"],["M4A1-S","Cyfrowy","rifle"],
+                  ["USP-S","Liczbowy","pistol"],["MP7","Parzysty","smg"]],
+      classified:[["AK-47","Pan Liczby","rifle"],["Desert Eagle","Siedem Praw","pistol"],
+                  ["AWP","Sześćdziesiąt","awp"],["P90","Rozdział","smg"]],
+      covert:    [["AWP","Wynik 67","awp"],["AK-47","Siedem Złotych","rifle"],["M4A4","Bez Sensu","rifle"]],
+      special:   [["Karambit","67","knife"],["Nóż Motylkowy","Siedem","knife"],["Nóż Talon","Sześć","knife"]]
+    } },
 ];
 
-CASES.push(...BOT_CASES, ...MEGA_CASES, ...ELITE_CASES, ...ULTRA_CASES, ...COSMIC_CASES, ...COSMIC_MID_CASES, ...COSMIC_STEP_CASES, ...EVENT_CASES);
+CASES.push(...BOT_CASES, ...MEGA_CASES, ...ELITE_CASES, ...ULTRA_CASES, ...EVENT_CASES);
 CASES.sort((a,b)=>a.price - b.price);
 
 /* który event świata daje którą limitowaną skrzynkę */
@@ -1827,7 +1896,13 @@ const EVENT_CASE_BY_EVENT = {
   lucky_hour:"ev_storm",
   event_night:"ev_storm",
   chaos:"ev_chaos",
-  admin_abuse:"ev_admin"
+  admin_abuse:"ev_admin",
+  brainrot:"ev_sahur",
+  brain67:"ev_67",
+  brain_sigma:"ev_sahur",
+  brain_ohio:"ev_67",
+  chill:"ev_67",
+  cosmos:"ev_gold", cosmos_mars:"ev_gold", cosmos_jupiter:"ev_gold", cosmos_saturn:"ev_gold", cosmos_neptune:"ev_gold"
 };
 function eventCaseForEvent(ev){
   const id = ev && (typeof ev === "string" ? ev : ev.id);
@@ -1983,8 +2058,9 @@ function oddsFor(c){
   const lvl = upLvl("luck");
   const kl  = upLvl("knives");
   const cl  = cloverOdds();
-  if(!lvl && !kl && !cl) return bo;
-  const ck = c.id+"|"+lvl+"|"+kl+"|"+(cl?"cl":"-");
+  const hot = typeof isCaseHot === "function" && isCaseHot(c.id);
+  if(!lvl && !kl && !cl && !hot) return bo;
+  const ck = c.id+"|"+lvl+"|"+kl+"|"+(cl?"cl":"-")+(hot?"|hot":"");
   if(ODDS_CACHE.has(ck)) return ODDS_CACHE.get(ck);
   const raw = {};
   let sum = 0;
@@ -1992,6 +2068,7 @@ function oddsFor(c){
     let p = (bo[t] || 0) * (1 + lvl*LUCK_STEP*TIER_LUCK[t]);
     if(t === "special" && kl) p *= (1 + kl*KNIFE_STEP);   // 🔪 Łowca Noży
     if(cl) p *= (1 + (CLOVER_BOOST[t] || 0));             // 🍀 przesuwa szanse w stronę dobrych dropów
+    if(hot && (t === "classified" || t === "covert" || t === "special" || t === "gloves" || t === "relic")) p *= 1.10; // 🔥 event skrzynki
     raw[t] = p; sum += p;
   }
   for(const t of TIERS) raw[t] /= sum;

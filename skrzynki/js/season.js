@@ -130,14 +130,13 @@ function seasonCheckMaster(){
     markDirty();
   }
 }
-function seasonMasterClaim(i){
+function seasonMasterClaim(i, quiet){
   if(!state.season || !state.season.masterUnlocked) return;
   const r = SEASON_MASTER_REWARDS[i];
   if(!r || !seasonReached(i) || state.season.master.indexOf(i)>=0) return;
   seasonGrant(r);
   state.season.master.push(i);
-  sfxCoin(); confetti(["#ffd54a","#ffffff"]);
-  toast("🛡️ <b>Karnet Mistrza · poziom "+(i+1)+":</b> "+seasonRewardText(r),"good");
+  if(!quiet){ sfxCoin(); confetti(["#ffd54a","#ffffff"]); toast("🛡️ <b>Karnet Mistrza · poziom "+(i+1)+":</b> "+seasonRewardText(r),"good"); }
   markDirty(); save({kind:"season"}); renderBalance(); renderInv(); renderShop(); renderSeason();
 }
 function seasonUnlockVip(){
@@ -151,13 +150,12 @@ function seasonUnlockVip(){
   toast("👑 <b>SEASON VIP AKTYWNY!</b> Kosmetyczne nagrody na wyższych poziomach.","good");
   markDirty(); save({kind:"season"}); renderBalance(); renderSeason();
 }
-function seasonVipClaim(i){
+function seasonVipClaim(i, quiet){
   if(!state.season || !state.season.vip) return;
   const r = SEASON_VIP_REWARDS[i];
   if(!r || !seasonReached(i) || state.season.vipClaimed.indexOf(i)>=0) return;
   state.season.vipClaimed.push(i);
-  sfxCoin(); confetti(["#ffd54a","#c084fc"]);
-  toast("👑 <b>Season VIP:</b> "+r.icon+" "+r.name,"good");
+  if(!quiet){ sfxCoin(); confetti(["#ffd54a","#c084fc"]); toast("👑 <b>Season VIP:</b> "+r.icon+" "+r.name,"good"); }
   markDirty(); save({kind:"season"}); renderSeason();
 }
 function seasonTier(i){ return SEASON_TIERS[i] || null; }
@@ -203,19 +201,18 @@ function seasonGrant(r){
     state.caseStock[r.id] = numFrom(state.caseStock[r.id]) + 1;
   }
 }
-function seasonClaim(i, track){
+function seasonClaim(i, track, quiet){
   const t = seasonTier(i);
   if(!t || !state.season) return;
   if(track === "premium" && !state.season.premiumUnlocked){
-    sfxErr(); toast("Najpierw odblokuj ścieżkę 💎 Premium.","bad"); return;
+    if(!quiet){ sfxErr(); toast("Najpierw odblokuj ścieżkę 💎 Premium.","bad"); } return;
   }
-  if(!seasonReached(i)){ sfxErr(); toast("Nie osiągnąłeś jeszcze tego poziomu.","bad"); return; }
-  if(seasonClaimed(i, track)){ sfxErr(); return; }
+  if(!seasonReached(i)){ if(!quiet){ sfxErr(); toast("Nie osiągnąłeś jeszcze tego poziomu.","bad"); } return; }
+  if(seasonClaimed(i, track)){ if(!quiet) sfxErr(); return; }
   const r = track === "premium" ? t.prem : t.free;
   seasonGrant(r);
   state.season[track].push(i);
-  sfxCoin(); confetti(["#22d3ee","#fbbf24","#ffffff"]);
-  toast("🏆 <b>Poziom "+t.lvl+" · "+(track === "premium" ? "Premium" : "Darmowy")+":</b> "+seasonRewardText(r),"good");
+  if(!quiet){ sfxCoin(); confetti(["#22d3ee","#fbbf24","#ffffff"]); toast("🏆 <b>Poziom "+t.lvl+" · "+(track === "premium" ? "Premium" : "Darmowy")+":</b> "+seasonRewardText(r),"good"); }
   markDirty(); save({kind:"season"});
   renderBalance(); renderInv(); renderShop(); renderSeason();
 }

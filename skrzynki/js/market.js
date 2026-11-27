@@ -80,7 +80,15 @@ const BULK_MAX_SAFE = 1000000;   // twardy sufit dla ekstremalnych kont (stabiln
 const BULK_STREAM_CHUNK = 5000;
 const BULK_COUNTS = [10, 100, 1000, 10000, "max"];
 const BULK_RESULT_CARDS = 24;
-function bulkUnit(c){ return Math.max(1, Math.round(c.price * (1 - bulkRate()))); }
+/* 📖 Pod-album skrzynki: po skompletowaniu daje −5% ceny tej skrzynki. */
+function albumCaseDiscount(caseId){
+  if(typeof albumDone !== "function" || !state.albumClaimed || !state.albumClaimed[caseId]) return 0;
+  return albumDone(caseId) ? 0.05 : 0;
+}
+function caseBuyPrice(c){ return Math.max(1, Math.round(c.price * (1 - albumCaseDiscount(c.id)))); }
+/* 🔥 Epic animacje skrzynek — opcjonalne, wyłączone domyślnie. */
+function epicCase(){ return !!(state.epicCaseAnim && !state.perfMode && !state.fast && !state.reduceMotion && state.uiAnim !== false); }
+function bulkUnit(c){ return Math.max(1, Math.round(caseBuyPrice(c) * (1 - bulkRate()))); }
 function bulkCost(c, n){
   if(c.botOnly) return 0;
   const useStock = Math.min(caseStock(c.id), Math.max(0, n|0));
@@ -189,7 +197,7 @@ function syncShopButtons(){
       else sb.remove();
     }
     const o1 = card.querySelector("[data-open]");
-    if(o1) o1.disabled = state.coins < c.price;
+    if(o1) o1.disabled = state.coins < caseBuyPrice(c);
     card.querySelectorAll("[data-open-bulk]").forEach(b=>{
       const raw = b.dataset.bulk;
       const stockNow = caseStock(c.id);
@@ -250,12 +258,12 @@ function renderShop(force){
   }
 
   grid.innerHTML = shopCases.map((c,i)=>{
-    const can = state.coins>=c.price;
+    const can = state.coins >= caseBuyPrice(c);
     const tier = caseTier(c);
     const st = caseStock(c.id);
     const aOn = !!autoOpen && autoOpen.id===c.id, aUnl = autoUnlocked();
     return `<div class="case-card tier-${tier}${c.mega?" mega":""}${c.elite?" elite":""}${c.ultra?" ultra":""}${c.eventOnly?" event":""} ${caseVisualClass(c)}" data-skin="${c.id}" style="--cc:${c.color};animation-delay:${i*70}ms" data-case="${c.id}" tabindex="0" role="group" aria-label="${esc(c.name)} — Enter otwiera">
-      <span class="case-tag">${c.troll ? "TROLL · JACKPOT" : c.eventOnly ? "EVENT · LIMITOWANA" : c.suitcase ? "🧳 WALIZKA · RZADKA" : c.cosmic ? "COSMIC · "+TIER_NAME[tier] : c.ultra ? "ULTRA · "+TIER_NAME[tier] : c.mega ? "MEGA · "+TIER_NAME[tier] : c.elite ? "ELITA · "+TIER_NAME[tier] : c.botOnly ? "Tylko u botów" : TIER_NAME[tier]}</span>
+      <span class="case-tag">${c.troll ? "TROLL · JACKPOT" : c.eventOnly ? "EVENT · LIMITOWANA" : c.suitcase ? "🧳 WALIZKA · RZADKA" : c.cosmic ? "COSMIC · "+TIER_NAME[tier] : c.ultra ? "ULTRA · "+TIER_NAME[tier] : c.mega ? "MEGA · "+TIER_NAME[tier] : c.elite ? "ELITA · "+TIER_NAME[tier] : c.botOnly ? "Tylko u botów" : TIER_NAME[tier]}${albumCaseDiscount(c.id) ? " · 📖 ALBUM −5%" : ""}${isCaseHot(c.id) ? ` · <span class="hot-badge" title="Jeszcze ${Math.ceil(hotCaseLeft(c.id)/60000)} min — +10% szansy na rzadki drop">🔥 DROP +10%</span>` : ""}</span>
       <div class="crate">
         <div class="deko back">${DEKO(5)}</div>
         <div class="halo"></div>
@@ -276,7 +284,7 @@ function renderShop(force){
       <div class="odds-legend">${oddsLegend(c)}</div>
       ${st?`<div class="stock-tag">📦 W zapasie: <b>${st}</b> ${plural(st,"skrzynka","skrzynki","skrzynek")} — otwarcie bez opłat</div>`:""}
       <div class="price-row">
-        <span class="price" title="${c.eventOnly ? "Limitowana skrzynka eventowa" : "🪙 "+fmt(c.price)}">${c.eventOnly ? "🎟️ event" : "🪙 "+fmtShort(c.price)}</span>
+        <span class="price" title="${c.eventOnly ? "Limitowana skrzynka eventowa" : "🪙 "+fmt(caseBuyPrice(c))+(albumCaseDiscount(c.id)?" (album −5%)":"")}">${c.eventOnly ? "🎟️ event" : "🪙 "+fmtShort(caseBuyPrice(c))+(albumCaseDiscount(c.id)?` <small style="color:#86efac">📖−5%</small>`:"")}</span>
         <span class="price-target">${c.eventOnly ? "pierwsze otwarcie: nowa broń" : c.troll ? "🤡 jackpot 🪙 "+fmtShort(c.trollJackpot||TROLL_JACKPOT) : "★ nóż ~ "+fmtShort(itemValue(c,"special","Karambit|Fala"))}</span>
       </div>
       <div class="btn-row">
@@ -409,6 +417,12 @@ const BOT_SELLERS = [
   {id:"lena",  icon:"🎲", name:"LuckyLena",   tag:"hazardzistka",   line:"„Raz na jakiś czas trafia się perełka.”",
    story:"Hazardzistka, która zawsze twierdzi, że ma system. Jej kontrakty są szybkie, ryzykowne i dziwnie opłacalne."}
 ];
+const BOT_QUOTES = {
+  gizmo:["„Wszystko legalne. Prawie.”","„Złom? Ja to nazywam limitowaną edycją.”","„Nie pytaj o fakturę, pytaj o zniżkę.”"],
+  vince:["„Nie pytaj, skąd to mam.”","„Cło zapłacone. Prawie.”","„Jak się zgubisz, pytaj o port.”"],
+  mech: ["„Cena się zmienia. Jak wszystko.”","„Mój algorytm powiedział: sprzedawaj.”","„Porządek to podstawa. Zysk to dodatek.”"],
+  lena: ["„Raz na jakiś czas trafia się perełka.”","„Mam system. Nie pytaj jaki.”","„Kupujesz? To już wygrałaś.”"]
+};
 const BOT_TIER_W = {
   gizmo:{mil:56, restricted:30, classified:10, covert:3.4, special:0.6},
   vince:{mil:20, restricted:40, classified:26, covert:11,   special:3},
@@ -541,9 +555,9 @@ function botContractTrack(ev, n, data){
     if(typeof save === "function") save({ kind:"bot_contract" });
   }
 }
-function botContractClaim(seller){
+function botContractClaim(seller, quiet){
   const info = botContractInfo(seller);
-  if(!info.c || info.locked || !info.done){ sfxErr(); return; }
+  if(!info.c || info.locked || !info.done){ if(!quiet) sfxErr(); return; }
   const c = info.c, r = c.reward || {};
   if(r.coins){ state.coins += numFrom(r.coins); state.stats.earned = numFrom(state.stats.earned) + numFrom(r.coins); }
   if(r.rep && typeof botAddRep === "function") botAddRep(seller, numFrom(r.rep));
@@ -556,11 +570,13 @@ function botContractClaim(seller){
   st.prog = 0;
   markDirty(); save();
   renderBalance(); renderBots(); renderShop(); renderInv(); renderStats();
-  sfxWin("special");
-  confetti(["#38e08a", "#ffd700", "#4b9bff"]);
-  const sellerName = (BOT_SELLERS.find(s=>s.id===seller)||{}).name || "Bot";
-  const box = r.caseId ? CASES.find(x=>x.id===r.caseId) : null;
-  toast("🤝 <b>Kontrakt ukończony!</b> "+esc(sellerName)+" wypłaca: "+botContractRewardText(c)+(box?" — skrzynka czeka w zapasie":""),"good");
+  if(!quiet){
+    sfxWin("special");
+    confetti(["#38e08a", "#ffd700", "#4b9bff"]);
+    const sellerName = (BOT_SELLERS.find(s=>s.id===seller)||{}).name || "Bot";
+    const box = r.caseId ? CASES.find(x=>x.id===r.caseId) : null;
+    toast("🤝 <b>Kontrakt ukończony!</b> "+esc(sellerName)+" wypłaca: "+botContractRewardText(c)+(box?" — skrzynka czeka w zapasie":""),"good");
+  }
 }
 function botRepPoints(seller){
   return numFrom(state.botRep && state.botRep[seller]);
@@ -608,6 +624,7 @@ const CODES = [
   {id:"eclipse",  icon:"🌑", name:"Kod Zaćmienia", code:"KOD-ECLIPSE-3M",   rarity:"rare",     reward:3000000, price:2400000,desc:"Ciemność, która płaci."},
   {id:"aurora",   icon:"🌈", name:"Kod Aurory",    code:"KOD-AURORA-5M",    rarity:"rare",     reward:5000000, price:4000000,desc:"Kolorowa nagroda zorzy."},
   {id:"titan",    icon:"🗿", name:"Kod Tytana",    code:"KOD-TITAN-7M5",    rarity:"rare",     reward:7500000, price:6000000,desc:"Kamienna pieczęć ogromnej nagrody."},
+  {id:"brain67",  icon:"🧠", name:"Kod 67",        code:"KOD-67",           rarity:"rare",     reward:6700,    price:5000,   desc:"Sześć-siedem. Bez sensu, ale płaci."},
   {id:"otchlan",  icon:"🌌", name:"Kod Otchłani",  code:"KOD-OTCHLAN-10M",  rarity:"veryRare", reward:10000000,price:8000000,desc:"Jeden na całą kolekcję. Bardzo rzadki."}
 ];
 const CODE_BY_ID = {};
@@ -632,6 +649,44 @@ function markCodeBuyFx(id){
   }, 1100);
 }
 
+/* 📅 Kod dnia — generator z daty, bez nowego pola w zapisie (używa codeRedeemed). */
+function dailyCodeDef(d){
+  const dt = d || new Date();
+  const y = dt.getFullYear(), mo = String(dt.getMonth()+1).padStart(2,"0"), da = String(dt.getDate()).padStart(2,"0");
+  const key = y+"-"+mo+"-"+da;
+  const reward = Math.max(5000, Math.min(150000, Math.round(state.coins * 0.002)));
+  return { id:"daily_"+key, code:"KOD-"+da+"-"+mo, key, reward, name:"Kod dnia", icon:"📅" };
+}
+function dailyCodeClaimed(def){
+  return numFrom((state.codeRedeemed || {})[def.id]) > 0;
+}
+function claimDailyCode(){
+  const def = dailyCodeDef();
+  if(dailyCodeClaimed(def)){ sfxErr(); toast("📅 Kod dzisiaj już odebrany — wróć jutro.","bad"); return; }
+  state.codeRedeemed = (state.codeRedeemed && typeof state.codeRedeemed === "object" && !Array.isArray(state.codeRedeemed)) ? state.codeRedeemed : {};
+  state.codeRedeemed[def.id] = 1;
+  state.coins += def.reward;
+  coinFlyToBalance(def.reward, $("#dailyCodeCard"));
+  state.stats.earned = numFrom(state.stats.earned) + def.reward;
+  state.cloverUntil = Math.max(Date.now(), state.cloverUntil || 0) + 10 * 60000;
+  sfxCoin(); confetti(["#ffd166","#a855f7","#ffffff"]);
+  toast("📅 <b>Kod dnia odebrany!</b> +🪙 "+fmt(def.reward)+" · 🍀 10 min koniczyny","good");
+  markDirty(); save(); renderBalance(); renderCodes(); if(typeof updateClover === "function") updateClover();
+  if(typeof checkAchievements === "function") checkAchievements();
+}
+function renderDailyCode(){
+  const el = $("#dailyCodeCard");
+  if(!el) return;
+  const def = dailyCodeDef();
+  const done = dailyCodeClaimed(def);
+  el.innerHTML = `<div class="dc-ico">📅</div>
+    <div class="dc-main"><b>Kod dnia · ${def.code}</b><span>${done ? "Dzisiejszy kod odebrany — wróć jutro." : "Małe monety + 10 min 🍀 koniczyny. Jednorazowo dziennie."}</span></div>
+    <div class="dc-val">🪙 ${fmtShort(def.reward)}</div>
+    ${done ? `<span class="dc-done">✔</span>` : `<button class="btn gold" id="dailyCodeClaim">Odbierz</button>`}`;
+  el.classList.toggle("done", done);
+  const btn = $("#dailyCodeClaim");
+  if(btn) btn.addEventListener("click", claimDailyCode);
+}
 function codeCount(id){ return numFrom(state.codes && state.codes[id]); }
 function codeUniqueRedeemed(){
   const m = state.codeRedeemed || {};
@@ -719,6 +774,7 @@ function renderCodeShop(){
   renderCodeBadge();
 }
 function renderCodes(){
+  renderDailyCode();
   const g = $("#codeOwned");
   if(g){
     const owned = CODES.filter(c=>codeCount(c.id) > 0);
@@ -770,6 +826,7 @@ function redeemCodeById(id){
   state.codeRedeemed[id] = numFrom(state.codeRedeemed[id]) + 1;
   state.stats.codeRedeems = numFrom(state.stats.codeRedeems) + 1;
   state.coins += def.reward;
+  coinFlyToBalance(def.reward, $("#codeOwned"));
   sfxCoin(); confetti(["#a855f7","#ffd76a","#ffffff"]);
   toast("🔑 Odebrano <b>"+esc(def.name)+"</b>: +🪙 "+fmt(def.reward),"good");
   markDirty(); save(); renderBalance(); renderCodes(); checkAchievements();
@@ -777,6 +834,7 @@ function redeemCodeById(id){
 function redeemCodeString(raw){
   const code = String(raw||"").trim().toUpperCase();
   if(!code){ sfxErr(); toast("Wpisz kod","bad"); return; }
+  if(code === dailyCodeDef().code){ claimDailyCode(); const i=$("#codeInput"); if(i) i.value=""; return; }
   const def = CODES.find(c=>c.code === code);
   if(!def){ sfxErr(); toast("❌ Nieprawidłowy kod. Sprawdź go dokładnie.","bad"); return; }
   if(codeCount(def.id) <= 0){
@@ -1333,7 +1391,7 @@ function buyBotOffer(id){
   if(!off) return;
   if(botLeft(off) <= 0){ sfxErr(); toast("Ten bot już wszystko sprzedał","bad"); return; }
   const price = botRepPrice(off);
-  if(state.coins < price){ sfxErr(); toast("Za mało monet!","bad"); return; }
+  if(state.coins < price){ sfxErr(); toast("Za mało monet!"+fl("poor"),"bad"); return; }
   if(off.diamondOffer){
     if(numFrom(state.diamonds) < numFrom(off.diamond)){ sfxErr(); toast("Za mało diamentów 💎","bad"); return; }
     if(state.season && numFrom(state.season.dmSuits) >= BOT_DIAMOND_LIMIT){ sfxErr(); toast("Wykorzystałeś limit diamentowych walizek w tym sezonie","bad"); return; }
@@ -1390,6 +1448,7 @@ function refreshBotOffers(){
   BOT_CACHE.tag = ""; BOT_CACHE.list = [];
   markDirty(); save(); renderBots();
   toast("🔄 Boty wystawiły nowy towar","good");
+  if(typeof funBotQuote==="function") funBotQuote();
 }
 $("#botRefresh").addEventListener("click", refreshBotOffers);
 $("#botGrid").addEventListener("click", e=>{
@@ -2164,7 +2223,7 @@ function buyShopOffer(id, promo){
   const promoOn = !!(promo && off.promo && promoLeft(off.promo) > 0);
   const price = promoOn ? off.promo.price : off.price;
   const stockKey = promoOn ? off.promo.key : off.id;
-  if(state.coins < price){ sfxErr(); toast("Za mało monet!","bad"); return; }
+  if(state.coins < price){ sfxErr(); toast("Za mało monet!"+fl("poor"),"bad"); return; }
 
   state.coins -= price;
   state.stats.spent += price;
@@ -2295,7 +2354,7 @@ function buyUpgrade(id){
   const lvl = upLvl(id);
   if(lvl >= u.max){ sfxErr(); return; }
   const price = upCost(id, lvl);
-  if(state.coins < price){ sfxErr(); toast("Za mało monet!","bad"); return; }
+  if(state.coins < price){ sfxErr(); toast("Za mało monet!"+fl("poor"),"bad"); return; }
   state.coins -= price;
   state.up[id] = lvl+1;
   missionTrack("upgrade",1);
@@ -2315,18 +2374,37 @@ $("#upGrid").addEventListener("click", e=>{
    9. OTWIERANIE
    ======================================================================= */
 const STRIP_LEN = 48, WIN_INDEX = 40, ITEM_W = 140, GAP = 8, STEP = ITEM_W+GAP;
-let spinning=false, currentWin=null, spinTimer=null, spinRAF=null;
+let spinning=false, currentWin=null, spinTimer=null, spinRAF=null, revealTimer=0;
+
+/* 🎬 Różne zakończenia animacji w zależności od rzadkości dropu. */
+function caseReveal(tier){
+  if(tier==="relic"||tier==="gloves") return {delay:560, cls:"reveal-legend"};
+  if(tier==="special") return {delay:520, cls:"reveal-knife"};
+  if(tier==="covert") return {delay:380, cls:"reveal-covert"};
+  if(tier==="classified") return {delay:240, cls:"reveal-classified"};
+  return {delay:110, cls:"reveal-common"};
+}
+/* ⚡ „Było blisko" — gdy wypadnie tier tuż pod rzadkim, który jest w puli. */
+function almostMiss(c, win){
+  if(!c || !win || !TIERS) return null;
+  const i = TIERS.indexOf(win.tier);
+  if(i < 1 || i >= TIERS.length - 1) return null;
+  const next = TIERS[i+1];
+  if(!(c.odds && c.odds[next] > 0)) return null;
+  return Math.random() < 0.4 ? next : null;
+}
 
 /* Wspólny rdzeń otwarcia: opłata, statystyki, misje i sam drop.
    Korzysta z niego zwykłe otwarcie (openCase) oraz 🤖 auto-otwieranie. */
 function doOpen(c, free, opts){
   opts = opts || {};
-  const paid = free ? 0 : c.price;
+  const paid = free ? 0 : caseBuyPrice(c);
   state.coins -= paid;
   state.stats.spent += paid;
   state.stats.opened++;
   state.stats.cases[c.id] = (state.stats.cases[c.id]||0)+1;
   missionTrack("open",1,{caseId:c.id});
+  if(c.ultra && typeof journalAdd==="function") journalAdd("case","🌟","Otwarto skrzynkę ULTRA",c.name,"🪙 "+fmtShort(c.price));
   missionTrack("opencase:"+c.id, 1);
   missionTrack("spend", paid);
   if(cloverActive()) missionTrack("cloveropen",1);
@@ -2356,7 +2434,7 @@ function openCase(caseId, cardEl, fromStock){
   }
   const eventFirst = c.eventOnly && !numFrom(state.stats.cases && state.stats.cases[c.id]);
   const free = useStock || Math.random() < couponChance();
-  if(!free && state.coins < c.price){ sfxErr(); toast("Za mało monet!","bad"); return; }
+  if(!free && state.coins < caseBuyPrice(c)){ sfxErr(); toast("Za mało monet!"+fl("poor"),"bad"); return; }
   if(useStock){
     state.caseStock[c.id] = stock - 1;
     if(!state.caseStock[c.id]) delete state.caseStock[c.id];
@@ -2365,6 +2443,7 @@ function openCase(caseId, cardEl, fromStock){
   }
 
   spinning = true;                        // blokada na czas animacji skrzynki
+  state.lastCaseId = c.id;
   if(useStock) toast((c.suitcase ? "🧳 <b>Otwierasz walizkę</b> — bez opłat. Zostało: " : "📦 <b>Otwierasz z zapasu</b> — bez opłat. Zostało: ")+caseStock(c.id),"good");
   else if(free) toast("🎟️ <b>Kupon!</b> Otwarcie nic Cię nie kosztowało","good");
   const win = doOpen(c, free, {eventFirst});   // addToInv/saveDrop już utrwalił drop i statystyki
@@ -2376,12 +2455,15 @@ function openCase(caseId, cardEl, fromStock){
   if (c.troll || (!c.suitcase && (state.fast || state.perfMode))){ spinning = false; showResult([win], true); return; }
 
   // animacja "wstrząsu" skrzynki przed losowaniem
+  const epic = epicCase();
   if(cardEl){
     cardEl.classList.add("opening");
+    if(epic){ cardEl.classList.add("epic"); cardEl.style.setProperty("--epic-c", c.color); }
     sfxWhoosh();
-    setTimeout(()=>cardEl.classList.remove("opening"), 420);
+    if(epic) setTimeout(()=>sfxWhoosh(), 180);
+    setTimeout(()=>{ cardEl.classList.remove("opening"); cardEl.classList.remove("epic"); }, epic ? 720 : 420);
   }
-  setTimeout(()=>spin(c, win, free, useStock), cardEl ? 330 : 0);
+  setTimeout(()=>spin(c, win, free, useStock), cardEl ? (epic ? 560 : 330) : 0);
 }
 
 function spin(c, win, free, fromStock){
@@ -2399,15 +2481,20 @@ function spin(c, win, free, fromStock){
   spinning = true;
 
   $("#spinTitle").textContent = "Otwieranie: " + c.name;
-  $("#spinTag").textContent = fromStock ? (c.suitcase ? "🧳 WALIZKA" : "📦 ZAPAS") : free ? "🎟️ DARMOWE" : "🪙 " + fmtShort(c.price);
+  $("#spinTag").textContent = (fromStock ? (c.suitcase ? "🧳 WALIZKA" : "📦 ZAPAS") : free ? "🎟️ DARMOWE" : "🪙 " + fmtShort(caseBuyPrice(c)))
+    + (albumCaseDiscount(c.id) ? " 📖−5%" : "") + (isCaseHot(c.id) ? " 🔥 +10%" : "");
   $("#spinStatus").textContent = "Losowanie…";
   $("#skipBtn").disabled = false;
+  const epic = epicCase();
   $("#spinOverlay").classList.add("show");
+  $("#spinOverlay").classList.toggle("epic", epic);
+  if(epic) $("#spinOverlay").style.setProperty("--epic-c", (TIER[win.tier]||TIER.mil).color);
+  strip.classList.toggle("epic", epic);
 
   const W = document.querySelector(".roulette").clientWidth || 900;
   const jitter = rnd(-ITEM_W*0.32, ITEM_W*0.32);
   const target = W/2 - (WIN_INDEX*STEP + ITEM_W/2) + jitter;
-  const DUR = 6600;
+  const DUR = epic ? 7800 : 6600;
 
   let kicked = false;
   const kick = ()=>{
@@ -2448,7 +2535,9 @@ function runTicks(strip, dur, target){
 function endSpin(showRes){
   if(spinTimer) clearTimeout(spinTimer);
   if(spinRAF) cancelAnimationFrame(spinRAF);
-  $("#strip").classList.remove("fast");
+  if(revealTimer){ clearTimeout(revealTimer); revealTimer = 0; }
+  $("#spinOverlay").classList.remove("reveal-common","reveal-classified","reveal-covert","reveal-knife","reveal-legend","epic");
+  $("#strip").classList.remove("fast","epic");
   spinning = false;
   const win = currentWin; currentWin = null;
   $("#spinOverlay").classList.remove("show");
@@ -2458,7 +2547,26 @@ function endSpin(showRes){
     renderInv();
   }
 }
-function finishSpin(){ endSpin(true); }
+function finishSpin(){
+  const win = currentWin;
+  const rev = caseReveal(win && win.tier);
+  const overlay = $("#spinOverlay");
+  overlay.classList.remove("reveal-common","reveal-classified","reveal-covert","reveal-knife","reveal-legend");
+  void overlay.offsetWidth;
+  overlay.classList.add(rev.cls);
+  const epic = epicCase();
+  if(epic){
+    overlay.classList.add("epic");
+    overlay.style.setProperty("--epic-c", (TIER[win && win.tier]||TIER.mil).color);
+    if(typeof sfxWhoosh === "function") sfxWhoosh();
+    if(win && (win.tier === "special" || win.tier === "gloves" || win.tier === "relic")){
+      if(typeof sfxRecord === "function") sfxRecord();
+      if(typeof shakeScreen === "function") shakeScreen();
+    }
+  }
+  if(rev.delay > 400 && typeof sfxWhoosh === "function") sfxWhoosh();
+  revealTimer = setTimeout(()=>endSpin(true), epic ? Math.round(rev.delay * 1.8) + 220 : rev.delay);
+}
 $("#skipBtn").addEventListener("click", ()=>endSpin(true));
 $("#spinClose").addEventListener("click", ()=>endSpin(false));
 
@@ -2691,7 +2799,7 @@ function switchAuto(caseId){
   const c = CASES.find(x=>x.id===caseId);
   if(!c) return;
   if(c.eventOnly){ sfxErr(); toast("Limitowanej skrzynki eventowej nie da się otwierać automatycznie.","bad"); return; }
-  if(state.coins < c.price){ sfxErr(); toast("Za mało monet na auto-otwieranie","bad"); return; }
+  if(state.coins < caseBuyPrice(c)){ sfxErr(); toast("Za mało monet na auto-otwieranie","bad"); return; }
   autoOpen = {id:c.id, name:c.name, color:c.color, timer:null, n:0, spent:0, earned:0, free:0, best:null, feed:[]};
   const fe = $("#autoFeed"); if(fe) fe.innerHTML = "";      // nowy bieg = czysta lista dropów
   sfxWhoosh();
@@ -2704,11 +2812,11 @@ function autoStep(){
   const c = CASES.find(x=>x.id===autoOpen.id);
   if(!c || c.eventOnly){ autoStop(c && c.eventOnly ? "skrzynka eventowa tylko ręcznie" : ""); return; }
   const free = Math.random() < couponChance();
-  if(!free && state.coins < c.price){ autoStop("skończyły się monety", true); return; }
+  if(!free && state.coins < caseBuyPrice(c)){ autoStop("skończyły się monety", true); return; }
   const win = doOpen(c, free);          // pełne otwarcie + natychmiastowy zapis dropu
   autoOpen.n++;
   if(free) autoOpen.free++;
-  autoOpen.spent += free ? 0 : c.price;
+  autoOpen.spent += free ? 0 : caseBuyPrice(c);
   autoOpen.earned += win.value || 0;
   if(!autoOpen.best || win.value > autoOpen.best.value) autoOpen.best = win;
   autoOpen.feed.unshift(win);
@@ -2843,6 +2951,14 @@ function noteDrop(item){
   if(item.tier==="gloves"){ state.stats.gloves = numFrom(state.stats.gloves) + 1; missionTrack("gloves",1); }
   if(item.tier==="relic"){ state.stats.relics = numFrom(state.stats.relics) + 1; missionTrack("relic",1); }
   if(item.tier==="covert" || item.tier==="special" || item.tier==="gloves") missionTrack("covert",1);
+  if(["covert","special","gloves","relic"].indexOf(item.tier)>=0 && typeof journalAdd==="function"){
+    const ji = item.tier==="special"?"★":item.tier==="gloves"?"🧤":item.tier==="relic"?"✦":"🔥";
+    journalAdd("drop",ji,"Rzadki drop",(item.w||"?")+" | "+(item.n||"?"),"🪙 "+fmtShort(item.value)+" · "+item.tier);
+  }
+  if((item.tier==="special" || item.tier==="gloves" || item.tier==="relic") && item.caseId){
+    markCaseHot(item.caseId, 10*60000);
+    setTimeout(()=>toast("🔥 <b>Szczęście rozlało się po sklepie!</b> "+esc(CASES.find(c=>c.id===item.caseId)?.name||"Skrzynka")+" ma +10% szansy na rzadki drop przez 10 min.","good"), 600);
+  }
   if(item.fx){                                  // ✨ rzadki efekt — liczymy do statystyk
     const st = state.stats;
     st.fx = (st.fx && typeof st.fx === "object" && !Array.isArray(st.fx)) ? st.fx : {};
@@ -2850,12 +2966,17 @@ function noteDrop(item){
     st.fxTotal = numFrom(st.fxTotal) + 1;
     missionTrack("fx", 1);                      // 📅 misje tygodniowe na efekty
     const fxDef = FX_BY_ID[item.fx] || EVENT_FX_BY_ID[item.fx];
-    if(fxDef && fxDef.mult >= FX_BIG) missionTrack("fxbig", 1);
+    if(fxDef && fxDef.mult >= FX_BIG){
+      missionTrack("fxbig", 1);
+      if(typeof journalAdd==="function") journalAdd("drop","✨","Prestiżowy efekt",(item.w||"?")+" | "+(item.n||"?"),(fxDef&&fxDef.name)||item.fx);
+    }
   }
   const prevBest = state.stats.best;
   const value = numFrom(item.value);
   if(prevBest && value > numFrom(prevBest.value)){
     RECORD_DROPS.set(item.uid, {prev:{...prevBest}, item});
+    missionTrack("record_drop", 1);
+    if(typeof journalAdd==="function") journalAdd("record","🏆","Nowy rekord dropu",(item.w||"?")+" | "+(item.n||"?"),"🪙 "+fmtShort(value)+" · poprzednio 🪙 "+fmtShort(numFrom(prevBest.value)));
     if(RECORD_DROPS.size > 60){
       const oldest = RECORD_DROPS.keys().next().value;
       RECORD_DROPS.delete(oldest);
@@ -2863,6 +2984,7 @@ function noteDrop(item){
   }
   if(!prevBest || value > numFrom(prevBest.value))
     state.stats.best = {w:item.w,n:item.n,tier:item.tier,value,fx:item.fx||null};
+  if(typeof funComment==="function") funComment("drop",item);
 }
 
 /* 🤡 Skrzynka Troll — monety zamiast przedmiotu. Jackpot trafia od razu na konto. */
@@ -2930,9 +3052,18 @@ function obtainDrop(c, tier, forced){
   return win;
 }
 
+const freshUids = new Set();
+function markFresh(uid){
+  freshUids.add(uid);
+  setTimeout(()=>{
+    freshUids.delete(uid);
+    if(currentView === "inv") renderInv();
+  }, 8000);
+}
 function addToInv(item){
   item.ts = item.ts || Date.now();
   state.inv.unshift(item);
+  markFresh(item.uid);
   noteDrop(item);
   albumRegister(item);     // 📖 album kolekcji — zapisuje znalezisko na stałe
   markDirty();
@@ -2950,6 +3081,7 @@ function itemCardHTML(item, extra){
     ${f?'<div class="fx-shine"></div>':""}
     ${item.tier==="special" ? '<span class="star">★</span>' : item.tier==="gloves" ? '<span class="star glove-star">🧤</span>' : item.tier==="relic" ? '<span class="star relic-star">✦</span>' : ""}
     ${fxBadge(item)}
+    ${freshUids.has(item.uid)?'<span class="new-badge">NEW</span>':""}
     <div class="item-art">${weaponSVG(item, h.toString(36))}</div>
     <div class="item-body">
       <div class="item-weapon">${esc(item.w)}</div>
@@ -2977,6 +3109,7 @@ function invCardHTML(item, i){
     ${f?'<div class="fx-shine"></div>':""}
     ${item.tier==="special" ? '<span class="star">★</span>' : item.tier==="gloves" ? '<span class="star glove-star">🧤</span>' : item.tier==="relic" ? '<span class="star relic-star">✦</span>' : ""}
     ${fxBadge(item)}
+    ${freshUids.has(item.uid)?'<span class="new-badge">NEW</span>':""}
     <button class="item-fav${fav?" on":""}" data-fav="${item.uid}" title="${fav?"Usuń z ulubionych":"Dodaj do ulubionych — ochrona przed sprzedażą"}" aria-label="${fav?"Usuń z ulubionych":"Dodaj do ulubionych"}">${fav?"♥":"♡"}</button>
     <div class="item-art">${weaponSVG(item, hash(item.uid).toString(36))}</div>
     <div class="item-body">
@@ -3087,13 +3220,13 @@ function sellItem(uid, force){
   }
   state.inv.splice(idx,1);
   if(state.fav) delete state.fav[uid];
-  state.coins += price; state.stats.earned += price; state.stats.sold++;
+  state.coins += price; coinFlyToBalance(price, $("#resultPanel")); state.stats.earned += price; state.stats.sold++;
   trackHappySale([it]);
   missionTrack("sell",1);
   missionTrack("sellvalue", price);
   sfxCoin(); renderBalance(); renderInv(); renderShop(); save();
   if(typeof checkAchievements === "function") checkAchievements();
-  toast("Sprzedano <b>"+esc(it.n)+"</b> za 🪙 "+fmt(price),"good");
+  toast("Sprzedano <b>"+esc(it.n)+"</b> za 🪙 "+fmt(price)+fl("win"),"good");
   return true;
 }
 function toggleInvFav(uid){
@@ -3138,8 +3271,15 @@ $("#invSearch").addEventListener("input", e=>{
     renderInv();
   }, 120);
 });
+$("#invClear")?.addEventListener("click", ()=>{
+  const s=$("#invSearch"); if(s) s.value="";
+  const f=$("#invFilter"); if(f) f.value="all";
+  const o=$("#invSort"); if(o) o.value="value";
+  invRenderLimit=INV_RENDER_STEP; renderInv();
+  if(typeof writeUiPrefs==="function") writeUiPrefs();
+});
 $("#sellAll").addEventListener("click", ()=>{
-  if(!state.inv.length){ toast("Ekwipunek jest pusty","bad"); return; }
+  if(!state.inv.length){ toast("Ekwipunek jest pusty"+fl("empty"),"bad"); return; }
   const toSell = state.inv.filter(i=>!isInvFav(i.uid));
   if(!toSell.length){ toast("Wszystkie przedmioty są ulubione — nic nie sprzedano.","bad"); return; }
   const gain = toSell.reduce((s,i)=>s+itemSell(i),0);
@@ -3149,14 +3289,29 @@ $("#sellAll").addEventListener("click", ()=>{
   const ids = new Set(toSell.map(i=>i.uid));
   state.inv = state.inv.filter(i=>!ids.has(i.uid));
   if(state.fav) toSell.forEach(i=>{ delete state.fav[i.uid]; });
-  state.coins += gain; state.stats.earned += gain; state.stats.sold += toSell.length;
+  state.coins += gain; coinFlyToBalance(gain, $("#resultPanel")); state.stats.earned += gain; state.stats.sold += toSell.length;
   trackHappySale(toSell);
   missionTrack("sell", toSell.length);
   missionTrack("sellvalue", gain);
   sfxCoin(); renderBalance(); renderInv(); renderShop(); save();
   if(typeof checkAchievements === "function") checkAchievements();
-  toast("Sprzedano "+toSell.length+" szt. za 🪙 "+fmt(gain)+(skipped?" · ♥ pominięto "+skipped:""),"good");
+  toast("Sprzedano "+toSell.length+" szt. za 🪙 "+fmt(gain)+(skipped?" · ♥ pominięto "+skipped:"")+fl("win"),"good");
 });
+function sellJunkQuick(threshold){
+  const th = Math.max(1, numFrom(threshold) || 500);
+  const toSell = state.inv.filter(i=>i.value < th && !isInvFav(i.uid));
+  if(!toSell.length){ sfxErr(); toast("Brak tanich skinów poniżej 🪙 "+fmtShort(th)+" (ulubione są chronione).","bad"); return 0; }
+  const gain = toSell.reduce((s,i)=>s+itemSell(i),0);
+  const ids = new Set(toSell.map(i=>i.uid));
+  state.inv = state.inv.filter(i=>!ids.has(i.uid));
+  if(state.fav) toSell.forEach(i=>{ delete state.fav[i.uid]; });
+  state.coins += gain; coinFlyToBalance(gain, $("#resultPanel"));
+  state.stats.earned += gain; state.stats.sold += toSell.length;
+  trackHappySale(toSell); missionTrack("sell",toSell.length); missionTrack("sellvalue",gain);
+  sfxCoin(); renderBalance(); renderInv(); renderShop(); save(); checkAchievements();
+  toast("💰 Sprzedano "+toSell.length+" tanich skinów za 🪙 "+fmt(gain)+fl("win"),"good");
+  return toSell.length;
+}
 $("#sellCheap").addEventListener("click", ()=>{
   const v = prompt("Sprzedaj wszystkie przedmioty o wartości poniżej (🪙):","500");
   if(v===null) return;
@@ -3168,12 +3323,12 @@ $("#sellCheap").addEventListener("click", ()=>{
   const ids = new Set(toSell.map(i=>i.uid));
   state.inv = state.inv.filter(i=>!ids.has(i.uid));
   if(state.fav) toSell.forEach(i=>{ delete state.fav[i.uid]; });
-  state.coins += gain; state.stats.earned += gain; state.stats.sold += toSell.length;
+  state.coins += gain; coinFlyToBalance(gain, $("#resultPanel")); state.stats.earned += gain; state.stats.sold += toSell.length;
   trackHappySale(toSell);
   missionTrack("sell", toSell.length);
   missionTrack("sellvalue", gain);
   sfxCoin(); renderBalance(); renderInv(); renderShop(); save(); checkAchievements();
-  toast("Sprzedano "+toSell.length+" szt. za 🪙 "+fmt(gain),"good");
+  toast("Sprzedano "+toSell.length+" szt. za 🪙 "+fmt(gain)+fl("win"),"good");
 });
 $("#sellDupes").addEventListener("click", ()=>{
   const groups = {};
@@ -3196,12 +3351,12 @@ $("#sellDupes").addEventListener("click", ()=>{
   const ids = new Set(toSell.map(i=>i.uid));
   state.inv = state.inv.filter(i=>!ids.has(i.uid));
   if(state.fav) toSell.forEach(i=>{ delete state.fav[i.uid]; });
-  state.coins += gain; state.stats.earned += gain; state.stats.sold += toSell.length;
+  state.coins += gain; coinFlyToBalance(gain, $("#resultPanel")); state.stats.earned += gain; state.stats.sold += toSell.length;
   trackHappySale(toSell);
   missionTrack("sell", toSell.length);
   missionTrack("sellvalue", gain);
   sfxCoin(); renderBalance(); renderInv(); renderShop(); save(); checkAchievements();
-  toast("Sprzedano "+toSell.length+" duplikatów za 🪙 "+fmt(gain),"good");
+  toast("Sprzedano "+toSell.length+" duplikatów za 🪙 "+fmt(gain)+fl("win"),"good");
 });
 
 /* =======================================================================
@@ -3321,6 +3476,7 @@ function showBulkResult(items){
           <span class="bulk-tier" style="--c:#fbbf24">JACKPOT <b>${fmt(jackpots)}</b></span>
           <span class="bulk-tier" style="--c:#94a3b8">1 MONETA <b>${fmt(items.length-jackpots)}</b></span>
         </div>
+        <div class="drop-flavor">${fl("troll")}</div>
       </div>
       <div class="result-actions">
         <button class="btn gold" data-keep="1">Odbierz</button>
@@ -3354,6 +3510,7 @@ function showBulkResult(items){
       <div class="bulk-chips">${bulkSummaryChips(items)}</div>
     </div>
     <div class="bulk-note">Pokazano <b>${top.length}</b> najlepszych z <b>${fmt(items.length)}</b> dropów. Wszystkie są już w ekwipunku.</div>
+    <div class="drop-flavor">„${esc(flavorDropText(best.tier))}"</div>
     <div class="multi-grid bulk-top">${top.map(i=>itemCardHTML(i)).join("")}</div>
     ${codeDrops.length?`<div class="result-code">🔑 <b>DODATKOWE KODY ×${codeDrops.length}!</b> ${codeUnique.map(c=>c.icon+" "+esc(c.name)+" ("+esc(c.code)+")").join(" · ")}
       <button class="btn" data-go-codes="1">Przejdź do kodów</button></div>`:""}
@@ -3387,6 +3544,7 @@ function showResult(items, single){
           <div class="troll-label">${i.trollJackpot?"TROLL JACKPOT!":"TROLL — 1 MONETA"}</div>
         </div>`).join("")}</div>
       ${items.length>1?`<div class="result-meta muted">Łącznie: <b style="color:var(--acc)">🪙 ${fmt(total)}</b> · jackpoty: <b>${jackpots}</b></div>`:""}
+      <div class="drop-flavor">${fl("troll")}</div>
       <div class="result-actions">
         <button class="btn gold" data-keep="1">Odbierz</button>
         <button class="btn primary" data-again="${caseId}" title="🪙 ${fmt(casePrice(caseId))}">Otwórz ponownie (🪙 ${fmtShort(casePrice(caseId))})</button>
@@ -3415,6 +3573,7 @@ function showResult(items, single){
     const big = it.tier==="special"||it.tier==="gloves"||it.tier==="covert"||it.tier==="classified"||it.tier==="relic";
     const f = fxOf(it);
     const cdef = CASES.find(c=>c.id===it.caseId);
+    const almost = almostMiss(cdef, it);
     const codeDrop = it.codeDrop || null;
     $("#resBody").innerHTML = `
       <div class="rare-banner ${(hasKnife||hasGloves||hasRelic)?"show":""}">${hasRelic?"✦ RELIKT ZNALEZIONY ✦":hasGloves?"🧤 RĘKAWICE ZNALEZIONE 🧤":"★ RZADKI SPECJALNY DROP ★"}</div>
@@ -3424,6 +3583,8 @@ function showResult(items, single){
       </div>
       ${f?`<div class="result-fx${f.mult>=FX_BIG?" big":""}" style="--fx:${f.color}">${f.icon} ${f.name} efekt — ${fxBoostTxt(f)}</div>`:""}
       <div class="result-meta muted">Wartość: <b style="color:var(--acc);font-size:15px" title="🪙 ${fmt(it.value)}">🪙 ${fmtShort(it.value)}</b></div>
+      ${almost ? `<div class="almost-flash">⚡ Było blisko! Brakowało do <b>${esc(TIER[almost].name)}</b>.</div>` : ""}
+      <div class="drop-flavor">„${esc(flavorDropText(it.tier))}"</div>
       ${codeDrop?`<div class="result-code">🔑 <b>DODATKOWY KOD!</b> ${codeDrop.icon} ${esc(codeDrop.name)} — nagroda 🪙 ${fmt(codeDrop.reward)}
         <span class="rc-code">${esc(codeDrop.code)}</span>
         <button class="btn" data-go-codes="1">Przejdź do kodów</button></div>`:""}
@@ -3443,6 +3604,7 @@ function showResult(items, single){
       <div class="multi-grid">${items.map(i=>itemCardHTML(i)).join("")}</div>
       <div class="result-meta muted">Suma wartości: <b style="color:var(--acc)" title="🪙 ${fmt(totalVal)}">🪙 ${fmtShort(totalVal)}</b>
         &nbsp;·&nbsp; sprzedaż: <b style="color:var(--ok)" title="🪙 ${fmt(totalSell)}">🪙 ${fmtShort(totalSell)}</b>${fxs.length?" &nbsp;·&nbsp; ✨ "+fxs.map(i=>{const f=FX_BY_ID[i.fx]||EVENT_FX_BY_ID[i.fx];return f?f.icon:"";}).join(" "):""}</div>
+      <div class="drop-flavor">„${esc(flavorDropText(best.tier))}"</div>
       ${codeDrops.length?`<div class="result-code">🔑 <b>DODATKOWE KODY!</b> ${codeDrops.map(c=>c.icon+" "+esc(c.name)+" ("+esc(c.code)+")").join(" · ")}
         <button class="btn" data-go-codes="1">Przejdź do kodów</button></div>`:""}
       <div class="result-actions">
@@ -3451,7 +3613,19 @@ function showResult(items, single){
       </div>`;
   }
   $("#resultOverlay").classList.add("show");
+  const panel = $("#resultPanel");
+  const epic = epicCase();
+  if(panel){
+    panel.classList.toggle("epic", epic);
+    if(epic) panel.style.setProperty("--epic-c", (TIER[best.tier]||TIER.mil).color);
+  }
   const bf = fxOf(best);
+  if(epic){
+    const cols = ["#ffd700", TIER[best.tier].color, "#ffffff", "#a855f7"];
+    confetti(cols, 55);
+    setTimeout(()=>confetti(cols, 35), 180);
+    setTimeout(()=>confetti(cols, 35), 380);
+  }
   sfxWin(best.tier, bf ? bf.id : null);
 
   if(best.tier==="relic"){ confetti(["#fff7d6","#ffe9a8","#ffb02e","#ffffff"]); setTimeout(confetti,260); setTimeout(confetti,520); shakeScreen(); }
@@ -3493,7 +3667,7 @@ $("#resBody").addEventListener("click", e=>{
     const sold = state.inv.filter(i=>ids.has(i.uid));
     const gain = sold.reduce((s,i)=>s+itemSell(i),0);
     state.inv = state.inv.filter(i=>!ids.has(i.uid));
-    state.coins += gain; state.stats.earned += gain; state.stats.sold += sold.length;
+    state.coins += gain; coinFlyToBalance(gain, $("#resultPanel")); state.stats.earned += gain; state.stats.sold += sold.length;
     trackHappySale(sold);
     missionTrack("sell", sold.length);
     missionTrack("sellvalue", gain);
@@ -3511,7 +3685,7 @@ $("#resBody").addEventListener("click", e=>{
     const sold = [];
     ids.forEach(uid=>{ const i = state.inv.findIndex(x=>x.uid===uid);
       if(i>=0){ const it = state.inv[i]; gain += itemSell(it); sold.push(it); state.inv.splice(i,1); n++; } });
-    state.coins += gain; state.stats.earned += gain; state.stats.sold += n;
+    state.coins += gain; coinFlyToBalance(gain, $("#resultPanel")); state.stats.earned += gain; state.stats.sold += n;
     trackHappySale(sold);
     missionTrack("sell", n);
     missionTrack("sellvalue", gain);

@@ -460,6 +460,22 @@ function pickTier(caseDef){
   for (const t of TIERS){ acc += o[t]||0; if(r<acc) return t; }
   return "mil";
 }
+/* 🔥 Cenny drop „rozlewa" szczęście na skrzynkę — +10% szansy na rzadki tier. */
+function isCaseHot(id){
+  const until = numFrom(state.hotCases && state.hotCases[id]);
+  if(!until) return false;
+  if(until <= Date.now()){ delete state.hotCases[id]; markDirty(); return false; }
+  return true;
+}
+function hotCaseLeft(id){
+  const until = numFrom(state.hotCases && state.hotCases[id]);
+  return until > Date.now() ? until - Date.now() : 0;
+}
+function markCaseHot(id, ms){
+  state.hotCases = (state.hotCases && typeof state.hotCases === "object" && !Array.isArray(state.hotCases)) ? state.hotCases : {};
+  state.hotCases[id] = Date.now() + Math.max(1000, ms || 10*60000);
+  markDirty();
+}
 const itemSell = i => i.fixedSell ? numFrom(i.fixedSell) : Math.round(i.value * sellRate());
 const casePrice = id => (CASES.find(c=>c.id===id)||{}).price || 0;
 
@@ -478,10 +494,20 @@ let state = {
     blackBuys:0, blackSpent:0, blackBestDeal:0, botDiamonds:0,
     bazarContracts:0, bazarWeeks:0, suitcaseOpens:0, seasons:0, seasonLevels:0,
     bossSoulsEarned:0, bossKeysFound:0, bossRushClears:0, bossRushBest:0,
-    wheelSpins:0, wheelWins:0, wheelBest:0, wheelWagered:0, wheelPaid:0},
+    wheelSpins:0, wheelWins:0, wheelBest:0, wheelWagered:0, wheelPaid:0,
+    flightRuns:0, flightBest:0, flightKills:0, flightBosses:0, flightCoins:0, flightMeteors:0},
   up: UP_ZERO(),
   crashUp:{engine:0, stability:0, shield:0},
   plinkoUp:{balls:0, bins:0, boost:0},
+  flightUp:{hull:0, engine:0, power:0, fire:0},
+  flightPlanes:["starter"], flightPlane:"starter",
+  arcade:{sniper:{best:0,plays:0,shots:0,heads:0},aim:{best:0,plays:0,hits:0},defuse:{best:0,plays:0,clears:0},magnet:{best:0,plays:0,caught:0},knife:{best:0,plays:0,flips:0,sticks:0}},
+  arcadeBots:{sniper:[0,0,0],aim:[0,0,0],defuse:[0,0,0],magnet:[0,0,0],knife:[0,0,0]},
+  arcadeDaily:{date:"",scores:{}},
+  arcadeTutorial:{sniper:false,aim:false,defuse:false,magnet:false,knife:false},
+  tutorialDone:{},
+  journal:{events:[],pinned:null},
+  skinContracts:{date:"",list:[]},
   album:{}, albumClaimed:{}, missions:null, weekly:null, bazarWeekly:null, achievements:{}, cosmetics:{}, bossKills:{}, idleKnifeClaimed:false, idleSec:0,
   caseStock:{}, botSalt:0, botBought:{}, botRefreshAt:0, botUnlocked:{}, botRep:{}, blackBought:{},
   shopSalt:0, shopBought:{}, shopRefreshAt:0, packClaims:{},
@@ -491,9 +517,9 @@ let state = {
   diamonds:0, season:null,
   bossSouls:0, bossKeys:0, bossPerk:false,
   expBoostUntil:0, upDiscountUntil:0, upDiscountPct:0, sellBoostUntil:0, sellBoostPct:0, freeSpins:0,
-  sound:true, volume:1, fast:false, perfMode:false, fxParticles:true, screenShake:true, uiAnim:true, colorblind:false, reduceMotion:false,
-  bonusAt:0, rescueAt:0, cloverUntil:0, fxEvents:{}, battleCase:"start", battleSize:1,
-  autoTurbo:false, autoLimit:0, exp:0, rank:1
+  sound:true, volume:1, eventMusic:true, fast:false, perfMode:false, fxParticles:true, screenShake:true, uiAnim:true, epicCaseAnim:false, colorblind:false, reduceMotion:false,
+  bonusAt:0, rescueAt:0, cloverUntil:0, fxEvents:{}, casinoFree:{date:"",games:{}}, hotCases:{}, battleCase:"start", battleSize:1,
+  autoTurbo:false, autoLimit:0, exp:0, rank:1, lastCaseId:"start"
 };
 
 /* unikatowy identyfikator tej karty — pozwala wykryć grę w dwóch oknach */
@@ -571,7 +597,7 @@ function mergeFrom(other){
   m.shopCases = Math.max(numFrom(m.shopCases), numFrom(s.shopCases));
   m.packBuys = Math.max(numFrom(m.packBuys), numFrom(s.packBuys));
   m.packSpent = Math.max(numFrom(m.packSpent), numFrom(s.packSpent));
-  ["happyBuys","happySells","happySaved","happyEarned","blackBuys","blackSpent","blackBestDeal","botDiamonds","bazarContracts","bazarWeeks","suitcaseOpens","bossSoulsEarned","bossKeysFound","bossRushClears","bossRushBest","wheelSpins","wheelWins","wheelWagered","wheelPaid"]
+  ["happyBuys","happySells","happySaved","happyEarned","blackBuys","blackSpent","blackBestDeal","botDiamonds","bazarContracts","bazarWeeks","suitcaseOpens","bossSoulsEarned","bossKeysFound","bossRushClears","bossRushBest","wheelSpins","wheelWins","wheelWagered","wheelPaid","flightRuns","flightBest","flightKills","flightBosses","flightCoins","flightMeteors"]
     .forEach(k=>{ m[k] = Math.max(numFrom(m[k]), numFrom(s[k])); });
   m.wheelBest = Math.max(Number(m.wheelBest)||0, Number(s.wheelBest)||0); // mnożnik zmiennoprzecinkowy
   const ou = other.stats && other.stats.upgrader ? other.stats.upgrader : null;
@@ -586,6 +612,49 @@ function mergeFrom(other){
   const opu = other.plinkoUp && typeof other.plinkoUp === "object" ? other.plinkoUp : {};
   state.plinkoUp = state.plinkoUp || {balls:0,bins:0,boost:0};
   ["balls","bins","boost"].forEach(k=>{ state.plinkoUp[k] = Math.max(numFrom(state.plinkoUp[k]), numFrom(opu[k])); });
+  const ofu = other.flightUp && typeof other.flightUp === "object" ? other.flightUp : {};
+  state.flightUp = state.flightUp || {hull:0,engine:0,power:0,fire:0};
+  ["hull","engine","power","fire"].forEach(k=>{ state.flightUp[k] = Math.max(numFrom(state.flightUp[k]), numFrom(ofu[k])); });
+  const ofp = Array.isArray(other.flightPlanes) ? other.flightPlanes.filter(x=>typeof x==="string") : [];
+  state.flightPlanes = Array.from(new Set((Array.isArray(state.flightPlanes)?state.flightPlanes:["starter"]).concat(ofp,["starter"])));
+  if(typeof other.flightPlane === "string" && state.flightPlanes.indexOf(other.flightPlane)>=0) state.flightPlane = other.flightPlane;
+  const oldArcade = other.arcade && typeof other.arcade === "object" ? other.arcade : {};
+  state.arcade = state.arcade || {};
+  ["sniper","aim","defuse","magnet","knife"].forEach(g=>{
+    const a = state.arcade[g] || {}, b = oldArcade[g] || {};
+    ["best","plays","shots","heads","hits","clears","caught","flips","sticks"].forEach(k=>{ a[k] = Math.max(numFrom(a[k]), numFrom(b[k])); });
+    state.arcade[g] = a;
+  });
+  const oldBots = (other.arcadeBots && typeof other.arcadeBots === "object") ? other.arcadeBots : {};
+  state.arcadeBots = state.arcadeBots || {};
+  ["sniper","aim","defuse","magnet","knife"].forEach(g=>{
+    const a = Array.isArray(state.arcadeBots[g]) ? state.arcadeBots[g] : [0,0,0];
+    const b = Array.isArray(oldBots[g]) ? oldBots[g] : [];
+    state.arcadeBots[g] = [0,1,2].map(i=>Math.max(numFrom(a[i]),numFrom(b[i])));
+  });
+  if(other.arcadeDaily && typeof other.arcadeDaily === "object"){
+    const a=state.arcadeDaily||{}, b=other.arcadeDaily;
+    state.arcadeDaily={date:String(b.date||a.date||""),scores:Object.assign({},a.scores||{},b.scores||{})};
+  }
+  const oldTut = other.arcadeTutorial && typeof other.arcadeTutorial === "object" ? other.arcadeTutorial : {};
+  state.arcadeTutorial = state.arcadeTutorial || {};
+  ["sniper","aim","defuse","magnet","knife"].forEach(g=>{ state.arcadeTutorial[g]=state.arcadeTutorial[g]===true || oldTut[g]===true; });
+  const oldDone = other.tutorialDone && typeof other.tutorialDone === "object" ? other.tutorialDone : {};
+  state.tutorialDone = state.tutorialDone || {};
+  Object.keys(oldDone).forEach(k=>{ if(oldDone[k]===true) state.tutorialDone[k]=true; });
+  const oldJournal = other.journal && typeof other.journal === "object" ? other.journal : {};
+  state.journal = state.journal || {events:[],pinned:null};
+  const myEvents = Array.isArray(state.journal.events) ? state.journal.events : [];
+  const theirEvents = Array.isArray(oldJournal.events) ? oldJournal.events : [];
+  const seenEv = {}; myEvents.forEach(e=>{ if(e&&e.id) seenEv[e.id]=1; });
+  theirEvents.forEach(e=>{ if(e&&e.id&&!seenEv[e.id]) myEvents.push(e); });
+  myEvents.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  state.journal.events=myEvents.slice(0,250);
+  state.journal.pinned=state.journal.pinned||oldJournal.pinned||null;
+  const oldSC = other.skinContracts && typeof other.skinContracts === "object" ? other.skinContracts : {};
+  state.skinContracts = state.skinContracts || {date:"",list:[]};
+  if(!Array.isArray(state.skinContracts.list)) state.skinContracts.list=[];
+  if(Array.isArray(oldSC.list) && oldSC.list.length>state.skinContracts.list.length) state.skinContracts.list=oldSC.list;
   state.diamonds = Math.max(numFrom(state.diamonds), numFrom(other.diamonds));
   state.bossSouls = Math.max(numFrom(state.bossSouls), numFrom(other.bossSouls));
   state.bossKeys = Math.max(numFrom(state.bossKeys), numFrom(other.bossKeys));
@@ -802,17 +871,21 @@ function snapshot(){
     coins:state.coins, inv:state.inv, recent:state.recent, stats:state.stats,
     battles:state.battles, battleCase:state.battleCase, battleSize:state.battleSize,
     up:state.up, crashUp:normalizeCrashUp(state.crashUp), plinkoUp:state.plinkoUp || {balls:0,bins:0,boost:0},
-    sound:state.sound, volume:state.volume, fast:state.fast,
+    flightUp:state.flightUp || {hull:0,engine:0,power:0,fire:0},
+    flightPlanes:Array.isArray(state.flightPlanes)?state.flightPlanes:["starter"], flightPlane:String(state.flightPlane||"starter"),
+    arcade:state.arcade || {}, arcadeBots:state.arcadeBots || {}, arcadeDaily:state.arcadeDaily || {}, arcadeTutorial:state.arcadeTutorial || {}, tutorialDone:state.tutorialDone || {}, journal:state.journal || {}, skinContracts:state.skinContracts || {},
+    sound:state.sound, volume:state.volume, eventMusic:state.eventMusic !== false, fast:state.fast,
     perfMode:state.perfMode, fxParticles:state.fxParticles,
-    screenShake:state.screenShake, uiAnim:state.uiAnim,
+    screenShake:state.screenShake, uiAnim:state.uiAnim, epicCaseAnim:state.epicCaseAnim === true,
     colorblind:state.colorblind === true, reduceMotion:state.reduceMotion === true,
     bonusAt:state.bonusAt, rescueAt:state.rescueAt,
     autoTurbo:state.autoTurbo === true, autoLimit:autoLimitSan(state.autoLimit),
-    exp:numFrom(state.exp), rank:numFrom(state.rank)||1,
+    exp:numFrom(state.exp), rank:numFrom(state.rank)||1, lastCaseId:String(state.lastCaseId||"start"),
     diamonds:numFrom(state.diamonds), season:state.season || null,
     bossSouls:numFrom(state.bossSouls), bossKeys:numFrom(state.bossKeys), bossPerk:state.bossPerk === true,
     cloverUntil:state.cloverUntil||0,
     fxEvents:state.fxEvents || {},
+    casinoFree:state.casinoFree || {date:"",games:{}}, hotCases:state.hotCases || {},
     album:state.album, albumClaimed:state.albumClaimed, missions:state.missions, weekly:state.weekly, bazarWeekly:state.bazarWeekly, achievements:state.achievements, cosmetics:state.cosmetics, bossKills:state.bossKills,
     idleKnifeClaimed:state.idleKnifeClaimed===true, idleSec:numFrom(state.idleSec),
     codes:state.codes, codeRedeemed:state.codeRedeemed, codeBought:state.codeBought,
@@ -945,21 +1018,27 @@ function load(){
   if(!state.stats.cases || typeof state.stats.cases !== "object") state.stats.cases = {};
   state.sound  = d.sound !== false;
   state.volume = (typeof d.volume === "number" && isFinite(d.volume)) ? Math.max(0, Math.min(1, d.volume)) : 1;
+  state.eventMusic = d.eventMusic !== false;
   state.fast   = d.fast === true;
   state.perfMode     = d.perfMode === true;
   state.fxParticles  = d.fxParticles !== false;
   state.screenShake  = d.screenShake !== false;
   state.uiAnim       = d.uiAnim !== false;
+  state.epicCaseAnim = d.epicCaseAnim === true;
   state.colorblind   = d.colorblind === true;
   state.reduceMotion = d.reduceMotion === true;
   state.bonusAt= d.bonusAt || 0;
   state.rescueAt = d.rescueAt || 0;
   state.cloverUntil = numFrom(d.cloverUntil);   // ⚠ bez |0 — inaczej koniczyna „ginęła” przy odświeżeniu
   state.fxEvents = (d.fxEvents && typeof d.fxEvents === "object" && !Array.isArray(d.fxEvents)) ? d.fxEvents : {};
+  state.casinoFree = (d.casinoFree && typeof d.casinoFree === "object" && !Array.isArray(d.casinoFree))
+    ? {date:String(d.casinoFree.date||""), games:(d.casinoFree.games && typeof d.casinoFree.games === "object" && !Array.isArray(d.casinoFree.games)) ? d.casinoFree.games : {}} : {date:"",games:{}};
+  state.hotCases = (d.hotCases && typeof d.hotCases === "object" && !Array.isArray(d.hotCases)) ? d.hotCases : {};
   state.autoTurbo = d.autoTurbo === true;       // ⚡ tryb turbo (ustawienie, nie stan biegu)
   state.autoLimit = autoLimitSan(d.autoLimit);  // ⏹ limit otwarć (0 = bez limitu)
   state.exp = numFrom(d.exp);
   state.rank = numFrom(d.rank) || 1;
+  state.lastCaseId = typeof d.lastCaseId === "string" && d.lastCaseId ? d.lastCaseId : "start";
   state.diamonds = numFrom(d.diamonds);
   state.bossSouls = numFrom(d.bossSouls);
   state.bossKeys = numFrom(d.bossKeys);
@@ -980,6 +1059,45 @@ function load(){
     bins: Math.max(0, Math.min(3, numFrom(dpu.bins))),
     boost: Math.max(0, Math.min(5, numFrom(dpu.boost)))
   };
+  const dfu = d.flightUp && typeof d.flightUp === "object" ? d.flightUp : {};
+  state.flightUp = {
+    hull: Math.max(0, Math.min(5, numFrom(dfu.hull))),
+    engine: Math.max(0, Math.min(5, numFrom(dfu.engine))),
+    power: Math.max(0, Math.min(5, numFrom(dfu.power))),
+    fire: Math.max(0, Math.min(5, numFrom(dfu.fire)))
+  };
+  const dfp = Array.isArray(d.flightPlanes) ? d.flightPlanes.filter(x=>typeof x==="string") : [];
+  state.flightPlanes = Array.from(new Set(dfp.concat(["starter"])));
+  state.flightPlane = typeof d.flightPlane === "string" && state.flightPlanes.indexOf(d.flightPlane)>=0 ? d.flightPlane : "starter";
+  const da = d.arcade && typeof d.arcade === "object" ? d.arcade : {};
+  state.arcade = {};
+  ["sniper","aim","defuse","magnet","knife"].forEach(g=>{
+    const a = da[g] && typeof da[g] === "object" ? da[g] : {};
+    state.arcade[g] = {};
+    ["best","plays","shots","heads","hits","clears","caught","flips","sticks"].forEach(k=>{ state.arcade[g][k] = Math.max(0, numFrom(a[k])); });
+  });
+  const db = d.arcadeBots && typeof d.arcadeBots === "object" ? d.arcadeBots : {};
+  state.arcadeBots = {};
+  ["sniper","aim","defuse","magnet","knife"].forEach(g=>{
+    const a = Array.isArray(db[g]) ? db[g] : [];
+    state.arcadeBots[g] = [0,1,2].map(i=>a[i]===1?1:0);
+  });
+  const dd = d.arcadeDaily && typeof d.arcadeDaily === "object" ? d.arcadeDaily : {};
+  const dscores = {};
+  if(dd.scores && typeof dd.scores === "object") ["sniper","aim","defuse","magnet","knife"].forEach(g=>{ dscores[g]=Math.max(0,numFrom(dd.scores[g])); });
+  state.arcadeDaily = {date:String(dd.date||""),scores:dscores};
+  const dt = d.arcadeTutorial && typeof d.arcadeTutorial === "object" ? d.arcadeTutorial : {};
+  state.arcadeTutorial = {};
+  ["sniper","aim","defuse","magnet","knife"].forEach(g=>{ state.arcadeTutorial[g]=dt[g]===true; });
+  const td = d.tutorialDone && typeof d.tutorialDone === "object" ? d.tutorialDone : {};
+  state.tutorialDone = {};
+  Object.keys(td).forEach(k=>{ if(td[k]===true) state.tutorialDone[k]=true; });
+  const dj = d.journal && typeof d.journal === "object" ? d.journal : {};
+  state.journal={events:[],pinned:null};
+  if(Array.isArray(dj.events)) state.journal.events=dj.events.filter(e=>e&&e.type).slice(0,250);
+  if(dj.pinned && typeof dj.pinned==="object") state.journal.pinned=dj.pinned;
+  const ds = d.skinContracts && typeof d.skinContracts === "object" ? d.skinContracts : {};
+  state.skinContracts={date:String(ds.date||""),list:Array.isArray(ds.list)?ds.list.filter(c=>c&&c.key).slice(0,6):[]};
   if(typeof state.stats.rescues !== "number") state.stats.rescues = 0;
   if(typeof state.stats.clovers !== "number") state.stats.clovers = 0;
   if(typeof state.stats.battles !== "number") state.stats.battles = 0;
@@ -994,7 +1112,8 @@ function load(){
   state.caseStock = (d.caseStock && typeof d.caseStock === "object" && !Array.isArray(d.caseStock)) ? d.caseStock : {};
   Object.keys(state.caseStock).forEach(k=>{
     state.caseStock[k] = numFrom(state.caseStock[k]);
-    if(!state.caseStock[k]) delete state.caseStock[k];
+    /* usunięte skrzynki kosmiczne nie mogą zostać w zapasie ze starego zapisu */
+    if(k.indexOf("cos_")===0 || !state.caseStock[k]) delete state.caseStock[k];
   });
   state.botSalt = numFrom(d.botSalt);
   state.botBought = (d.botBought && typeof d.botBought === "object" && !Array.isArray(d.botBought)) ? d.botBought : {};
@@ -1072,7 +1191,7 @@ function load(){
   state.idleKnifeClaimed = d.idleKnifeClaimed === true;
   state.idleSec = numFrom(d.idleSec);
   ["botBuys","botSpent","botCases","stockOpened","bestDeal","trollOpened","trollWins","shopBuys","shopSpent","shopCases","packBuys","packSpent",
-   "happyBuys","happySells","happySaved","happyEarned","blackBuys","blackSpent","blackBestDeal","botDiamonds","bazarContracts","bazarWeeks","suitcaseOpens","bossSoulsEarned","bossKeysFound","bossRushClears","bossRushBest","wheelSpins","wheelWins","wheelWagered","wheelPaid"].forEach(k=>{
+   "happyBuys","happySells","happySaved","happyEarned","blackBuys","blackSpent","blackBestDeal","botDiamonds","bazarContracts","bazarWeeks","suitcaseOpens","bossSoulsEarned","bossKeysFound","bossRushClears","bossRushBest","wheelSpins","wheelWins","wheelWagered","wheelPaid","flightRuns","flightBest","flightKills","flightBosses","flightCoins","flightMeteors"].forEach(k=>{
     if(typeof state.stats[k] !== "number") state.stats[k] = 0;
   });
   state.stats.wheelBest = Math.max(0, Number(d.stats && d.stats.wheelBest) || 0);
@@ -1112,10 +1231,10 @@ function importSave(){
       recent:Array.isArray(d.recent)?d.recent:[], stats:d.stats||state.stats,
       codes:d.codes||{}, codeRedeemed:d.codeRedeemed||{}, codeBought:d.codeBought||{},
       botRep:d.botRep||{}, dailyCase:d.dailyCase||null, login:d.login||null,
-      sound:state.sound, volume:state.volume, fast:state.fast,
+      sound:state.sound, volume:state.volume, eventMusic:state.eventMusic !== false, fast:state.fast,
       perfMode:state.perfMode, fxParticles:state.fxParticles,
-      screenShake:state.screenShake, uiAnim:state.uiAnim,
-      colorblind:state.colorblind === true, reduceMotion:state.reduceMotion === true, bonusAt:0 }));
+      screenShake:state.screenShake, uiAnim:state.uiAnim, epicCaseAnim:state.epicCaseAnim === true,
+      colorblind:state.colorblind === true, reduceMotion:state.reduceMotion === true, lastCaseId:String(state.lastCaseId||"start"), bonusAt:0 }));
     location.reload();
   }catch(e){ toast("❌ Nieprawidłowy kod zapisu","bad"); }
 }
@@ -1125,6 +1244,33 @@ function importSave(){
    6. DŹWIĘK
    ======================================================================= */
 let AC = null;
+const MAX_AUDIO_VOICES = 28;   // twardy limit jednoczesnych dźwięków WebAudio
+let audioVoices = 0;
+let EVENT_BUS = null;
+function reserveVoice(){
+  if(audioVoices >= MAX_AUDIO_VOICES) return false;
+  audioVoices++; return true;
+}
+function releaseVoice(){ audioVoices = Math.max(0, audioVoices - 1); }
+function eventBus(){
+  const c = ac(); if(!c) return null;
+  if(!EVENT_BUS){
+    EVENT_BUS = c.createGain();
+    EVENT_BUS.gain.value = state.eventMusic === false ? 0 : 1;
+    EVENT_BUS.connect(c.destination);
+  }
+  return EVENT_BUS;
+}
+/* Płynne włączanie/wyłączanie muzyki eventów — bez „sucho" włączonego basu. */
+function fadeEventMusic(on, dur){
+  const c = ac(), bus = eventBus();
+  if(!c || !bus) return;
+  const t = c.currentTime;
+  const target = on && state.eventMusic !== false && state.sound && !state.perfMode ? 1 : 0;
+  bus.gain.cancelScheduledValues(t);
+  bus.gain.setValueAtTime(bus.gain.value, t);
+  bus.gain.linearRampToValueAtTime(target, t + (dur || 0.8));
+}
 function ac(){
   if(!state.sound) return null;
   if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
@@ -1135,20 +1281,22 @@ function masterVolume(){
   const v = +state.volume;
   return (typeof state.volume === "number" && isFinite(v)) ? Math.max(0, Math.min(1, v)) : 1;
 }
-function beep(freq, dur, type, vol, when){
+function beep(freq, dur, type, vol, when, dest){
   const c = ac(); if(!c) return;
   const master = masterVolume();
   if(master <= 0) return;
   const peak = (vol||0.05) * master;
   if(peak <= 0.00001) return;
+  if(!reserveVoice()) return;
   const t0 = c.currentTime + (when||0);
   const o = c.createOscillator(), g = c.createGain();
   o.type = type||"square"; o.frequency.value = freq;
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(peak, t0+0.007);
   g.gain.exponentialRampToValueAtTime(0.0001, t0+(dur||0.06));
-  o.connect(g); g.connect(c.destination);
+  o.connect(g); g.connect(dest || c.destination);
   o.start(t0); o.stop(t0+(dur||0.06)+0.03);
+  o.onended = releaseVoice;
 }
 function sfxTick(){ beep(1250 + Math.random()*420, 0.03, "square", 0.022); }
 function sfxWin(tier, fx){
@@ -1180,6 +1328,37 @@ function sfxRecord(){
   beep(2637, 0.9, "sine", 0.03, 0.82);
 }
 function sfxCoin(){ beep(940,0.055,"triangle",0.05); beep(1420,0.1,"triangle",0.045,0.06); }
+/* 🪙 Monety lecą z miejsca nagrody do licznika w topbarze. */
+function coinFlyToBalance(amount, origin){
+  const n0 = Math.round(numFrom(amount));
+  if(!n0 || state.perfMode || state.fxParticles === false || state.reduceMotion || state.uiAnim === false) return;
+  const target = $("#balance"); if(!target) return;
+  let layer = $("#coinFly");
+  if(!layer){ layer = document.createElement("div"); layer.id = "coinFly"; document.body.appendChild(layer); }
+  const tr = target.getBoundingClientRect();
+  const tx = tr.left + tr.width/2, ty = tr.top + tr.height/2;
+  let ox = window.innerWidth/2, oy = window.innerHeight*0.62;
+  if(origin && origin.getBoundingClientRect){
+    const r = origin.getBoundingClientRect();
+    if(r.width && r.height){ ox = r.left + r.width/2; oy = r.top + r.height/2; }
+  }
+  const count = Math.max(3, Math.min(16, Math.round(n0/2500)+3));
+  for(let i=0;i<count;i++){
+    const el = document.createElement("i");
+    el.className = "fly-coin";
+    el.style.left = (ox + (Math.random()-0.5)*46) + "px";
+    el.style.top = (oy + (Math.random()-0.5)*30) + "px";
+    layer.appendChild(el);
+    const dx = tx - parseFloat(el.style.left), dy = ty - parseFloat(el.style.top);
+    const delay = i*28;
+    el.animate([
+      { transform:"translate(0,0) scale(.5)", opacity:0 },
+      { transform:`translate(${dx*0.18}px,${dy*0.05-30}px) scale(1.15)`, opacity:1, offset:.35 },
+      { transform:`translate(${dx}px,${dy}px) scale(.35)`, opacity:.2 }
+    ], { duration:720+Math.random()*260, delay, easing:"cubic-bezier(.3,.1,.2,1)" }).onfinish = ()=>el.remove();
+    setTimeout(()=>el.remove(), 1200);
+  }
+}
 function sfxClover(){ beep(1180,0.07,"triangle",0.042); beep(1580,0.07,"triangle",0.038,0.085); beep(2100,0.16,"triangle",0.034,0.17); }
 function sfxCode(){ beep(880,0.08,"triangle",0.048); beep(1175,0.08,"triangle",0.044,0.075); beep(1568,0.12,"triangle",0.04,0.15); beep(2093,0.22,"sine",0.035,0.24); }
 function sfxErr(){ beep(150,0.18,"sawtooth",0.045); }
@@ -1187,6 +1366,7 @@ function sfxWhoosh(){
   const c = ac(); if(!c) return;
   const master = masterVolume();
   if(master <= 0) return;
+  if(!reserveVoice()) return;
   const o = c.createOscillator(), g = c.createGain();
   o.type="sawtooth";
   o.frequency.setValueAtTime(160, c.currentTime);
@@ -1194,11 +1374,103 @@ function sfxWhoosh(){
   g.gain.setValueAtTime(0.045 * master, c.currentTime);
   g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime+0.45);
   o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.5);
+  o.onended = releaseVoice;
+}
+/* 🎉 Imprezowy bas — w 100% syntetyczny (WebAudio), bez cudzej muzyki. */
+function sfxPartyBeat(tier){
+  if(!state.sound || state.perfMode || state.eventMusic === false) return;
+  const bus = eventBus(); if(!bus) return;
+  if(tier === "mega"){
+    beep(38, 0.7, "sine", 0.16, 0, bus);
+    beep(48, 0.5, "sine", 0.12, 0.18, bus);
+    beep(92, 0.18, "square", 0.03, 0.5, bus);
+    beep(1800, 0.05, "square", 0.022, 0.5, bus);
+  }
+  beep(55, 0.26, "sine", 0.11, 0, bus);
+  beep(82, 0.18, "sine", 0.07, 0.02, bus);
+  beep(60, 0.24, "sine", 0.09, 0.26, bus);
+  beep(90, 0.16, "sine", 0.06, 0.28, bus);
+  beep(48, 0.28, "sine", 0.10, 0.52, bus);
+  beep(70, 0.18, "sine", 0.06, 0.54, bus);
+  beep(110, 0.14, "sine", 0.05, 0.78, bus);
+  beep(1400, 0.035, "square", 0.018, 0.26, bus);
+  beep(1400, 0.035, "square", 0.018, 0.78, bus);
+}
+/* ✨ Delikatny dźwięk dla słabych eventów — bez basu, bez perkusji. */
+function sfxSoftPing(){
+  if(!state.sound || state.perfMode || state.eventMusic === false) return;
+  const bus = eventBus(); if(!bus) return;
+  const n = [880, 1046.5, 1318.5][(Math.random()*3)|0];
+  beep(n, 0.35, "sine", 0.022, 0, bus);
+  beep(n*1.5, 0.22, "sine", 0.012, 0.07, bus);
+}
+/* 🌿 Chill pad — wolny, miękki akord z kilku sinusoid. Także własny, bez sample'i. */
+function sfxChillChord(){
+  if(!state.sound || state.perfMode || state.eventMusic === false) return;
+  const c = ac(), bus = eventBus(); if(!c || !bus) return;
+  const master = masterVolume();
+  if(master <= 0) return;
+  const chords = [
+    [261.63, 329.63, 392.00],       // C
+    [220.00, 261.63, 329.63],       // Am
+    [174.61, 220.00, 261.63],       // F
+    [196.00, 246.94, 293.66]        // G
+  ];
+  const notes = chords[(Math.random()*chords.length)|0];
+  const t0 = c.currentTime;
+  notes.forEach((f,i)=>{
+    if(!reserveVoice()) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    const peak = (0.022 - i*0.004) * master;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0+0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t0+3.7);
+    o.connect(g); g.connect(bus);
+    o.start(t0); o.stop(t0+3.9);
+    o.onended = releaseVoice;
+  });
+  beep(1046.5, 0.6, "sine", 0.012, 1.4, bus);
 }
 
 /* =======================================================================
    7. UI POMOCNICZE
    ======================================================================= */
+/* 🔧 Suchy, polski humor — tylko tekst, bez zmiany mechaniki i zapisu. */
+const FLAVOR = {
+  win:  ["No i się stało. Portfel płacze, ty się śmiejesz.","Wygrana. Serwer udaje, że się nie dziwi.","Dobra, dziś wolno Ci się uśmiechać."],
+  loss: ["Skin zniknął. Nawet koniczyna odwróciła wzrok.","Szkoda. Ale przynajmniej miałeś go przez chwilę.","Serwer przejął przedmiot. Bez podziękowania."],
+  troll:["Obiecałem złoto. Dostałeś karton. Klasyka.","Troll się uśmiecha pod maską.","Jackpot był... gdzieś indziej."],
+  empty:["Pusto. Nawet kurz się wyniósł.","Ekwipunek: Świątynia Pustki.","Tu nic nie ma. Sprawdziłem dwa razy."],
+  poor: ["Za mało monet. Bazar patrzy z politowaniem.","Portfel na diecie. Bardzo restrykcyjnej.","Brak środków. Nawet bot się zaśmiał."],
+  bossWin:["Żniwiarz przegrał. Nikt nie wie, co teraz.","Boss odszedł z godnością. Ty nie bardzo."],
+  bossLoss:["Boss wygrał. Czcionka od podziękowań się nie zmieściła.","Kampania przejęła inicjatywę. To nie era nowych słów."],
+  eggLogo:  ["Nie, nie jesteś adminem."],
+  eggClover:["Koniczyna poprosiła o przerwę."],
+  egg67:    ["Widziałem to. Nadal bez sensu."],
+  drop:{
+    mil:        ["Kolejny niezbędnik do szafy.","Mil-Spec. Król niepozorności."],
+    restricted: ["Całkiem przyzwoity. Jak na wtorek.",'Restricted — czyli „prawie dobrze".'],
+    classified: ["Tu już można poczuć respekt.","Classified. Zaczyna się robić ciekawie."],
+    covert:     ["No, tu już klasyka gatunku.","Covert. Sąsiedzi będą pytać."],
+    special:    ["Ostrze wylądowało. Palce zostają.","Nóż. Proszę nie testować na chlebie."],
+    gloves:     ["Rękawice. Bo dłonie też zasługują.","Gloves. Dłonie mają dziś lepszy dzień."],
+    relic:      ["Muzeum dzwoni. Pyta o egzemplarz.","Relikt. Nie dotykaj bez rękawic."]
+  }
+};
+function fl(key){
+  const a = FLAVOR[key];
+  if(!a) return "";
+  const v = Array.isArray(a) ? pick(a) : a;
+  return typeof v === "string" && v ? " <span class=\"flavor\">" + v + "</span>" : "";
+}
+function flavorDropText(tier){
+  return pick(FLAVOR.drop[tier] || FLAVOR.drop.mil) || "";
+}
+function flavorDrop(tier){
+  const v = flavorDropText(tier);
+  return v ? " <span class=\"flavor\">" + v + "</span>" : "";
+}
 function toast(msg, kind){
   const el = document.createElement("div");
   el.className = "toast " + (kind||"");
@@ -1259,8 +1531,21 @@ function renderBalance(instant){
 }
 function switchView(v){
   currentView = v;
-  $$(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view===v));
-  $$(".view").forEach(s=>s.classList.toggle("active", s.id==="view-"+v));
+  $$(".tab").forEach(t=>{
+    const on=t.dataset.view===v;
+    t.classList.toggle("active",on);
+    t.setAttribute("aria-selected",on?"true":"false");
+    if(on) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
+  });
+  $$(".view").forEach(s=>{
+    const on=s.id==="view-"+v;
+    s.classList.toggle("active",on);
+    s.setAttribute("aria-hidden",on?"false":"true");
+    if(on) s.removeAttribute("inert"); else s.setAttribute("inert","");
+  });
+  if(typeof polishDecorate==="function") polishDecorate();
+  if(typeof renderStart === "function") renderStart();
+  if(typeof renderNextGoal === "function") renderNextGoal();
   if(typeof writeUiPrefs === "function") writeUiPrefs();
   if(v==="inv") renderInv();
   if(v==="stats") renderStats();
@@ -1274,4 +1559,6 @@ function switchView(v){
   if(v==="casino"){ renderCoinflip(); renderCasinoProfile(); }
   if(v==="events" && typeof renderEvents === "function") renderEvents();
   if(v==="season" && typeof renderSeason === "function") renderSeason();
+  if(v==="journal" && typeof renderJournal === "function") renderJournal();
+  if(typeof tutorialAuto==="function") tutorialAuto(v);
 }

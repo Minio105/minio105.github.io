@@ -41,7 +41,7 @@ const WORLD_EVENTS = [
     id: "gold_rush", name: "Złota Gorączka", icon: "🪙", color: "#ffd700",
     desc: "Rynek płaci premium — każdy sprzedany skin jest wart więcej.",
     short: "+25% wartości sprzedaży",
-    sell: 0.25, weight: 3, dur: 30 * WE_MIN
+    sell: 0.25, weight: 3, dur: 30 * WE_MIN, party: true
   },
   {
     id: "fx_storm", name: "Burza Efektów", icon: "✨", color: "#38e08a",
@@ -75,7 +75,7 @@ const WORLD_EVENTS = [
     short: "+35% sprzedaży · +15% wartości · +10% luck",
     sell: 0.35, value: 0.15, luck: 0.10,
     fx: ["xmas", "hallow", "ny", "easter"],
-    weight: 1, dur: 20 * WE_MIN
+    weight: 1, dur: 20 * WE_MIN, party: true
   },
   {
     id: "sniper_mode", name: "Tryb Snajpera", icon: "🎯", color: "#fb7185",
@@ -89,7 +89,7 @@ const WORLD_EVENTS = [
     id: "market_fever", name: "Gorączka Rynku", icon: "📈", color: "#22c55e",
     desc: "Kupcy płacą jak szaleni — sprzedaż i wartość rosną jednocześnie.",
     short: "+30% sprzedaży · +12% wartości",
-    sell: 0.30, value: 0.12, weight: 2, dur: 25 * WE_MIN
+    sell: 0.30, value: 0.12, weight: 2, dur: 25 * WE_MIN, party: true
   },
   {
     id: "album_fever", name: "Gorączka Albumów", icon: "📖", color: "#38bdf8",
@@ -114,8 +114,135 @@ const WORLD_EVENTS = [
     luck: 0.09, value: 0.18,
     fx: ["ny", "cosmic", "rainbow"],
     weight: 1, dur: 15 * WE_MIN
+  },
+  {
+    id: "brainrot", name: "Inwazja Brainrotu", icon: "🧠", color: "#a855f7",
+    desc: "Internetowy absurd wchodzi do serwera. Odbierz limitowaną skrzynkę i trochę szczęścia — bez cudzych grafik i dźwięków.",
+    short: "+5% luck · limitowana skrzynka Bębna Sahura",
+    luck: 0.05, weight: 1, dur: 20 * WE_MIN, party: true
+  },
+  {
+    id: "brain67", name: "Sześć-Siedem", icon: "🔢", color: "#22d3ee",
+    desc: "Liczba bez sensu, ale szczęście rośnie. Limitowana skrzynka 67 czeka na odbiór.",
+    short: "+7% luck · limitowana skrzynka 67",
+    luck: 0.07, weight: 1, dur: 15 * WE_MIN
+  },
+  {
+    id: "brain_sigma", name: "Tryb Sigmy", icon: "🐺", color: "#94a3b8",
+    desc: "Samotny wilk najlepiej sprzedaje skiny. Trochę więcej wartości i skrzynka Sahura.",
+    short: "+10% wartości · limitowana skrzynka Sahura",
+    value: 0.10, weight: 1, dur: 20 * WE_MIN
+  },
+  {
+    id: "brain_ohio", name: "Ohio Raid", icon: "🌀", color: "#f97316",
+    desc: "Chaos z innego stanu. Kupcy płacą więcej, a w zapasie ląduje skrzynka 67.",
+    short: "+12% sprzedaży · limitowana skrzynka 67",
+    sell: 0.12, weight: 1, dur: 18 * WE_MIN, party: true
+  },
+  {
+    id: "chill", name: "Chill Session", icon: "🎧", color: "#45e6ff",
+    desc: "Spokojny rytm, miękkie światło i drobny bonus. Żadnego basu, żadnego chaosu — tylko wyluzowana muzyka.",
+    short: "+8% wartości · +4% luck · chill muzyka",
+    value: 0.08, luck: 0.04, weight: 2, dur: 25 * WE_MIN, chill: true
+  },
+  {
+    id: "cosmos", name: "Kosmos: Ziemia", icon: "🌍", color: "#38bdf8",
+    desc: "Niebieska planeta rozświetla serwer. Spokojny luck i równy zwrot, a z nieba spadają meteory.",
+    short: "Ziemia · +6% luck · +4% wartości · meteory",
+    luck: 0.06, value: 0.04, sell: 0.00, weight: 2, dur: 30 * WE_MIN, cosmic: true, planetId:"terra"
+  },
+  {
+    id: "cosmos_mars", name: "Kosmos: Mars", icon: "🔴", color: "#ef4444",
+    desc: "Czerwony pył nad serwerem podbija wartość skinów. Meteorytów nikt nie liczy.",
+    short: "Mars · +10% wartości · +4% sprzedaży · meteory",
+    luck: 0.02, value: 0.10, sell: 0.04, weight: 2, dur: 30 * WE_MIN, cosmic: true, planetId:"mars"
+  },
+  {
+    id: "cosmos_jupiter", name: "Kosmos: Jowisz", icon: "🪐", color: "#f59e0b",
+    desc: "Gazowy olbrzym handluje lepiej niż niejeden bot. Nad głową lecą meteory.",
+    short: "Jowisz · +10% sprzedaży · meteory",
+    luck: 0.03, value: 0.06, sell: 0.10, weight: 2, dur: 30 * WE_MIN, cosmic: true, planetId:"jupiter"
+  },
+  {
+    id: "cosmos_saturn", name: "Kosmos: Saturn", icon: "🪐", color: "#fde68a",
+    desc: "Pierścienie Saturna kręcą szczęściem. Dosłownie. W tle deszcz meteorytów.",
+    short: "Saturn · +10% luck · meteory",
+    luck: 0.10, value: 0.02, sell: 0.02, weight: 2, dur: 30 * WE_MIN, cosmic: true, planetId:"saturn"
+  },
+  {
+    id: "cosmos_neptune", name: "Kosmos: Neptun", icon: "🔵", color: "#22d3ee",
+    desc: "Niebieski gigant daje wszystkiego po trochu, a niebo przecinają meteory.",
+    short: "Neptun · zbalansowany bonus · meteory",
+    luck: 0.05, value: 0.08, sell: 0.05, weight: 2, dur: 30 * WE_MIN, cosmic: true, planetId:"neptune"
+  },
+  {
+    id: "penguin_invasion", name: "Inwazja Pingwinów", icon: "🐧", color: "#67e8f9",
+    desc: "Pingwiny przejęły serwer i komentują każdy drop. Nikt nie wie, skąd przyszły.",
+    short: "+3% luck · 🐧",
+    luck: 0.03, weight: 2, dur: 20 * WE_MIN, party: true
   }
 ];
+
+/* 🪐 Kosmiczna Noc — planeta wyznacza bonus i kolor nieba. */
+const COSMOS_PLANETS = [
+  {id:"terra",   name:"Ziemia",  icon:"🌍", color:"#38bdf8", luck:0.06, value:0.04, sell:0.00,
+   flavor:"Niebieska planeta. Umiarkowanie, które potrafi zaskoczyć.", desc:"mały luck i równy zwrot"},
+  {id:"mars",    name:"Mars",    icon:"🔴", color:"#ef4444", luck:0.02, value:0.10, sell:0.04,
+   flavor:"Czerwony pył podbija wartość skinów. Pył się nie liczy.", desc:"więcej wartości dropów"},
+  {id:"jupiter", name:"Jowisz",  icon:"🪐", color:"#f59e0b", luck:0.03, value:0.06, sell:0.10,
+   flavor:"Gazowy olbrzym handluje lepiej niż niejeden bot.", desc:"więcej zysku ze sprzedaży"},
+  {id:"saturn",  name:"Saturn",  icon:"🪐", color:"#fde68a", luck:0.10, value:0.02, sell:0.02,
+   flavor:"Pierścienie kręcą szczęściem. Dosłownie.", desc:"największy luck"},
+  {id:"neptune", name:"Neptun",  icon:"🔵", color:"#22d3ee", luck:0.05, value:0.08, sell:0.05,
+   flavor:"Niebieski gigant daje wszystkiego po trochu. Tak ma być.", desc:"zbalansowany bonus"}
+];
+function cosmosPlanet(def){
+  if(!def || !def.planetId) return null;
+  const a = worldEventState.active;
+  const byId = COSMOS_PLANETS.findIndex(p=>p.id === def.planetId);
+  const idx = a && a.planet != null ? (a.planet|0) : byId;
+  return COSMOS_PLANETS[idx] || COSMOS_PLANETS[0];
+}
+
+/* 🎚️ Poziom efektów eventu: mega > party > soft, chill osobno. */
+const EVENT_FX_TIER = {
+  admin_abuse:"mega",
+  gold_rush:"party", chaos:"party", market_fever:"party", brainrot:"party", brain_ohio:"party",
+  lucky_hour:"soft", value_boom:"soft", event_night:"soft", sniper_mode:"soft",
+  album_fever:"soft", clover_rain:"soft", midnight_glow:"soft", brain67:"soft", brain_sigma:"soft",
+  chill:"chill",
+  cosmos:"cosmos", cosmos_mars:"cosmos", cosmos_jupiter:"cosmos", cosmos_saturn:"cosmos", cosmos_neptune:"cosmos"
+};
+function eventFxTier(def){ return EVENT_FX_TIER[def && def.id] || "soft"; }
+
+/* 🎭 Jedno zdanie „od autora" na karcie eventu — bez zmiany mechaniki. */
+const EVENT_FLAVOR = {
+  gold_rush:    "Rynek płaci. Nikt nie pyta, skąd te pieniądze.",
+  fx_storm:     "Broń świeci się w ciemności. Podobnie jak portfel.",
+  lucky_hour:   "Wszystko idzie po Twojej myśli. To podejrzane.",
+  value_boom:   "Ceny rosną. Logika została w domu.",
+  event_night:  "Efekty z eventów wracają jak stare, dobre przeboje.",
+  chaos:        "Los wziął wolne. Teraz rządzi przypadek.",
+  sniper_mode:  "Celownik na rzadkości. Reszta to tło.",
+  market_fever: "Kupcy płacą, jakby im się śniło. Może im się śni.",
+  album_fever:  "Każdy skin chce być unikatem. Nawet ten nudny.",
+  clover_rain:  "Koniczyna pada z nieba. Nikt nie pytał o deszcz.",
+  midnight_glow:"Noc ma lepsze efekty niż Ty po trzech kawach.",
+  brainrot:     "Serwer zaczyna mówić rzeczy bez sensu.",
+  brain67:      "Sześć, siedem, zero sensu, pełen entuzjazm.",
+  brain_sigma:  "Samotny wilk nie prosi o podwyżkę. On ją bierze.",
+  brain_ohio:   "Kupcy płacą więcej. Nikt nie pyta dlaczego.",
+  chill:        "Bas poszedł na herbatę. Zostały akordy.",
+  admin_abuse:  "Admin w święta robi, co chce. Dziś akurat dobrze.",
+  cosmos:       "Gwiazdy ustawiły się w rząd, a księżyc podpisał umowę."
+};
+function eventFlavor(def){
+  if(def && def.planetId){
+    const p = cosmosPlanet(def);
+    if(p && p.flavor) return p.flavor;
+  }
+  return EVENT_FLAVOR[def && def.id] || "";
+}
 
 const ADMIN_ABUSE = {
   id: "admin_abuse", name: "ADMIN ABUSE", icon: "👑", color: "#ff4fd8",
@@ -126,7 +253,8 @@ const ADMIN_ABUSE = {
   fx: "all",
   freeCoins: 25000,
   freeCaseEvery: 10 * WE_MIN,
-  dur: 3 * 60 * WE_MIN
+  dur: 3 * 60 * WE_MIN,
+  party: true
 };
 
 const WORLD_EVENT_BY_ID = {};
@@ -387,11 +515,20 @@ function worldEventActive(){
   if(!worldEventState.active) return null;
   const def = weEventDef(worldEventState.active.id);
   if(!def) return null;
-  return Object.assign({}, def, {
+  const out = Object.assign({}, def, {
     start: worldEventState.active.start,
     end: worldEventState.active.end,
     admin: !!def.admin
   });
+  if(def.planetId){
+    const p = cosmosPlanet(def);
+    if(p){
+      out.planet = p;
+      out.luck = p.luck; out.value = p.value; out.sell = p.sell;
+      out.short = p.icon + " " + p.name + " · " + p.desc;
+    }
+  }
+  return out;
 }
 function worldEventFxIds(){
   const ev = worldEventActive();
@@ -411,7 +548,8 @@ function weStartEvent(id, opts){
   const now = Date.now();
   const start = opts.start || now;
   const end = opts.end || (start + (def.dur || 30 * WE_MIN));
-  worldEventState.active = { id: def.id, start, end };
+  worldEventState.active = { id: def.id, start, end,
+    planet: def.planetId ? Math.max(0, COSMOS_PLANETS.findIndex(p=>p.id===def.planetId)) : undefined };
   worldEventState.nextAt = 0;
   worldEventState.adminRewardAt = def.admin ? now + 5000 : 0;
   worldEventState.adminCaseAt = def.admin ? now + 30 * 1000 : 0;
@@ -768,8 +906,201 @@ function weBonusChips(ev){
 function weChipsHTML(ev){
   return weBonusChips(ev).map(c => '<span class="ev-chip">' + esc(c) + '</span>').join("");
 }
+/* =======================================================================
+   🎚️ FX EVENTÓW — mega / party / soft / chill
+   Wszystko CSS + WebAudio, zero cudzych assetów.
+   ======================================================================= */
+let partyFxEl = null;
+let partyFxTier = "";
+let partyAudioTimer = 0;
+let softAudioTimer = 0;
+let chillAudioTimer = 0;
+let cosmosAudioTimer = 0;
+let cosmosMeteorTimer = 0;
+let lastFxKey = "";
+let lastChillKey = "";
+let eventFxActiveTier = "";
+
+function ensureEventFX(tier){
+  if(partyFxEl && partyFxTier === tier) return;
+  if(partyFxEl){ partyFxEl.remove(); partyFxEl = null; }
+  if(state.perfMode) return;
+  partyFxTier = tier;
+  partyFxEl = document.createElement("div");
+  partyFxEl.className = "party-fx fx-" + tier;
+  partyFxEl.setAttribute("aria-hidden", "true");
+  let html = '<div class="pf-glow pf-glow-a"></div><div class="pf-glow pf-glow-b"></div>';
+  if(tier === "mega"){
+    const cols = ["#ff4fd8","#38e08a","#22d3ee","#ffd700","#ff7ab6","#8b5cf6","#4ade80","#fff3c4"];
+    for(let i=0;i<8;i++) html += '<i class="pf-laser" style="--c:'+cols[i%cols.length]+';--d:'+(-i*0.35).toFixed(2)+'s;--r:'+(-30+i*8.5)+'deg"></i>';
+    html += '<div class="pf-spots">' + '<i></i>'.repeat(6) + '</div>';
+    html += '<div class="pf-booms">' + '<i></i>'.repeat(6) + '</div>';
+  } else if(tier === "party"){
+    const cols = ["#ff4fd8","#38e08a","#22d3ee","#ffd700"];
+    const rots = [-24,18,-8,27];
+    for(let i=0;i<4;i++) html += '<i class="pf-laser" style="--c:'+cols[i]+';--d:'+(-i*1.1).toFixed(2)+'s;--r:'+rots[i]+'deg"></i>';
+    html += '<div class="pf-spots">' + '<i></i>'.repeat(4) + '</div>';
+  } else if(tier === "soft"){
+    html += '<div class="pf-sparks">' + '<i></i>'.repeat(10) + '</div>';
+  } else if(tier === "cosmos"){
+    let stars = "";
+    for(let i=0;i<44;i++){
+      const x = Math.random()*100, y = Math.random()*100, s = 1 + Math.random()*2.4, d = Math.random()*4;
+      stars += '<i class="cos-star" style="--x:'+x.toFixed(1)+'%;--y:'+y.toFixed(1)+'%;--s:'+s.toFixed(1)+'px;--d:'+d.toFixed(1)+'s"></i>';
+    }
+    let meteors = "";
+    for(let i=0;i<9;i++){
+      const x = 20 + Math.random()*90, d = Math.random()*8;
+      meteors += '<i class="cos-meteor" style="--x:'+x.toFixed(1)+'%;--d:'+d.toFixed(1)+'s"></i>';
+    }
+    html = '<div class="cos-nebula"></div><div class="cos-stars">' + stars + '</div>' +
+      '<div class="cos-planet"><span class="cos-ring"></span></div><div class="cos-meteors">' + meteors + '</div>';
+  }
+  partyFxEl.innerHTML = html;
+  document.body.appendChild(partyFxEl);
+}
+function clearEventFX(){
+  if(partyFxEl){ partyFxEl.remove(); partyFxEl = null; }
+  partyFxTier = "";
+}
+function stopPartyAudio(){
+  if(partyAudioTimer){ clearInterval(partyAudioTimer); partyAudioTimer = 0; }
+  if(typeof fadeEventMusic === "function") fadeEventMusic(false, 0.7);
+}
+function startPartyAudio(tier){
+  if(partyAudioTimer || !state.sound || state.perfMode || state.eventMusic === false) return;
+  if(typeof fadeEventMusic === "function") fadeEventMusic(true, 0.9);
+  if(typeof sfxPartyBeat === "function") sfxPartyBeat(tier);
+  partyAudioTimer = setInterval(()=>{
+    const e = worldEventActive(), t = eventFxTier(e);
+    if(document.hidden || !e || (t !== "party" && t !== "mega") || !state.sound || state.eventMusic === false){ stopPartyAudio(); return; }
+    if(typeof sfxPartyBeat === "function") sfxPartyBeat(t);
+  }, 2000);
+}
+function stopSoftAudio(){
+  if(softAudioTimer){ clearInterval(softAudioTimer); softAudioTimer = 0; }
+  if(typeof fadeEventMusic === "function") fadeEventMusic(false, 0.9);
+}
+function startSoftAudio(){
+  if(softAudioTimer || !state.sound || state.perfMode || state.eventMusic === false) return;
+  if(typeof fadeEventMusic === "function") fadeEventMusic(true, 1.4);
+  if(typeof sfxSoftPing === "function") sfxSoftPing();
+  softAudioTimer = setInterval(()=>{
+    const e = worldEventActive();
+    if(document.hidden || !e || eventFxTier(e) !== "soft" || !state.sound || state.eventMusic === false){ stopSoftAudio(); return; }
+    if(typeof sfxSoftPing === "function") sfxSoftPing();
+  }, 5000);
+}
+function stopChillAudio(){
+  if(chillAudioTimer){ clearInterval(chillAudioTimer); chillAudioTimer = 0; }
+  if(typeof fadeEventMusic === "function") fadeEventMusic(false, 0.9);
+}
+function startChillAudio(){
+  if(chillAudioTimer || !state.sound || state.perfMode || state.eventMusic === false) return;
+  if(typeof fadeEventMusic === "function") fadeEventMusic(true, 1.4);
+  if(typeof sfxChillChord === "function") sfxChillChord();
+  chillAudioTimer = setInterval(()=>{
+    const e = worldEventActive();
+    if(document.hidden || !e || eventFxTier(e) !== "chill" || !state.sound || state.eventMusic === false){ stopChillAudio(); return; }
+    if(typeof sfxChillChord === "function") sfxChillChord();
+  }, 4000);
+}
+/* 🌌 Kosmos — powolne pingi gwiazd i okresowy deszcz meteorytów. */
+function cosmosMeteorShower(){
+  const e = worldEventActive();
+  if(!e || !e.planetId || document.hidden || state.perfMode) return;
+  const p = e.planet || COSMOS_PLANETS[0];
+  const coins = Math.max(1000, Math.min(75000, Math.round(state.coins * 0.006)));
+  state.coins += coins;
+  state.stats.earned = numFrom(state.stats.earned) + coins;
+  state.cloverUntil = Math.max(Date.now(), state.cloverUntil||0) + 2*60000;
+  sfxWhoosh(); confetti([p.color, "#ffffff", "#a855f7"], 24);
+  toast("🌠 <b>Deszcz meteorytów!</b> "+p.icon+" "+esc(p.name)+" zrzucił 🪙 "+fmt(coins)+" + 🍀 2 min","good");
+  markDirty(); save(); renderBalance(); if(typeof updateClover === "function") updateClover();
+}
+function stopCosmosAudio(){
+  if(cosmosAudioTimer){ clearInterval(cosmosAudioTimer); cosmosAudioTimer = 0; }
+  if(cosmosMeteorTimer){ clearInterval(cosmosMeteorTimer); cosmosMeteorTimer = 0; }
+  if(typeof fadeEventMusic === "function") fadeEventMusic(false, 0.9);
+}
+function startCosmosAudio(){
+  if(cosmosAudioTimer || !state.sound || state.perfMode || state.eventMusic === false) return;
+  if(typeof fadeEventMusic === "function") fadeEventMusic(true, 1.6);
+  if(typeof sfxSoftPing === "function") sfxSoftPing();
+  cosmosAudioTimer = setInterval(()=>{
+    const e = worldEventActive();
+    if(document.hidden || !e || !e.planetId || !state.sound || state.eventMusic === false){ stopCosmosAudio(); return; }
+    if(typeof sfxSoftPing === "function") sfxSoftPing();
+  }, 4000);
+  cosmosMeteorTimer = setInterval(cosmosMeteorShower, 45000);
+}
+function syncEventFX(ev){
+  const tier = ev ? eventFxTier(ev) : "";
+  const big = tier === "party" || tier === "mega";
+  const on = !!ev && !state.perfMode && (big || tier === "soft" || tier === "cosmos");
+  document.body.classList.toggle("world-event-party", on && big);
+  document.body.classList.toggle("world-event-mega", on && tier === "mega");
+  document.body.classList.toggle("world-event-soft", on && tier === "soft");
+  document.body.classList.toggle("world-event-cosmos", on && tier === "cosmos");
+  if(on && tier === "cosmos" && ev.planet) document.documentElement.style.setProperty("--cos-planet", ev.planet.color);
+  if(!on){
+    clearEventFX(); stopPartyAudio(); stopSoftAudio(); stopCosmosAudio(); lastFxKey = ""; eventFxActiveTier = "";
+    document.body.classList.remove("world-event-cosmos");
+    return;
+  }
+  if(eventFxActiveTier !== tier){
+    stopPartyAudio(); stopSoftAudio(); stopCosmosAudio();
+    eventFxActiveTier = tier;
+  }
+  ensureEventFX(tier);
+  const key = ev.id + "|" + ev.start;
+  if(key !== lastFxKey){
+    lastFxKey = key;
+    if(typeof confetti === "function"){
+      const colors = [ev.color || "#ff4fd8", "#ffd700", "#22d3ee", "#ffffff"];
+      if(tier === "mega"){
+        confetti(colors);
+        setTimeout(confetti, 220);
+        setTimeout(confetti, 440);
+        setTimeout(confetti, 660);
+      } else if(tier === "party") confetti(colors);
+      else if(tier === "cosmos") confetti([ev.planet ? ev.planet.color : "#22d3ee", "#ffffff", "#a855f7"], 30);
+      else confetti([ev.color || "#45e6ff", "#ffffff"], 18);
+    }
+  }
+  if(tier === "soft") startSoftAudio();
+  else if(tier === "cosmos") startCosmosAudio();
+  else startPartyAudio(tier);
+}
+function syncChillFX(ev){
+  const on = !!(ev && eventFxTier(ev) === "chill" && !state.perfMode);
+  document.body.classList.toggle("world-event-chill", on);
+  if(!on){ stopChillAudio(); lastChillKey = ""; return; }
+  lastChillKey = ev.id + "|" + ev.start;
+  startChillAudio();
+}
+/* Jednolity punkt sterowania muzyką eventów (używany też przez ustawienia). */
+function stopEventAudio(){
+  stopPartyAudio(); stopSoftAudio(); stopChillAudio(); stopCosmosAudio();
+}
+function refreshEventAudio(){
+  const e = worldEventActive();
+  if(!e || state.eventMusic === false || !state.sound || state.perfMode){ stopEventAudio(); return; }
+  const tier = eventFxTier(e);
+  if(tier === "chill") startChillAudio();
+  else if(tier === "cosmos") startCosmosAudio();
+  else if(tier === "soft") startSoftAudio();
+  else startPartyAudio(tier);
+}
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ stopEventAudio(); return; }
+  refreshEventAudio();
+});
+
 function renderWorldEventUI(){
   const ev = worldEventActive();
+  syncEventFX(ev);
+  syncChillFX(ev);
   const btn = document.getElementById("eventBtn");
   const bar = document.getElementById("eventBar");
   if(btn){
@@ -789,10 +1120,11 @@ function renderWorldEventUI(){
       bar.hidden = true;
       bar.innerHTML = "";
       bar.className = "event-bar";
-      document.body.classList.remove("world-event-on", "world-event-admin");
+      document.body.classList.remove("world-event-on", "world-event-admin", "world-event-party", "world-event-mega", "world-event-soft", "world-event-chill");
     } else {
       bar.hidden = false;
-      bar.className = "event-bar" + (ev.admin ? " admin" : "");
+      const tier = eventFxTier(ev);
+      bar.className = "event-bar" + (ev.admin ? " admin" : "") + (tier === "mega" ? " mega" : "") + (tier === "party" ? " party" : "") + (tier === "soft" ? " soft" : "") + (tier === "chill" ? " chill" : "");
       bar.style.setProperty("--ev", ev.color || "#ffb02e");
       const ec = eventCaseForEvent(ev);
       bar.innerHTML =
@@ -818,17 +1150,16 @@ function eventCaseClaimed(ev){
   const key = eventClaimKey(ev);
   return !!(key && state.eventClaims && state.eventClaims[key]);
 }
-function claimEventCase(){
+function claimEventCase(quiet){
   const ev = worldEventActive();
-  if(!ev || Date.now() >= ev.end){ sfxErr(); toast("Ten event już się zakończył.","bad"); return; }
+  if(!ev || Date.now() >= ev.end){ if(!quiet){ sfxErr(); toast("Ten event już się zakończył.","bad"); } return; }
   const c = eventCaseForEvent(ev);
-  if(!c){ sfxErr(); toast("Ten event nie ma przypisanej skrzynki.","bad"); return; }
+  if(!c){ if(!quiet){ sfxErr(); toast("Ten event nie ma przypisanej skrzynki.","bad"); } return; }
   const key = eventClaimKey(ev);
   if(!key) return;
   state.eventClaims = (state.eventClaims && typeof state.eventClaims === "object" && !Array.isArray(state.eventClaims)) ? state.eventClaims : {};
   if(state.eventClaims[key]){
-    sfxErr();
-    toast("🎟️ Limitowana skrzynka z tego eventu jest już odebrana.","bad");
+    if(!quiet){ sfxErr(); toast("🎟️ Limitowana skrzynka z tego eventu jest już odebrana.","bad"); }
     return;
   }
   state.eventClaims[key] = true;
@@ -839,9 +1170,11 @@ function claimEventCase(){
   if(typeof renderShop === "function") renderShop(true);
   if(typeof renderBots === "function") renderBots();
   renderEvents();
-  sfxWin("covert");
-  confetti([c.color, "#ffffff"]);
-  toast("🎟️ <b>Limitowana skrzynka!</b> "+c.icon+" "+esc(c.name)+" czeka w zapasie w zakładce <b>Skrzynki</b> — filtr <b>🎟️ Eventowe</b>.","good");
+  if(!quiet){
+    sfxWin("covert");
+    confetti([c.color, "#ffffff"]);
+    toast("🎟️ <b>Limitowana skrzynka!</b> "+c.icon+" "+esc(c.name)+" czeka w zapasie w zakładce <b>Skrzynki</b> — filtr <b>🎟️ Eventowe</b>.","good");
+  }
 }
 function weActivePanelHTML(ev, now){
   if(!ev){
@@ -873,12 +1206,15 @@ function weActivePanelHTML(ev, now){
         '<button class="btn gold event-claim" data-event-claim="1" ' + (claimed ? "disabled" : "") + '>' + (claimed ? "✔ Odebrano" : "🎟️ Odbierz") + '</button>' +
       '</div>'
     : "";
-  return '<div class="world-card world-active' + (admin ? " admin" : "") + '" style="--ev:' + (ev.color || "#ffb02e") + '">' +
+  const t = eventFxTier(ev);
+  return '<div class="world-card world-active' + (admin ? " admin" : "") + (t === "mega" ? " mega" : "") + (t === "party" ? " party" : "") + (t === "soft" ? " soft" : "") + (t === "chill" ? " chill" : "") + (t === "cosmos" ? " cosmos" : "") + '" style="--ev:' + (ev.color || "#ffb02e") + '">' +
     '<div class="wa-ico">' + ev.icon + '</div>' +
     '<div class="wa-main">' +
       '<div class="wa-kicker">' + (admin ? "ŚWIĘTA · ADMIN ABUSE" : "AKTYWNY EVENT") + '</div>' +
       '<h3>' + esc(ev.name) + '</h3>' +
       '<p>' + esc(ev.desc) + '</p>' +
+      (ev.planet ? '<div class="cos-planet-info">🪐 Planeta: <b>' + esc(ev.planet.name) + '</b> · ' + esc(ev.planet.desc) + '</div>' : '') +
+      (eventFlavor(ev) ? '<div class="wa-flavor">„' + esc(eventFlavor(ev)) + '"</div>' : '') +
       '<div class="ev-chips">' + weChipsHTML(ev) + '</div>' +
       '<div class="wa-progress"><i style="width:' + pct + '%"></i></div>' +
       '<div class="wa-foot"><span>Start: <b>' + weClock(ev.start) + '</b></span><span>Koniec: <b>' + weClock(ev.end) + '</b></span><span>Pozostało: <b>' + weMmss(ev.end - now) + '</b></span></div>' +
@@ -890,11 +1226,16 @@ function weActivePanelHTML(ev, now){
 function weEventCardHTML(def, ev){
   const active = ev && ev.id === def.id;
   const ec = eventCaseForEvent(def);
+  const tier = eventFxTier(def);
+  const badgeCls = tier === "mega" ? " mega" : tier === "party" ? " party" : tier === "soft" ? " soft" : tier === "chill" ? " chill" : tier === "cosmos" ? " cosmos" : "";
+  const badgeTxt = tier === "mega" ? "💥 MEGA" : tier === "party" ? "🎉 IMPREZA" : tier === "soft" ? "✨ DELIKATNE" : tier === "chill" ? "🎧 CHILL" : tier === "cosmos" ? "🌌 KOSMOS" : active ? "AKTYWNY" : "LOSOWY";
   return '<div class="world-card event-def' + (active ? " active" : "") + '" style="--ev:' + def.color + '">' +
-    '<div class="ed-top"><span class="ed-ico">' + def.icon + '</span><span class="ed-badge">' + (active ? "AKTYWNY" : "LOSOWY") + '</span></div>' +
+    '<div class="ed-top"><span class="ed-ico">' + def.icon + '</span><span class="ed-badge' + badgeCls + '">' + badgeTxt + '</span></div>' +
     '<h4>' + esc(def.name) + '</h4>' +
     '<p>' + esc(def.desc) + '</p>' +
-    '<div class="ev-chips">' + weChipsHTML(def) + '</div>' +
+    (eventFlavor(active ? ev : def) ? '<div class="ed-flavor">„' + esc(eventFlavor(active ? ev : def)) + '"</div>' : '') +
+    (active && ev.planet ? '<div class="cos-planet-info">🪐 ' + esc(ev.planet.name) + ' · ' + esc(ev.planet.desc) + '</div>' : '') +
+    '<div class="ev-chips">' + weChipsHTML(active ? ev : def) + '</div>' +
     (ec ? '<div class="ed-reward">🎟️ Limitowana skrzynka: <b>' + esc(ec.name) + '</b></div>' : '') +
     '<div class="ed-meta">Czas: <b>' + Math.round(def.dur / WE_MIN) + ' min</b> · szansa: <b>' + (def.weight >= 3 ? "wysoka" : def.weight === 2 ? "średnia" : "niska") + '</b></div>' +
     '</div>';

@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /* =======================================================================
    14c. 📖 ALBUM KOLEKCJI + 🎯 MISJE DZIENNE
@@ -48,6 +48,7 @@ function albumRegister(item){
   state.album[e.key] = had + 1;
   if(had) return;
   missionTrack("discover", 1);
+  if(typeof skinContractTrack==="function") skinContractTrack(e.key);
   albumCheck(e.caseId);
 }
 
@@ -159,7 +160,7 @@ function renderAlbum(){
     <div class="alb-reward ${got?"done":""}">
       <span class="ar-ico">${got?"✔":"🏁"}</span>
       <div>${got
-        ? `<b>Skompletowana!</b> Nagroda odebrana: 🪙 ${fmt(rew)} + 🍀 5 min koniczyny.`
+        ? `<b>Skompletowana!</b> Nagroda odebrana: 🪙 ${fmt(rew)} + 🍀 5 min koniczyny.<br><span style="color:#86efac">📖 Stały bonus: −5% ceny <b>${esc(sel.name)}</b> w sklepie.</span>`
         : `Zbierz wszystkie <b>${keys.length}</b> pozycji z tej skrzynki — nagroda: <b>🪙 ${fmt(rew)}</b> + <b>🍀 5 min</b> koniczyny.
            &nbsp;<span class="muted">masz ${f} / ${keys.length}</span>`}</div></div>` +
     TIERS.map(t=>{
@@ -260,6 +261,17 @@ const MISSION_KINDS = {
   crashcash:{g:"hard", icon:"🚀", min:2, max:3, mult:1.9, on:"crash_cashout",
              filter:(m,d)=>(d.mult||0)>=2.0,
              txt:n=>`Wypłać w <b>Crashu</b> przy mnożniku min. <b>2,00×</b> (${n} ${plural(n,"raz","razy","razy")})`},
+  suitcase: {g:"hard", icon:"🧳", min:1, max:2, mult:2.0, on:"open",
+              filter:(m,d)=>{ const c = d && d.caseId && typeof caseById === "function" ? caseById(d.caseId) : null; return !!(c && c.suitcase); },
+              txt:n=>`Otwórz <b>${n}</b> ${plural(n,"walizkę","walizki","walizek")} z bazaru botów 🧳`},
+  campaign: {g:"hard", icon:"👑", min:1, max:2, mult:2.2, on:"campaign_win",
+              txt:n=>`Ukończ <b>${n}</b> ${plural(n,"etap","etapy","etapów")} kampanii bossów 👑`},
+  gloves:   {g:"hard", icon:"🧤", min:1, max:1, mult:2.0, on:"gloves",
+              txt:()=>`Wylosuj <b>🧤 Rękawice</b> z dowolnej skrzynki`},
+  botbuy:   {g:"hard", icon:"🤖", min:6, max:12, mult:1.8, on:"bot_buy",
+              txt:n=>`Kup <b>${n}</b> ${plural(n,"ofertę","oferty","ofert")} u botów 🤖`},
+  record:   {g:"hard", icon:"🏆", min:1, max:2, mult:2.0, on:"record_drop",
+              txt:n=>`Pobij swój rekord wartości dropu <b>${n}</b> ${plural(n,"raz","razy","razy")}`},
 
   /* 💀 BARDZO TRUDNE WYZWANIA (wysokie ryzyko, elitarna nagroda) */
   boss:     {g:"hard", vhard:true, icon:"👹", min:1, max:1, mult:3.8, on:"boss_win",
@@ -292,6 +304,18 @@ const MISSION_KINDS = {
   battlestreak5:{g:"hard", vhard:true, icon:"⚔️", min:1, max:1, mult:3.8, on:"battlestreak",
              filter:(m,d)=>(d.streak||0)>=5,
              txt:()=>`Osiągnij passę <b>5 wygranych bitew pod rząd</b> w skrzynkach`},
+  rushclear:    {g:"hard", vhard:true, icon:"🔥", min:1, max:1, mult:5.0, on:"boss_rush_clear",
+                 txt:()=>`Ukończ <b>pełny Boss Rush</b> (3 bossy z rzędu) 🔥`},
+  campaign3:    {g:"hard", vhard:true, icon:"👑", min:3, max:3, mult:3.5, on:"campaign_win",
+                 txt:n=>`Ukończ <b>${n}</b> ${plural(n,"etap","etapy","etapów")} kampanii bossów 👑`},
+  record3:      {g:"hard", vhard:true, icon:"🏆", min:3, max:3, mult:4.0, on:"record_drop",
+                 txt:n=>`Pobij swój rekord wartości dropu <b>${n}</b> razy`},
+  gloves2:      {g:"hard", vhard:true, icon:"🧤", min:2, max:2, mult:3.8, on:"gloves",
+                 txt:n=>`Wylosuj <b>${n}</b> ${plural(n,"pary rękawic","pary rękawic","par rękawic")} 🧤`},
+  covert5:      {g:"hard", vhard:true, icon:"🔥", min:5, max:6, mult:3.5, on:"covert",
+                 txt:n=>`Upoluj <b>${n}</b> ${plural(n,"przedmiot","przedmioty","przedmiotów")} z tieru <b>Covert lub lepszego</b>`},
+  fxbig2:       {g:"hard", vhard:true, icon:"💎", min:2, max:2, mult:3.6, on:"fxbig",
+                 txt:n=>`Upoluj <b>${n}</b> ${plural(n,"broń z efektem","bronie z efektem","broni z efektem")} 💎 / 🌈 / 🌌`},
 
   /* ---------------- grupa „week" (📅 misje tygodniowe) ----------------
      min/max to wartości dla poziomu ⭐ ŁATWA — poziom trudności mnoży cel
@@ -366,17 +390,82 @@ const MISSION_KINDS = {
   wcloverfind:{g:"week", icon:"🍀", min:1, max:2, mult:2.6, on:"clover",
                avail:()=>(state.stats.opened||0) >= CLOVER_MISSION_MIN,
                txt:n=>`Znajdź <b>${n}</b> ${plural(n,"czterolistną koniczynę","czterolistne koniczyny","czterolistnych koniczyn")}`},
+  wrush:      {g:"week", icon:"🔥", min:2, max:3, mult:4.0, on:"boss_rush_clear",
+                txt:n=>`Ukończ <b>${n}</b> ${plural(n,"pełny Boss Rush","pełne Boss Rush","pełnych Boss Rush")} 🔥`},
+  wrecord:    {g:"week", icon:"🏆", min:3, max:5, mult:2.8, on:"record_drop",
+                txt:n=>`Pobij swój rekord wartości dropu <b>${n}</b> ${plural(n,"raz","razy","razy")}`},
+  wgloves:    {g:"week", icon:"🧤", min:2, max:3, mult:2.6, on:"gloves",
+                txt:n=>`Wylosuj <b>${n}</b> ${plural(n,"parę rękawic","pary rękawic","par rękawic")} 🧤`},
+  wcampaign:  {g:"week", icon:"👑", min:4, max:6, mult:3.2, on:"campaign_win",
+                txt:n=>`Ukończ <b>${n}</b> ${plural(n,"etap","etapy","etapów")} kampanii bossów 👑`},
+  wsuitcase:  {g:"week", icon:"🧳", min:3, max:5, mult:2.4, on:"open",
+                filter:(m,d)=>{ const c = d && d.caseId && typeof caseById === "function" ? caseById(d.caseId) : null; return !!(c && c.suitcase); },
+                txt:n=>`Otwórz <b>${n}</b> ${plural(n,"walizkę","walizki","walizek")} z bazaru botów 🧳`},
+  wbotbuy:    {g:"week", icon:"🤖", min:20, max:35, mult:2.0, on:"bot_buy",
+                txt:n=>`Kup <b>${n}</b> ${plural(n,"ofertę","oferty","ofert")} u botów 🤖`},
+  wcovert10:  {g:"week", icon:"🔥", min:10, max:15, mult:2.2, on:"covert",
+                txt:n=>`Upoluj <b>${n}</b> ${plural(n,"przedmiot","przedmioty","przedmiotów")} z tieru <b>Covert lub lepszego</b>`},
+  wfxbig2:    {g:"week", icon:"💎", min:2, max:3, mult:2.6, on:"fxbig",
+                txt:n=>`Upoluj <b>${n}</b> ${plural(n,"broń z efektem","bronie z efektem","broni z efektem")} 💎 / 🌈 / 🌌`},
+  wknife5:    {g:"week", icon:"★", min:4, max:6, mult:3.0, on:"knife",
+                txt:n=>`Wylosuj <b>${n}</b> ${plural(n,"nóż","noże","noży")} z dowolnej skrzynki`},
 
-  /* 👑 Dwa stałe, bardzo trudne wyzwania tygodnia — zawsze w zestawie.
+  /* 🆕 Nowe misje — lot, arcade, drogie skrzynki i czarny rynek */
+  flightkills:  {g:"easy", icon:"✈️", min:15, max:35, mult:1.2, on:"flight_kill",
+                  txt:n=>`Zestrzel <b>${n}</b> ${plural(n,"wróg","wrogów","wrogów")} w Astral Run`},
+  arcaderounds: {g:"easy", icon:"🕹️", min:3, max:6, mult:1.2, on:"arcade_clear",
+                  txt:n=>`Ukończ <b>${n}</b> ${plural(n,"rundę","rundy","rund")} w grach arcade`},
+  headshots:    {g:"easy", icon:"🎯", min:8, max:16, mult:1.4, on:"arcade_head",
+                  txt:n=>`Traf <b>${n}</b> ${plural(n,"headshota","headshoty","headshotów")} w arcade`},
+  expensivecase:{g:"easy", icon:"💎", min:1, max:2, mult:1.6, on:"open",
+                  filter:(m,d)=>{ const c=d&&d.caseId&&typeof caseById==="function"?caseById(d.caseId):null; return !!(c&&c.price>=1e6); },
+                  txt:n=>`Otwórz <b>${n}</b> ${plural(n,"skrzynkę","skrzynki","skrzynek")} wartą min. <b>🪙 1M</b>`},
+  ultracase:    {g:"easy", icon:"🌟", min:1, max:2, mult:1.8, on:"open",
+                  filter:(m,d)=>{ const c=d&&d.caseId&&typeof caseById==="function"?caseById(d.caseId):null; return !!(c&&c.ultra); },
+                  txt:n=>`Otwórz <b>${n}</b> ${plural(n,"skrzynkę ULTRA","skrzynki ULTRA","skrzynek ULTRA")}`},
+  blackbuy:     {g:"easy", icon:"🕶️", min:1, max:2, mult:1.6, on:"bot_buy",
+                  filter:(m,d)=>!!(d&&d.seller==="black"),
+                  txt:n=>`Kup <b>${n}</b> ${plural(n,"ofertę","oferty","ofert")} na Czarnym rynku 🕶️`},
+  flightscorehard:{g:"hard", icon:"🚀", min:1, max:2, mult:2.0, on:"flight_score",
+                  filter:(m,d)=>(d&&d.score||0)>=5000,
+                  txt:n=>`Zdobądź min. <b>5000 pkt</b> w Astral Run (${n} ${plural(n,"raz","razy","razy")})`},
+  flightbossduo:{g:"hard", icon:"👾", min:1, max:2, mult:2.4, on:"flight_boss",
+                  txt:n=>`Pokonaj <b>${n}</b> ${plural(n,"bossa","bossów","bossów")} w Astral Run 👾`},
+  arcadebot:    {g:"hard", icon:"🥊", min:1, max:2, mult:2.2, on:"arcade_score",
+                  filter:(m,d)=>(d&&d.score||0)>=12000,
+                  txt:n=>`Pobiec bota w arcade — min. <b>12 000 pkt</b> (${n} ${plural(n,"raz","razy","razy")})`},
+  cfbig:        {g:"hard", icon:"🪙", min:1, max:2, mult:2.0, on:"coinflip_win",
+                  filter:(m,d)=>(d&&d.value||0)>=500000,
+                  txt:n=>`Wygraj <b>${n}</b> ${plural(n,"pojedynek","pojedynki","pojedynków")} w Coinflipie o wartości min. <b>🪙 500K</b>`},
+  recordmore:   {g:"hard", icon:"🏆", min:2, max:3, mult:2.2, on:"record_drop",
+                  txt:n=>`Pobij swój rekord wartości dropu <b>${n}</b> ${plural(n,"raz","razy","razy")}`},
+  wflightkill:  {g:"week", icon:"✈️", min:60, max:120, mult:1.4, on:"flight_kill",
+                  txt:n=>`Zestrzel <b>${n}</b> ${plural(n,"wroga","wrogów","wrogów")} w Astral Run`},
+  wflightscore2:{g:"week", icon:"🚀", min:1, max:2, mult:2.6, on:"flight_score",
+                  filter:(m,d)=>(d&&d.score||0)>=10000,
+                  txt:n=>`Zdobądź min. <b>10 000 pkt</b> w Astral Run (${n} ${plural(n,"raz","razy","razy")})`},
+  warcade:      {g:"week", icon:"🕹️", min:10, max:18, mult:1.6, on:"arcade_clear",
+                  txt:n=>`Ukończ <b>${n}</b> ${plural(n,"rundę","rundy","rund")} w grach arcade`},
+  wultra:       {g:"week", icon:"🌟", min:3, max:6, mult:2.4, on:"open",
+                  filter:(m,d)=>{ const c=d&&d.caseId&&typeof caseById==="function"?caseById(d.caseId):null; return !!(c&&c.ultra); },
+                  txt:n=>`Otwórz <b>${n}</b> ${plural(n,"skrzynkę ULTRA","skrzynki ULTRA","skrzynek ULTRA")}`},
+  wblack:       {g:"week", icon:"🕶️", min:3, max:6, mult:2.2, on:"bot_buy",
+                  filter:(m,d)=>!!(d&&d.seller==="black"),
+                  txt:n=>`Kup <b>${n}</b> ${plural(n,"ofertę","oferty","ofert")} na Czarnym rynku 🕶️`},
+
+  /* 👑 Trzy stałe, bardzo trudne wyzwania tygodnia — zawsze w zestawie.
      Nie trafiają do losowej puli ani do 🔄 wymiany. Resetują się co tydzień
      razem z resztą misji tygodniowych. */
   wlegendknife:{g:"week", weeklyFixed:true, icon:"★", mk:()=>({goal:1}), mult:8.0, on:"knife",
                 txt:()=>`Wylosuj <b>1 nóż ★</b> z dowolnej skrzynki (szansa 1 na 100 000+)`},
   wgodslayer:{g:"week", weeklyFixed:true, icon:"👹", mk:()=>({goal:5}), mult:7.0, on:"boss_win",
-                txt:n=>`Pokonaj <b>${n}</b> ${plural(n,"bosa","bossów","bossów")} w Arenie Rajdowej 👹`}
+                txt:n=>`Pokonaj <b>${n}</b> ${plural(n,"bosa","bossów","bossów")} w Arenie Rajdowej 👹`},
+  wrushfixed:{g:"week", weeklyFixed:true, icon:"🔥", mk:()=>({goal:1}), mult:6.0, on:"boss_rush_clear",
+                 txt:()=>`Ukończ <b>pełny Boss Rush</b> — 3 bossy z rzędu bez rezygnacji 🔥`}
 };
 const MISSION_EASY_N = 3;
 const MISSION_HARD_N = 2;
+const MISSION_CHAIN_N = 5;   // 🔥 tyle misji bez odbierania = bonus chainu
 const REROLL_MAX = 2;          // ile razy dziennie można wymienić misję
 
 
@@ -407,7 +496,20 @@ function updateIdle(){
   const need = IDLE_KNIFE_HOURS * 3600;
   const done = Math.min(need, idleSecs());
   const left = Math.max(0, need - done);
-  if(t) t.textContent = state.idleKnifeClaimed ? "✔ nóż odebrany" : clockTxt(left)+" do noża";
+  const finished = !!state.idleKnifeClaimed || left <= 0;
+  if(finished){
+    if(pill.classList.contains("hiding")) return;
+    if(t) t.textContent = state.idleKnifeClaimed ? "✔ nóż odebrany" : "✔ gotowe";
+    if(b) b.style.width = "100%";
+    if(pill.classList.contains("show")){
+      pill.classList.remove("show");
+      pill.classList.add("hiding");
+      setTimeout(()=>pill.classList.remove("hiding"), 520);
+    }
+    return;
+  }
+  pill.classList.remove("hiding");
+  if(t) t.textContent = clockTxt(left)+" do noża";
   if(b) b.style.width = Math.min(100, 100*done/need)+"%";
   pill.classList.add("show");
 }
@@ -456,7 +558,8 @@ setTimeout(updateIdle, 300);
    ======================================================================= */
 const WEEK_MS = 7*24*60*60*1000;        // długość tygodnia misji
 const WEEKLY_RANDOM_N = 10;             // losowe misje w zestawie
-const WEEKLY_FIXED_KINDS = ["wlegendknife","wgodslayer"]; // stałe wyzwania
+const WEEKLY_CHAIN_N = 3;               // 🔥 tyle misji tygodniowych bez odbierania = bonus
+const WEEKLY_FIXED_KINDS = ["wlegendknife","wgodslayer","wrushfixed"]; // stałe wyzwania
 const WEEKLY_N = WEEKLY_RANDOM_N + WEEKLY_FIXED_KINDS.length; // razem 12
 const WEEKLY_COMP = [1,1,1,2,2,2,3,3,4,4];   // skład części losowej
 const REROLL_WEEK_MAX = 2;              // ile wymian 🔄 w ciągu tygodnia
@@ -509,7 +612,8 @@ function rollWeekly(){
   const list = [];
   for(let i=0;i<n;i++) list.push(mkWeekMission(kinds[i], diffs[i % diffs.length]));
   WEEKLY_FIXED_KINDS.forEach(k=>list.push(mkWeekMission(k, 4)));
-  state.weekly = {start:Date.now(), list:shuffle(list), rerolls:0};
+  state.weekly = {start:Date.now(), list:shuffle(list), rerolls:0, chain:0,
+    chainBest:Math.max(0, (state.weekly && state.weekly.chainBest)|0), chainAwarded:false};
   markDirty();
   return state.weekly;
 }
@@ -538,7 +642,8 @@ function weeklyLoad(d){
   WEEKLY_FIXED_KINDS.forEach(k=>{
     if(!list.some(m=>m.kind===k)){ list.push(mkWeekMission(k, 4)); markDirty(); }
   });
-  state.weekly = {start:numFrom(w.start), list, rerolls:Math.min(REROLL_WEEK_MAX, numFrom(w.rerolls))};
+  state.weekly = {start:numFrom(w.start), list, rerolls:Math.min(REROLL_WEEK_MAX, numFrom(w.rerolls)),
+    chain:Math.max(0, w.chain|0), chainBest:Math.max(0, w.chainBest|0), chainAwarded:!!w.chainAwarded};
   state.achievements = (d.achievements && typeof d.achievements === "object" && !Array.isArray(d.achievements)) ? d.achievements : {};
   state.cosmetics = (d.cosmetics && typeof d.cosmetics === "object" && !Array.isArray(d.cosmetics)) ? d.cosmetics : {};
   state.bossKills = (d.bossKills && typeof d.bossKills === "object" && !Array.isArray(d.bossKills)) ? d.bossKills : {};
@@ -565,7 +670,14 @@ function renderWeekly(){
   const list = (state.weekly && state.weekly.list) || [];
   updateWeeklyHint();
   const left = Math.max(0, REROLL_WEEK_MAX - numFrom(state.weekly && state.weekly.rerolls));
-  g.innerHTML = list.map((m,i)=>{
+  const wk = state.weekly || {};
+  const chain = Math.min(WEEKLY_CHAIN_N, wk.chain|0);
+  const chainHTML = `<div class="mission-chain week${wk.chainAwarded?" awarded":""}${chain>0&&!wk.chainAwarded?" live":""}">
+    <div class="mc-head"><span>🔥 CHAIN TYGODNIA</span><b>${chain} / ${WEEKLY_CHAIN_N}</b></div>
+    <div class="mc-bar"><i style="width:${100*chain/WEEKLY_CHAIN_N}%"></i></div>
+    <div class="mc-sub">Ukończ ${WEEKLY_CHAIN_N} misje tygodniowe bez odbierania — ${wk.chainAwarded?"bonus odebrany ✔":"bonus: 🪙 + 🍀 15 min"}${wk.chainBest?` · rekord <b>${wk.chainBest}</b>`:""}</div>
+  </div>`;
+  g.innerHTML = chainHTML + list.map((m,i)=>{
     const d = MISSION_KINDS[m.kind] || MISSION_KINDS.wopen;
     const diff = wDiff(m.diff);
     const done = m.prog >= m.goal;
@@ -596,26 +708,32 @@ function updateWeeklyHint(){
   const ready = list.filter(m=>m.claimed).length;
   const fixedN = list.filter(m=>m.fixed).length;
   const coins = list.reduce((a,m)=>a+(m.reward.t==="coins"?m.reward.amount:0),0);
-  hint.innerHTML = `nowe misje za <b>${wUntilNew()}</b> · odebrane <b>${ready}</b> / ${list.length} · wyzwania <b>${fixedN}</b> · wymiany <b>${left}/${REROLL_WEEK_MAX}</b> · w puli nagród <b>🪙 ${fmtShort(coins)}</b>`;
+  const wk = state.weekly || {};
+  const chain = Math.min(WEEKLY_CHAIN_N, wk.chain|0);
+  hint.innerHTML = `nowe misje za <b>${wUntilNew()}</b> · odebrane <b>${ready}</b> / ${list.length} · wyzwania <b>${fixedN}</b> · wymiany <b>${left}/${REROLL_WEEK_MAX}</b> · 🔥 chain <b>${chain}/${WEEKLY_CHAIN_N}</b>${wk.chainAwarded?" ✔":""} · w puli nagród <b>🪙 ${fmtShort(coins)}</b>`;
 }
-function claimWeekly(i){
+function claimWeekly(i, quiet){
   const list = (state.weekly && state.weekly.list) || [];
   const m = list[i];
-  if(!m || m.claimed || m.prog < m.goal){ sfxErr(); return; }
+  if(!m || m.claimed || m.prog < m.goal){ if(!quiet) sfxErr(); return; }
   m.claimed = true;
+  if(state.weekly) state.weekly.chain = 0;   // 🔥 odebranie przerywa chain tygodnia
   let msg;
   if(m.reward.t === "coins"){
     state.coins += m.reward.amount;
+    coinFlyToBalance(m.reward.amount, $("#weeklyGrid"));
     msg = "🪙 "+fmt(m.reward.amount);
-    sfxCoin(); renderBalance(); renderShop();
+    if(!quiet) sfxCoin(); renderBalance(); renderShop();
   } else {
     state.cloverUntil = Math.max(Date.now(), state.cloverUntil||0) + m.reward.ms;
     msg = "🍀 koniczyna +"+Math.round(m.reward.ms/60000)+" min";
-    sfxClover(); updateClover();
+    if(!quiet) sfxClover(); updateClover();
   }
   save();
-  confetti(["#45d06a","#ffd166","#8ee7ff","#ffd700"]);
-  toast("📅 <b>Misja tygodniowa zaliczona!</b> Nagroda: "+msg,"good");
+  if(!quiet){
+    confetti(["#45d06a","#ffd166","#8ee7ff","#ffd700"]);
+    toast("📅 <b>Misja tygodniowa zaliczona!</b> Nagroda: "+msg+fl("win"),"good");
+  }
   renderWeekly();
 }
 function rerollWeekly(i){
@@ -984,7 +1102,8 @@ function rollMissions(){
   const list = easy.slice(0, MISSION_EASY_N).map(mkMission);
   if(regHard.length) list.push(mkMission(regHard[0]));
   if(vHard.length) list.push(mkMission(vHard[0]));
-  state.missions = {date:mDayKey(), list:shuffle(list), rerolls:0};
+  state.missions = {date:mDayKey(), list:shuffle(list), rerolls:0, chain:0,
+    chainBest:Math.max(0, (state.missions && state.missions.chainBest)|0), chainAwarded:false};
   markDirty();
   return state.missions;
 }
@@ -1027,7 +1146,8 @@ function missionsLoad(d){
       for(let i=0; i<extra.length && list.length<want; i++) list.push(mkMission(extra[i]));
       if(list.length > had) markDirty();          // dobite misje zapiszemy
     }
-    state.missions = {date:m.date, rerolls:Math.min(REROLL_MAX, m.rerolls|0), list};
+    state.missions = {date:m.date, rerolls:Math.min(REROLL_MAX, m.rerolls|0), list,
+      chain:Math.max(0, m.chain|0), chainBest:Math.max(0, m.chainBest|0), chainAwarded:!!m.chainAwarded};
     if(!list.length) rollMissions();
   } else {
     rollMissions();
@@ -1059,6 +1179,38 @@ function trackMissionList(list, ev, n, data){
   });
   return res;
 }
+/* 🔥 Chain dzienny — kolejne ukończone misje bez odbierania nagród. */
+function missionChainTick(doneCount){
+  const ms = state.missions;
+  if(!ms || !doneCount) return;
+  ms.chain = Math.max(0, ms.chain|0) + doneCount;
+  ms.chainBest = Math.max(ms.chainBest|0, ms.chain);
+  if(ms.chain >= MISSION_CHAIN_N && !ms.chainAwarded){
+    ms.chainAwarded = true;
+    const coins = Math.max(20000, Math.min(500000, Math.round(state.coins * 0.02)));
+    state.coins += coins;
+    state.cloverUntil = Math.max(Date.now(), state.cloverUntil||0) + 10 * 60000;
+    sfxWin("special"); confetti(["#ff7ab6","#ffd166","#8ee7ff"]);
+    toast("🔥 <b>CHAIN ×"+MISSION_CHAIN_N+"!</b> "+MISSION_CHAIN_N+" misji bez odbierania — 🪙 "+fmt(coins)+" + 🍀 10 min","good");
+    renderBalance(); if(typeof updateClover === "function") updateClover();
+  }
+}
+/* 🔥 Chain tygodniowy — 3 misje tygodniowe bez odbierania. */
+function weeklyChainTick(doneCount){
+  const w = state.weekly;
+  if(!w || !doneCount) return;
+  w.chain = Math.max(0, w.chain|0) + doneCount;
+  w.chainBest = Math.max(w.chainBest|0, w.chain);
+  if(w.chain >= WEEKLY_CHAIN_N && !w.chainAwarded){
+    w.chainAwarded = true;
+    const coins = Math.max(100000, Math.min(2000000, Math.round(state.coins * 0.05)));
+    state.coins += coins;
+    state.cloverUntil = Math.max(Date.now(), state.cloverUntil||0) + 15 * 60000;
+    sfxWin("special"); confetti(["#ffd166","#45e6ff","#ffffff"]);
+    toast("🔥 <b>CHAIN TYGODNIA ×"+WEEKLY_CHAIN_N+"!</b> 🪙 "+fmt(coins)+" + 🍀 15 min","good");
+    renderBalance(); if(typeof updateClover === "function") updateClover();
+  }
+}
 function missionTrack(ev, n, data){
   if(!n || n <= 0) return;
   if(typeof botContractTrack === "function") botContractTrack(ev, n, data);
@@ -1066,6 +1218,8 @@ function missionTrack(ev, n, data){
   const d = trackMissionList(state.missions && state.missions.list, ev, n, data);
   const w = trackMissionList(state.weekly && state.weekly.list, ev, n, data);
   if(!d.changed && !w.changed) return;
+  if(d.done) missionChainTick(d.done);
+  if(w.done) weeklyChainTick(w.done);
   markDirty();
   renderDailyBadge();
   if(currentView === "daily") renderDaily();
@@ -1085,6 +1239,61 @@ function renderDailyBadge(){
   b.style.display = n ? "" : "none";
   b.classList.toggle("ready", n>0);
 }
+/* =======================================================================
+   🎯 KONTRAKTY NA SKINA — 3 zlecenia dziennie na konkretne skiny z albumu
+   ======================================================================= */
+function skinContractsEnsure(){
+  state.skinContracts=state.skinContracts||{date:"",list:[]};
+  const today=mDayKey();
+  if(state.skinContracts.date===today && Array.isArray(state.skinContracts.list) && state.skinContracts.list.length) return;
+  const pool=[];
+  if(typeof ALBUM!=="undefined" && ALBUM.forEach) ALBUM.forEach(e=>{ if(!state.album[e.key]) pool.push(e); });
+  const copy=pool.slice(), picks=[];
+  while(picks.length<3 && copy.length) picks.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]);
+  state.skinContracts={date:today,list:picks.map(e=>{
+    const c=typeof caseById==="function"?caseById(e.caseId):null;
+    return {key:e.key,w:e.w,n:e.n,caseId:e.caseId,caseName:c?c.name:"Skrzynka",
+      prog:0,claimed:false,reward:{coins:Math.max(20000,Math.min(5000000,Math.round((c&&c.price||50000)*0.02)))}};
+  })};
+  markDirty();
+}
+function skinContractTrack(key){
+  const sc=state.skinContracts;
+  if(!sc || !Array.isArray(sc.list) || sc.date!==mDayKey()) return;
+  let changed=false;
+  sc.list.forEach(c=>{ if(c.key===key && !c.claimed && c.prog<1){ c.prog=1; changed=true; } });
+  if(changed){
+    markDirty();
+    if(typeof toast==="function") toast("🎯 <b>Kontrakt na skina wykonany!</b> Odbierz nagrodę w zakładce Misje.","good");
+  }
+}
+function renderSkinContracts(){
+  const el=$("#skinContracts"); if(!el) return;
+  skinContractsEnsure();
+  const list=state.skinContracts.list||[];
+  const ready=list.filter(c=>c.prog>=1&&!c.claimed).length;
+  const hint=$("#skinContractHint");
+  if(hint) hint.innerHTML=ready>0?`<b>${ready}</b> gotowych do odbioru`:"odnawia się o północy";
+  if(!list.length){ el.innerHTML=`<div class="journal-empty"><span>📖</span><b>Album skompletowany</b><small>Nie ma już skinów do zlecenia — brawo!</small></div>`; return; }
+  el.innerHTML=list.map((c,i)=>`<div class="sc-card${c.claimed?" claimed":""}${c.prog>=1&&!c.claimed?" ready":""}">
+    <span class="sc-ico">🎯</span>
+    <div class="sc-main"><b>${esc(c.w)} | ${esc(c.n)}</b><small>${esc(c.caseName||"Skrzynka")} · ${c.prog>=1?"odkryty":"jeszcze nieodkryty"}</small>
+      <span class="sc-rew">Nagroda: 🪙 ${fmtShort(c.reward.coins)}</span></div>
+    ${c.claimed?`<span class="sc-done">✔</span>`:c.prog>=1?`<button class="btn primary" data-sc-claim="${i}">Odbierz</button>`:`<span class="sc-wait">W toku</span>`}
+  </div>`).join("");
+}
+function skinContractClaim(i){
+  const c=state.skinContracts&&state.skinContracts.list&&state.skinContracts.list[i];
+  if(!c||c.claimed||c.prog<1) return;
+  c.claimed=true;
+  state.coins+=numFrom(c.reward.coins);
+  state.stats.earned=numFrom(state.stats.earned)+numFrom(c.reward.coins);
+  if(typeof coinFlyToBalance==="function") coinFlyToBalance(c.reward.coins,$("#skinContracts"));
+  if(typeof sfxWin==="function") sfxWin("classified");
+  toast("🎯 <b>Kontrakt zrealizowany!</b> 🪙 "+fmt(c.reward.coins),"good");
+  markDirty(); save(); renderSkinContracts(); renderBalance();
+}
+
 function renderDaily(){
   renderDailyHub();
   const g = $("#missionGrid");
@@ -1092,7 +1301,14 @@ function renderDaily(){
   const list = (state.missions && state.missions.list) || [];
   updateDailyHint();
   const left = Math.max(0, REROLL_MAX - (state.missions.rerolls|0));
-  g.innerHTML = list.map((m,i)=>{
+  const ms = state.missions || {};
+  const chain = Math.min(MISSION_CHAIN_N, ms.chain|0);
+  const chainHTML = `<div class="mission-chain${ms.chainAwarded?" awarded":""}${chain>0&&!ms.chainAwarded?" live":""}">
+    <div class="mc-head"><span>🔥 CHAIN DNIA</span><b>${chain} / ${MISSION_CHAIN_N}</b></div>
+    <div class="mc-bar"><i style="width:${100*chain/MISSION_CHAIN_N}%"></i></div>
+    <div class="mc-sub">Ukończ ${MISSION_CHAIN_N} misji bez odbierania nagród — ${ms.chainAwarded?"bonus odebrany ✔":"bonus: 🪙 + 🍀 10 min"}${ms.chainBest?` · rekord <b>${ms.chainBest}</b>`:""}</div>
+  </div>`;
+  g.innerHTML = chainHTML + list.map((m,i)=>{
     const d = MISSION_KINDS[m.kind] || MISSION_KINDS.open;
     const done = m.prog >= m.goal;
     const rew = m.reward.t==="coins" ? "🪙 "+fmt(m.reward.amount) : "🍀 "+Math.round(m.reward.ms/60000)+" min";
@@ -1114,32 +1330,39 @@ function renderDaily(){
   }).join("");
   renderDailyBadge();
   renderWeekly();          // 📅 tygodniowe siedzą w tej samej zakładce
+  renderSkinContracts();   // 🎯 kontrakty na konkretne skiny
 }
 function updateDailyHint(){
   const hint = $("#dailyHint");
   if(!hint) return;
   const list = (state.missions && state.missions.list) || [];
   const left = Math.max(0, REROLL_MAX - (state.missions.rerolls|0));
-  hint.innerHTML = `reset za <b>${mUntilMidnight()}</b> · odebrane <b>${list.filter(m=>m.claimed).length}</b> / ${list.length} · wymiany <b>${left}/${REROLL_MAX}</b>`;
+  const ms = state.missions || {};
+  const chain = Math.min(MISSION_CHAIN_N, ms.chain|0);
+  hint.innerHTML = `reset za <b>${mUntilMidnight()}</b> · odebrane <b>${list.filter(m=>m.claimed).length}</b> / ${list.length} · wymiany <b>${left}/${REROLL_MAX}</b> · 🔥 chain <b>${chain}/${MISSION_CHAIN_N}</b>${ms.chainAwarded?" ✔":""}`;
 }
-function claimMission(i){
+function claimMission(i, quiet){
   const list = (state.missions && state.missions.list) || [];
   const m = list[i];
-  if(!m || m.claimed || m.prog < m.goal){ sfxErr(); return; }
+  if(!m || m.claimed || m.prog < m.goal){ if(!quiet) sfxErr(); return; }
   m.claimed = true;
+  if(state.missions) state.missions.chain = 0;   // 🔥 odebranie przerywa chain
   let msg;
   if(m.reward.t === "coins"){
     state.coins += m.reward.amount;
+    coinFlyToBalance(m.reward.amount, $("#missionGrid"));
     msg = "🪙 "+fmt(m.reward.amount);
-    sfxCoin(); renderBalance(); renderShop();
+    if(!quiet) sfxCoin(); renderBalance(); renderShop();
   } else {
     state.cloverUntil = Math.max(Date.now(), state.cloverUntil||0) + m.reward.ms;
     msg = "🍀 koniczyna +"+Math.round(m.reward.ms/60000)+" min";
-    sfxClover(); updateClover();
+    if(!quiet) sfxClover(); updateClover();
   }
   save();
-  confetti(["#45d06a","#ffd166","#8ee7ff"]);
-  toast("🎯 <b>Misja zaliczona!</b> Nagroda: "+msg,"good");
+  if(!quiet){
+    confetti(["#45d06a","#ffd166","#8ee7ff"]);
+    toast("🎯 <b>Misja zaliczona!</b> Nagroda: "+msg+fl("win"),"good");
+  }
   renderDaily();
 }
 function rerollMission(i){
@@ -1190,6 +1413,10 @@ $("#weeklyGrid").addEventListener("click", e=>{
   if(c) claimWeekly(+c.dataset.wclaim);
   else if(r) rerollWeekly(+r.dataset.wreroll);
 });
+$("#skinContracts").addEventListener("click", e=>{
+  const c=e.target.closest("[data-sc-claim]");
+  if(c) skinContractClaim(+c.dataset.scClaim);
+});
 
 
 /* =======================================================================
@@ -1235,6 +1462,7 @@ const ACHIEVEMENTS = [
   {id:"fx_1",      icon:"✨", name:"Pierwszy błysk",    desc:"Wykręć pierwszy efekt na broni.",       target:1,     prog:()=>state.stats.fxTotal,    done:()=>state.stats.fxTotal>=1,    reward:{coins:10000}},
   {id:"coins_100k",icon:"🪙", name:"Pierwsza fortuna",  desc:"Zgromadź 100 000 monet.",              target:100000, prog:()=>state.coins,           done:()=>state.coins>=100000,     reward:{coins:1000}},
   {id:"cos_1",     icon:"🎨", name:"Pierwsza kosmetyka",desc:"Kup pierwszy patch na broń.",          target:1,     prog:()=>Object.keys(state.cosmetics||{}).length, done:()=>Object.keys(state.cosmetics||{}).length>=1, reward:{coins:50000}},
+  {id:"brain_1",   icon:"🧠", name:"Brainrot w serwerze",desc:"Odbierz limitowaną skrzynkę z Inwazji Brainrotu.", target:1, prog:()=>Object.keys(state.eventClaims||{}).some(k=>k.indexOf("brainrot|")===0)?1:0, done:()=>Object.keys(state.eventClaims||{}).some(k=>k.indexOf("brainrot|")===0), reward:{coins:6700}},
   /* 🎯 Dla średniozaawansowanych */
   {id:"open_100",  icon:"📦", name:"Sto otwarć",        desc:"Otwórz 100 skrzynek.",                 target:100,   prog:()=>state.stats.opened,    done:()=>state.stats.opened>=100,   reward:{coins:50000}},
   {id:"knife_1",   icon:"★",  name:"Pierwszy nóż",      desc:"Wylosuj pierwszy nóż.",                target:1,     prog:()=>state.stats.knives,     done:()=>state.stats.knives>=1,    reward:{coins:25000}},
@@ -1258,6 +1486,7 @@ const ACHIEVEMENTS = [
   {id:"boss_1",    icon:"👹", name:"Pogromca",          desc:"Pokonaj bossa.",                        target:1,     prog:()=>state.stats.bossWins||0, done:()=>(state.stats.bossWins||0)>=1, reward:{coins:1000000}},
   {id:"boss_3",    icon:"👹", name:"Bossów łowca",      desc:"Pokonaj 3 bossów.",                     target:3,     prog:()=>state.stats.bossWins||0, done:()=>(state.stats.bossWins||0)>=3, reward:{coins:3000000}},
   {id:"boss_all",  icon:"👹", name:"Pogromca wszystkich",desc:"Pokonaj każdego bossa (po 1×).",      target:3,     prog:()=>Object.keys(state.bossKills||{}).length, done:()=>Object.keys(state.bossKills||{}).length>=3, reward:{coins:10000000}},
+  {id:"boss_all5", icon:"🌌", name:"Pogromca otchłani",desc:"Pokonaj wszystkich 5 bossów, w tym Nadir.",target:5, prog:()=>Object.keys(state.bossKills||{}).length, done:()=>Object.keys(state.bossKills||{}).length>=5, reward:{coins:25000000, souls:10}},
   {id:"boss_10",   icon:"👹", name:"Łowca głów",         desc:"Pokonaj 10 bossów.",                    target:10,    prog:()=>state.stats.bossWins||0, done:()=>(state.stats.bossWins||0)>=10, reward:{coins:20000000, souls:5}},
   {id:"boss_25",   icon:"💀", name:"Pogromca hordy",      desc:"Pokonaj 25 bossów.",                    target:25,    prog:()=>state.stats.bossWins||0, done:()=>(state.stats.bossWins||0)>=25, reward:{coins:60000000, souls:10}},
   {id:"boss_50",   icon:"🩸", name:"Władca areny",        desc:"Pokonaj 50 bossów.",                    target:50,    prog:()=>state.stats.bossWins||0, done:()=>(state.stats.bossWins||0)>=50, reward:{coins:150000000, souls:20, keys:1}},
@@ -1306,7 +1535,17 @@ const ACHIEVEMENTS = [
   {id:"black_5",     icon:"🕶️", name:"Czarny klient",     desc:"Kup 5 ofert na Czarnym rynku.", target:5, prog:()=>numFrom(state.stats.blackBuys), done:()=>numFrom(state.stats.blackBuys)>=5, reward:{coins:750000}},
   {id:"contract_10", icon:"📅", name:"Kontraktowy",       desc:"Ukończ i odbierz 10 kontraktów tygodniowych Bazaru.", target:10, prog:()=>numFrom(state.stats.bazarContracts), done:()=>numFrom(state.stats.bazarContracts)>=10, reward:{coins:1000000}},
   {id:"contract_full",icon:"🏆", name:"Komplet tygodnia", desc:"Odbierz wszystkie 3 kontrakty w jednym tygodniu.", target:1, prog:()=>numFrom(state.stats.bazarWeeks)>0 || bazarWeeklyState().list.every(m=>m.claimed) ? 1 : 0, done:()=>numFrom(state.stats.bazarWeeks)>0 || bazarWeeklyState().list.every(m=>m.claimed), reward:{coins:2000000}},
-  {id:"suitcase_5",  icon:"🧳", name:"Walizkowy magazyn", desc:"Otwórz 5 walizek z Bazaru.", target:5, prog:()=>numFrom(state.stats.suitcaseOpens), done:()=>numFrom(state.stats.suitcaseOpens)>=5, reward:{coins:3000000}}
+  {id:"suitcase_5",  icon:"🧳", name:"Walizkowy magazyn", desc:"Otwórz 5 walizek z Bazaru.", target:5, prog:()=>numFrom(state.stats.suitcaseOpens), done:()=>numFrom(state.stats.suitcaseOpens)>=5, reward:{coins:3000000}},
+  /* 😄 Złośliwe — niby błahostki, a jednak się liczą */
+  {id:"fun_open1",   icon:"📦", name:"Bogaty po pierwszej", desc:"Otwórz pierwszą skrzynkę i zacznij myśleć, że jesteś bogaty.", target:1, prog:()=>numFrom(state.stats.opened), done:()=>numFrom(state.stats.opened)>=1, reward:{coins:1337}},
+  {id:"fun_ultra",   icon:"🌟", name:"Kup bilet do kosmosu", desc:"Otwórz jedną skrzynkę ULTRA. Portfel jeszcze się nie poddał.", target:1, prog:()=>CASES.filter(c=>c.ultra).reduce((a,c)=>a+numFrom(state.stats.cases&&state.stats.cases[c.id]),0), done:()=>CASES.filter(c=>c.ultra).some(c=>numFrom(state.stats.cases&&state.stats.cases[c.id])>0), reward:{coins:500000}},
+  {id:"fun_wheel",   icon:"🎡", name:"Koło wie lepiej", desc:"Wygraj w ruletkę, mimo że koło wyraźnie miało inny plan.", target:1, prog:()=>numFrom(state.stats.wheelWins), done:()=>numFrom(state.stats.wheelWins)>=1, reward:{coins:50000}},
+  {id:"fun_flight",  icon:"✈️", name:"Pierwszy lot, pierwsze lanie", desc:"Przeżyj jedną rundę Astral Run. Meteory były bezlitosne.", target:1, prog:()=>numFrom(state.stats.flightRuns), done:()=>numFrom(state.stats.flightRuns)>=1, reward:{coins:100000}},
+  {id:"fun_arcade",  icon:"🕹️", name:"Arcadeowicz", desc:"Rozegraj choć jedną grę arcade. Serio. To się liczy.", target:1, prog:()=>Object.keys(state.arcade||{}).filter(g=>numFrom(state.arcade[g].plays)>0).length, done:()=>Object.keys(state.arcade||{}).some(g=>numFrom(state.arcade[g].plays)>0), reward:{coins:100000}},
+  {id:"fun_boss3",   icon:"👹", name:"Trzy razy nie z rzędu", desc:"Pokonaj trzech bossów. Admin twierdzi, że to wciąż łatwe.", target:3, prog:()=>Object.keys(state.bossKills||{}).length, done:()=>Object.keys(state.bossKills||{}).length>=3, reward:{coins:1000000}},
+  {id:"fun_journal", icon:"📜", name:"Historia pisze się sama", desc:"Zapisz 10 wydarzeń w Dzienniku. Niektórych lepiej nie czytać żonie.", target:10, prog:()=>(state.journal&&state.journal.events||[]).length, done:()=>(state.journal&&state.journal.events||[]).length>=10, reward:{coins:250000}},
+  {id:"fun_contract",icon:"🎯", name:"Zlecenie wykonane", desc:"Wypełnij kontrakt na skina, którego nie miałeś. Boty są pod wrażeniem.", target:1, prog:()=>(state.skinContracts&&state.skinContracts.list||[]).filter(c=>c.claimed).length, done:()=>(state.skinContracts&&state.skinContracts.list||[]).some(c=>c.claimed), reward:{coins:200000}},
+  {id:"fun_rank10",  icon:"🎖️", name:"Coraz wyżej, coraz gorzej", desc:"Osiągnij rangę 10. Teraz już wiesz, że to dopiero początek.", target:10, prog:()=>numFrom(state.rank), done:()=>numFrom(state.rank)>=10, reward:{coins:500000}}
 ];
 
 function checkAchievements(){
@@ -1323,7 +1562,7 @@ function checkAchievements(){
     if(a.reward && a.reward.keys) state.bossKeys = numFrom(state.bossKeys) + a.reward.keys;
     unlocked++;
     const extra = (a.reward && a.reward.souls ? " · 🩸 "+a.reward.souls : "") + (a.reward && a.reward.keys ? " · 🔑 "+a.reward.keys : "");
-    toast("🏆 <b>Osiągnięcie!</b> "+a.icon+" "+a.name+" — nagroda: 🪙 "+fmt((a.reward&&a.reward.coins)||0)+extra,"good");
+    toast("🏆 <b>Osiągnięcie!</b> "+a.icon+" "+a.name+" — nagroda: 🪙 "+fmt((a.reward&&a.reward.coins)||0)+extra+fl("win"),"good");
     confetti();
   });
   if(unlocked){ markDirty(); save(); renderStats(); renderBalance(); }

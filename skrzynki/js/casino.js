@@ -21,7 +21,29 @@ const RANKS = [
   { id: 15, name: "Legendary Eagle",        icon: "🦅", minExp: 35000,   rewardBox: "dragon" },
   { id: 16, name: "Legendary Eagle Master", icon: "🦅", minExp: 50000,   rewardBox: "void" },
   { id: 17, name: "Supreme Master First Class", icon: "🔱", minExp: 75000, rewardBox: "royal" },
-  { id: 18, name: "The Global Elite",       icon: "🌐", minExp: 110000,  rewardBox: "royal" }
+  { id: 18, name: "The Global Elite",       icon: "🌐", minExp: 110000,  rewardBox: "royal" },
+  { id: 19, name: "Global Elite II",        icon: "🌐", minExp: 150000,  rewardBox: "gambler",   rewardCoins:100000 },
+  { id: 20, name: "Global Elite III",       icon: "🌐", minExp: 200000,  rewardBox: "sticker",   rewardDiamonds:1 },
+  { id: 21, name: "Eternal Elite",          icon: "💠", minExp: 275000,  rewardBox: "reaper",    rewardCoins:250000 },
+  { id: 22, name: "Mythic Elite",           icon: "💠", minExp: 375000,  rewardBox: "ev_admin",  rewardDiamonds:2 },
+  { id: 23, name: "Legendary Vanguard",     icon: "🛡️", minExp: 500000,  rewardBox: "suit_collector", rewardDiamonds:3 },
+  { id: 24, name: "Ascendant",              icon: "🔱", minExp: 700000,  rewardBox: "royal",     rewardCoins:1000000 },
+  { id: 25, name: "Nightfall Elite",        icon: "🌙", minExp: 950000,  rewardBox: "eclipse",   rewardDiamonds:4 },
+  { id: 26, name: "Voidwalker",             icon: "🕳️", minExp: 1300000, rewardBox: "void",      rewardDiamonds:5 },
+  { id: 27, name: "Astral Elite",           icon: "✨", minExp: 1800000, rewardBox: "infinity",  rewardDiamonds:7 },
+  { id: 28, name: "Cosmic Elite",           icon: "🌌", minExp: 2500000, rewardBox: "omega",     rewardDiamonds:10 },
+  { id: 29, name: "Transcendent",           icon: "⭐", minExp: 3500000, rewardBox: "finality",  rewardDiamonds:15 },
+  { id: 30, name: "Beyond Rank",            icon: "♾️", minExp: 5000000, rewardBox: "beyond",    rewardDiamonds:25 },
+  { id: 31, name: "Apex Elite",             icon: "🔺", minExp: 7000000, rewardBox: "apex",      rewardDiamonds:30, rewardCoins:5000000 },
+  { id: 32, name: "Zenith Elite",           icon: "🌠", minExp: 10000000, rewardBox: "zenith",    rewardDiamonds:40, rewardCoins:15000000 },
+  { id: 33, name: "Paradox Elite",          icon: "🌀", minExp: 15000000, rewardBox: "paradox",   rewardDiamonds:55, rewardCoins:50000000 },
+  { id: 34, name: "Eternal Elite",          icon: "👑", minExp: 22000000, rewardBox: "eternal",   rewardDiamonds:75, rewardCoins:150000000 },
+  { id: 35, name: "Apex Vanguard",          icon: "🔺", minExp: 32000000, rewardBox: "apex",      rewardDiamonds:100, rewardCoins:500000000 },
+  { id: 36, name: "Zenith Vanguard",        icon: "🌠", minExp: 50000000, rewardBox: "zenith",    rewardDiamonds:140, rewardCoins:2000000000 },
+  { id: 37, name: "Paradox Vanguard",       icon: "🌀", minExp: 80000000, rewardBox: "paradox",   rewardDiamonds:200, rewardCoins:10000000000 },
+  { id: 38, name: "Eternal Vanguard",       icon: "👑", minExp: 120000000, rewardBox: "eternal",  rewardDiamonds:275, rewardCoins:50000000000 },
+  { id: 39, name: "Singularity",            icon: "💠", minExp: 200000000, rewardBox: "eternal",  rewardDiamonds:400, rewardCoins:250000000000 },
+  { id: 40, name: "The Final Frontier",     icon: "🏆", minExp: 500000000, rewardBox: "eternal",  rewardDiamonds:750, rewardCoins:1000000000000 }
 ];
 
 function getPlayerRank(exp){
@@ -59,10 +81,20 @@ function addExp(amount, sourceLabel){
     state.caseStock = state.caseStock || {};
     state.caseStock[boxId] = (state.caseStock[boxId] || 0) + 1;
     const boxDef = CASES.find(c => c.id === boxId);
+    if(newRank.rewardCoins){
+      state.coins += numFrom(newRank.rewardCoins);
+      state.stats.earned = numFrom(state.stats.earned) + numFrom(newRank.rewardCoins);
+      if(typeof coinFlyToBalance === "function") coinFlyToBalance(newRank.rewardCoins, $("#rankPill"));
+    }
+    if(newRank.rewardDiamonds) state.diamonds = numFrom(state.diamonds) + numFrom(newRank.rewardDiamonds);
 
     sfxWin("special");
     confetti(["#ffd700", "#45e6ff", "#ffffff", "#38e08a"]);
-    toast("🎖️ <b>AWANS NA RANGĘ: " + newRank.icon + " " + newRank.name + "!</b><br>Otrzymujesz skrzynię awansu: <b>" + (boxDef ? boxDef.name : boxId) + "</b> (czeka w zapasie)!", "good");
+    const extras = [];
+    if(newRank.rewardCoins) extras.push("🪙 "+fmtShort(newRank.rewardCoins));
+    if(newRank.rewardDiamonds) extras.push("💎 "+newRank.rewardDiamonds);
+    toast("🎖️ <b>AWANS NA RANGĘ: " + newRank.icon + " " + newRank.name + "!</b><br>Skrzynia: <b>" + (boxDef ? boxDef.name : boxId) + "</b>" + (extras.length ? " · "+extras.join(" · ") : "") + " (czeka w zapasie)!", "good");
+    if(typeof journalAdd==="function") journalAdd("rank","🎖️","Awans na rangę",newRank.name,(boxDef?boxDef.name:boxId)+(extras.length?" · "+extras.join(" · "):""));
     if(currentView === "casino") renderCasinoProfile();
     renderShop();
   }
@@ -95,26 +127,75 @@ function casinoInputNum(v){
 }
 function casinoDec(v, digits = 2){ return (+v).toFixed(digits).replace(".", ","); }
 function casinoMult(v){ return casinoDec(v, 2) + "×"; }
+/* 🎁 Darmowy rzut dzienny — jeden na grę (Ruletka / Kości / Crash / Plinko). */
+const CASINO_FREE_GAMES = ["wheel","dice","crash","plinko"];
+function casinoFreeKey(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function casinoFreeState(){
+  const key = casinoFreeKey();
+  if(!state.casinoFree || state.casinoFree.date !== key) state.casinoFree = {date:key, games:{}};
+  return state.casinoFree;
+}
+function casinoFreeAvail(game){ return !casinoFreeState().games[game]; }
+function casinoFreeUse(game){
+  if(!casinoFreeAvail(game)) return false;
+  casinoFreeState().games[game] = true;
+  markDirty(); save(); renderCasinoFreeButtons();
+  return true;
+}
+function renderCasinoFreeButtons(){
+  const reset = typeof mUntilMidnight === "function" ? mUntilMidnight() : "jutro";
+  document.querySelectorAll("[data-free-game]").forEach(b=>{
+    const game = b.dataset.freeGame, ok = casinoFreeAvail(game);
+    b.disabled = !ok;
+    b.textContent = ok ? "🎁 Darmowy rzut" : "✔ użyty";
+    b.classList.toggle("used", !ok);
+    b.classList.toggle("available", ok);
+    b.title = ok
+      ? `Jeden darmowy rzut dziennie — bez ryzyka, wygrana zostaje. Reset za ${reset}.`
+      : `Darmowy rzut użyty. Nowy za ${reset}.`;
+  });
+}
+const CASINO_AGAIN_BY_ID = {"#cfResult":"cf", "#diceResult":"dice", "#plinkoResult":"plinko", "#wheelResult":"wheel", "#minesResult":"mines"};
+function casinoAgainBtn(game){
+  return `<button class="casino-again" data-casino-again="${game}" type="button">🔁 Zagraj 1 jeszcze</button>`;
+}
 function casinoSetResult(id, html, cls){
   const el = $(id);
   if(!el) return;
   el.className = "casino-result " + (cls || "");
-  el.innerHTML = html;
+  const again = (cls === "win" || cls === "loss") && CASINO_AGAIN_BY_ID[id]
+    ? casinoAgainBtn(CASINO_AGAIN_BY_ID[id]) : "";
+  el.innerHTML = html + again;
 }
 function casinoHistoryHTML(list, empty){
   if(!list || !list.length) return `<span class="ch-empty">${empty}</span>`;
-  return list.slice(0, 6).map(h=>{
+  let streak = 0, kind = null;
+  for(const h of list){
+    if(kind === null) kind = !!h.win;
+    if(!!h.win === kind) streak++; else break;
+  }
+  const streakTxt = streak >= 2
+    ? (kind ? `🔥 ${streak} wygranych z rzędu` : `🧊 ${streak} porażek z rzędu`)
+    : "Passa: brak";
+  const bar = list.slice(0, 12).reverse().map(h=>`<i class="${h.win?"w":"l"}"></i>`).join("");
+  const chips = list.slice(0, 6).map(h=>{
     const cls = h.win ? "win" : "loss";
     const title = h.title || (h.win ? "Wygrana" : "Przegrana");
     return `<span class="ch-chip ${cls}" title="${esc(title)}">${h.win ? "✓" : "✕"} ${h.label || ""}</span>`;
   }).join("");
+  return `<div class="ch-streak"><span>${streakTxt}</span><span class="ch-streak-bar">${bar}</span></div>` + chips;
 }
 
 let casinoSubtab = "cf";
 function setCasinoTab(tab){
-  const valid = ["cf", "crash", "dice", "mines", "plinko", "wheel", "league", "upgrade"];
+  const valid = ["cf", "crash", "dice", "mines", "plinko", "wheel", "league", "upgrade", "flight", "sniper", "aim", "defuse", "magnet", "knife"];
   if(!valid.includes(tab)) tab = "cf";
   if(typeof wheelAuto !== "undefined" && tab !== "wheel") wheelAuto = false;
+  if(typeof flightLeaveTab === "function" && tab !== "flight") flightLeaveTab();
+  if(typeof arcadeLeave === "function" && !["sniper","aim","defuse","magnet","knife"].includes(tab)) arcadeLeave();
   casinoSubtab = tab;
   $$("#casinoSubTabs [data-casino-tab]").forEach(btn=>{
     const on = btn.dataset.casinoTab === tab;
@@ -122,7 +203,10 @@ function setCasinoTab(tab){
     btn.setAttribute("aria-selected", on ? "true" : "false");
   });
   $$("#view-casino [data-casino-panel]").forEach(panel=>{
-    panel.classList.toggle("active", panel.dataset.casinoPanel === tab);
+    const on=panel.dataset.casinoPanel === tab;
+    panel.classList.toggle("active",on);
+    panel.setAttribute("aria-hidden",on?"false":"true");
+    if(on) panel.removeAttribute("inert"); else panel.setAttribute("inert","");
   });
   if(tab === "cf") renderCoinflip();
   if(tab === "crash"){ renderCrashHistory(); renderCrashUpgrades(); }
@@ -132,12 +216,17 @@ function setCasinoTab(tab){
   if(tab === "wheel") renderWheel();
   if(tab === "league") renderCasinoLeague();
   if(tab === "upgrade" && typeof renderUpgrader === "function") renderUpgrader();
+  if(tab === "flight" && typeof renderFlight === "function") renderFlight();
+  if(["sniper","aim","defuse","magnet","knife"].includes(tab) && typeof renderArcade === "function") renderArcade(tab);
+  if(typeof polishDecorate==="function") polishDecorate();
+  if(typeof tutorialAuto==="function") tutorialAuto(tab);
 }
 
 /* =======================================================================
    COINFLIP — RZUT MONETĄ SKINAMI
    ======================================================================= */
 let cfSelectedUids = new Set();
+let cfLastChoice = "ct";
 let cfBusy = false;
 let cfHistory = [];
 let cfStreak = 0;
@@ -202,6 +291,7 @@ function renderCoinflipHistory(){
 
 function runCoinflip(playerChoice){
   if(cfBusy) return;
+  if(playerChoice) cfLastChoice = playerChoice;
   const selItems = state.inv.filter(i => cfSelectedUids.has(i.uid));
   if(!selItems.length){
     sfxErr();
@@ -242,17 +332,19 @@ function runCoinflip(playerChoice){
     if(playerWon){
       // Wygrana: przedmioty zostają w ekwipunku + bonus w monetach.
       state.coins += totalValue;
+      coinFlyToBalance(totalValue, $("#cfResult"));
       state.stats.earned = numFrom(state.stats.earned) + totalValue;
       cfStreak++;
       cfBestStreak = Math.max(cfBestStreak, cfStreak);
       missionTrack("coinflip_win", 1, { streak: cfStreak, value: totalValue });
+      if(typeof funComment==="function") funComment("casino","Coinflip");
       if(typeof casinoLeagueAdd === "function") casinoLeagueAdd("coinflip", totalValue);
       addExp(Math.max(25, Math.floor(totalValue / 1000)), "coinflip_win");
       sfxWin("covert");
       confetti(["#38bdf8", "#ffd700", "#ffffff"]);
       casinoSetResult("#cfResult",
-        `<span>✅ <b>WYGRANA!</b> Wypadło: <b>${cfSideName(winSide)}</b>. Zostajesz ze skinami i dostajesz bonus <b>🪙 ${fmt(totalValue)}</b>.</span>`, "win");
-      toast(`🪙 <b>WYGRANA W COINFLIP!</b> Bonus: <b>🪙 ${fmt(totalValue)}</b> · passa ${cfStreak}`, "good");
+        `<span>✅ <b>WYGRANA!</b> Wypadło: <b>${cfSideName(winSide)}</b>. Zostajesz ze skinami i dostajesz bonus <b>🪙 ${fmt(totalValue)}</b>.</span>`+fl("win"), "win");
+      toast(`🪙 <b>WYGRANA W COINFLIP!</b> Bonus: <b>🪙 ${fmt(totalValue)}</b> · passa ${cfStreak}`+fl("win"), "good");
     } else {
       // Przegrana: dopiero teraz usuwamy obstawione skiny (bezpiecznie przy zamknięciu karty).
       state.inv = state.inv.filter(i => !cfSelectedUids.has(i.uid));
@@ -260,9 +352,10 @@ function runCoinflip(playerChoice){
       cfStreak = 0;
       addExp(Math.max(10, Math.floor(totalValue / 3000)), "coinflip_loss");
       sfxErr();
+      cfSelectedUids.clear();
       casinoSetResult("#cfResult",
-        `<span>💀 <b>PRZEGRANA.</b> Wypadło: <b>${cfSideName(winSide)}</b>. Straciłeś obstawione skiny o wartości <b>🪙 ${fmtShort(totalValue)}</b>.</span>`, "loss");
-      toast(`💀 <b>PRZEGRANA W COINFLIP!</b> Straciłeś obstawione przedmioty (${fmtShort(totalValue)}).`, "bad");
+        `<span>💀 <b>PRZEGRANA.</b> Wypadło: <b>${cfSideName(winSide)}</b>. Straciłeś obstawione skiny o wartości <b>🪙 ${fmtShort(totalValue)}</b>.</span>`+fl("loss"), "loss");
+      toast(`💀 <b>PRZEGRANA W COINFLIP!</b> Straciłeś obstawione przedmioty (${fmtShort(totalValue)}).`+fl("loss"), "bad");
     }
     cfHistory.unshift({
       win: playerWon,
@@ -270,7 +363,6 @@ function runCoinflip(playerChoice){
       title: (playerWon ? "Wygrana" : "Przegrana") + " · " + cfSideName(playerChoice)
     });
     cfHistory = cfHistory.slice(0, 8);
-    cfSelectedUids.clear();
     cfBusy = false;
     renderInv();
     renderBalance();
@@ -320,6 +412,7 @@ function runFreeCoinflip(){
     }
     if(playerWon){
       state.coins += prize;
+      coinFlyToBalance(prize, $("#cfResult"));
       state.stats.earned = numFrom(state.stats.earned) + prize;
       missionTrack("coinflip_win", 1, { free:true, value:prize });
       if(typeof casinoLeagueAdd === "function") casinoLeagueAdd("coinflip", prize);
@@ -327,7 +420,7 @@ function runFreeCoinflip(){
       sfxWin("covert");
       confetti(["#38bdf8", "#ffd700", "#ffffff"]);
       casinoSetResult("#cfResult",
-        `<span>🎁 <b>DARMOWY SPIN — WYGRANA!</b> Wypadło: <b>${cfSideName(winSide)}</b>. Bonus <b>🪙 ${fmt(prize)}</b> bez ryzyka.</span>`, "win");
+        `<span>🎁 <b>DARMOWY SPIN — WYGRANA!</b> Wypadło: <b>${cfSideName(winSide)}</b>. Bonus <b>🪙 ${fmt(prize)}</b> bez ryzyka.</span>`+fl("win"), "win");
       toast(`🎁 <b>DARMOWY SPIN!</b> +🪙 ${fmt(prize)} — nic nie traciłeś.`, "good");
     } else {
       sfxErr();
@@ -392,20 +485,23 @@ function generateCrashPoint(){
 }
 
 function resetCrashChart(){
-  const line = $("#crashLine"), dot = $("#crashDot");
+  const line = $("#crashLine"), trail = $("#crashTrail"), dot = $("#crashDot"), arena = $("#crashArena");
   if(line){
     line.setAttribute("points", "2,98 2,98");
     line.classList.remove("crashed", "cashed");
   }
+  if(trail) trail.setAttribute("points", "2,98 2,98");
+  if(arena) arena.classList.remove("running", "boom", "cashed");
   if(dot){ dot.setAttribute("cx", 2); dot.setAttribute("cy", 98); dot.style.opacity = "0"; }
 }
 
 function updateCrashChart(mult){
-  const line = $("#crashLine"), dot = $("#crashDot");
+  const line = $("#crashLine"), trail = $("#crashTrail"), dot = $("#crashDot");
   const l = Math.log(Math.max(1, mult));
   const x = 2 + Math.min(94, l * 24);
   const y = 98 - Math.min(88, l * 32);
   if(line) line.setAttribute("points", `2,98 ${x.toFixed(1)},${y.toFixed(1)}`);
+  if(trail) trail.setAttribute("points", `2,98 ${x.toFixed(1)},${y.toFixed(1)}`);
   if(dot){
     dot.setAttribute("cx", x.toFixed(1));
     dot.setAttribute("cy", y.toFixed(1));
@@ -431,14 +527,15 @@ function startCrash(){
   if(crashState === "running") return;
   const input = $("#crashBetInput");
   crashBet = Math.max(100, casinoInputNum(input ? input.value : 500));
-  if(state.coins < crashBet){
+  const free = casinoFreeAvail("crash");
+  if(!free && state.coins < crashBet){
     sfxErr();
-    toast("Za mało monet na ten zakład!", "bad");
+    toast("Za mało monet na ten zakład!"+fl("poor"), "bad");
     return;
   }
+  if(free) casinoFreeUse("crash");
 
-  state.coins -= crashBet;
-  state.stats.spent = numFrom(state.stats.spent) + crashBet;
+  if(!free){ state.coins -= crashBet; state.stats.spent = numFrom(state.stats.spent) + crashBet; }
   addExp(Math.max(5, Math.floor(crashBet / 2000)), "crash_bet");
   // Stawka od razu zapisana: zamknięcie karty w trakcie lotu nie cofa zakładu.
   casinoSave();
@@ -450,13 +547,14 @@ function startCrash(){
   crashCrashPoint = generateCrashPoint();
   crashStartTime = performance.now();
   resetCrashChart();
+  $("#crashArena")?.classList.add("running");
 
   const multEl = $("#crashMultVal");
   const cashBtn = $("#crashCashoutBtn");
   const startBtn = $("#crashStartBtn");
   if(startBtn) startBtn.disabled = true;
   if(cashBtn){ cashBtn.disabled = false; cashBtn.classList.add("pulse"); cashBtn.textContent = "Wypłać"; }
-  crashStatus("Rakieta leci…");
+  crashStatus(free ? "🎁 Darmowy lot — bez ryzyka!" : "Rakieta leci…");
   if(multEl){ multEl.textContent = "1,00×"; multEl.classList.remove("crashed"); multEl.style.color = "var(--ok)"; }
   sfxWhoosh();
 
@@ -479,6 +577,8 @@ function startCrash(){
 
     if(crashMult >= crashCrashPoint){
       crashState = "crashed";
+      const arena = $("#crashArena");
+      if(arena){ arena.classList.remove("running"); arena.classList.add("boom"); setTimeout(()=>arena.classList.remove("boom"), 700); }
       if(multEl){
         multEl.textContent = casinoMult(crashCrashPoint) + " CRASH!";
         multEl.classList.add("crashed");
@@ -516,9 +616,12 @@ function cashoutCrash(){
   if(crashMult >= crashCrashPoint){ return; } // ostatnia klatka mogła już wybuchnąć
   cancelAnimationFrame(crashTimer);
   crashState = "idle";
+  const arena = $("#crashArena");
+  if(arena){ arena.classList.remove("running"); arena.classList.add("cashed"); setTimeout(()=>arena.classList.remove("cashed"), 1400); }
 
   const winAmount = crashPayoutValue(crashBet, crashMult);
   state.coins += winAmount;
+  coinFlyToBalance(winAmount, $("#crashArena"));
   state.stats.earned = numFrom(state.stats.earned) + winAmount;
   missionTrack("crash_cashout", 1, { mult: crashMult, win: winAmount });
   missionTrack("casino_win", winAmount);
@@ -585,7 +688,7 @@ function buyCrashUpgrade(id){
   const price = crashUpCost(id, lvl);
   if(state.coins < price){
     sfxErr();
-    toast("Za mało monet na to ulepszenie!","bad");
+    toast("Za mało monet na to ulepszenie!"+fl("poor"),"bad");
     return;
   }
   state.coins -= price;
@@ -641,11 +744,13 @@ function runDice(){
   if(diceBusy) return;
   const betInput = $("#diceBet");
   const bet = Math.max(100, casinoInputNum(betInput ? betInput.value : 500));
-  if(state.coins < bet){
+  const free = casinoFreeAvail("dice");
+  if(!free && state.coins < bet){
     sfxErr();
-    toast("Za mało monet na ten rzut!", "bad");
+    toast("Za mało monet na ten rzut!"+fl("poor"), "bad");
     return;
   }
+  if(free) casinoFreeUse("dice");
   diceBusy = true;
   const modeAtRoll = diceMode;
   const targetAtRoll = diceTarget;
@@ -657,8 +762,7 @@ function runDice(){
   const mult = exact ? 4 : (won ? diceDistanceMult(distance) : 0);
   const payout = won ? Math.round(bet * mult) : 0;
 
-  state.coins -= bet;
-  state.stats.spent = numFrom(state.stats.spent) + bet;
+  if(!free){ state.coins -= bet; state.stats.spent = numFrom(state.stats.spent) + bet; }
   casinoSave();
   renderBalance();
 
@@ -682,6 +786,7 @@ function runDice(){
 
     if(won){
       state.coins += payout;
+      coinFlyToBalance(payout, $("#diceResult"));
       state.stats.earned = numFrom(state.stats.earned) + payout;
       addExp(Math.max(10, Math.floor(bet / 3000)), "dice_win");
       sfxWin(exact ? "special" : "covert");
@@ -689,20 +794,20 @@ function runDice(){
       if(result){
         result.className = "casino-result win" + (exact ? " exact" : "");
         result.innerHTML = exact
-          ? `🎯 <b>${roll}</b> — dokładne trafienie w <b>${targetAtRoll}</b>! Mnożnik <b>4×</b> → wygrywasz <b>🪙 ${fmt(payout)}</b>.`
-          : `✅ <b>${roll}</b> — ${modeAtRoll === "over" ? "powyżej" : "poniżej"} ${targetAtRoll}, dystans <b>${distance}</b>. Wygrywasz <b>🪙 ${fmt(payout)}</b> (${casinoMult(mult)}).`;
+          ? `🎯 <b>${roll}</b> — dokładne trafienie w <b>${targetAtRoll}</b>! Mnożnik <b>4×</b> → wygrywasz <b>🪙 ${fmt(payout)}</b>.`+casinoAgainBtn("dice")
+          : `✅ <b>${roll}</b> — ${modeAtRoll === "over" ? "powyżej" : "poniżej"} ${targetAtRoll}, dystans <b>${distance}</b>. Wygrywasz <b>🪙 ${fmt(payout)}</b> (${casinoMult(mult)}).`+casinoAgainBtn("dice");
       }
       toast(exact
         ? `🎯 <b>DOKŁADNE TRAFIENIE!</b> ${roll} · +🪙 ${fmt(payout)} (4×)`
-        : `🎲 <b>WYGRANA!</b> ${roll} · +🪙 ${fmt(payout)} · ${casinoMult(mult)}`, "good");
+        : `🎲 <b>WYGRANA!</b> ${roll} · +🪙 ${fmt(payout)} · ${casinoMult(mult)}`+fl("win"), "good");
     } else {
       addExp(Math.max(5, Math.floor(bet / 5000)), "dice_loss");
       sfxErr();
       if(result){
         result.className = "casino-result loss";
-        result.innerHTML = `💀 <b>${roll}</b> — ${onSide ? "za daleko od" : "po złej stronie"} <b>${targetAtRoll}</b>${onSide ? ` (dystans ${distance})` : ""}. Tracisz <b>🪙 ${fmt(bet)}</b>.`;
+        result.innerHTML = `💀 <b>${roll}</b> — ${onSide ? "za daleko od" : "po złej stronie"} <b>${targetAtRoll}</b>${onSide ? ` (dystans ${distance})` : ""}. Tracisz <b>🪙 ${fmt(bet)}</b>.`+casinoAgainBtn("dice");
       }
-      toast(`🎲 <b>PRZEGRANA.</b> ${roll} · −🪙 ${fmt(bet)}`, "bad");
+      toast(`🎲 <b>PRZEGRANA.</b> ${roll} · −🪙 ${fmt(bet)}`+fl("loss"), "bad");
     }
     const histTitle = exact ? "Dokładnie! 4×" : won ? "Dystans "+distance+" · "+casinoMult(mult) : "Przegrana · "+(onSide ? "za daleko" : "zła strona");
     if(won){ missionTrack("dice_win", 1, { payout, mult }); missionTrack("casino_win", payout); if(typeof casinoLeagueAdd === "function") casinoLeagueAdd("dice", payout); }
@@ -784,7 +889,7 @@ function buyPlinkoUpgrade(id){
   const lvl = plinkoUpLvl(id);
   if(lvl >= u.max){ sfxErr(); return; }
   const price = u.costs[lvl];
-  if(state.coins < price){ sfxErr(); toast("Za mało monet na ulepszenie Plinko!","bad"); return; }
+  if(state.coins < price){ sfxErr(); toast("Za mało monet na ulepszenie Plinko!"+fl("poor"),"bad"); return; }
   state.coins -= price;
   state.plinkoUp = state.plinkoUp || {balls:0,bins:0,boost:0};
   state.plinkoUp[id] = lvl + 1;
@@ -857,19 +962,20 @@ function plinkoFinish(results, bet, perBall){
     : `${results.length} kulek · najlepsza <b>${casinoMult(best.mult)}</b>`;
   if(won){
     state.coins += payout;
+    coinFlyToBalance(payout, $("#plinkoResult"));
     state.stats.earned = numFrom(state.stats.earned) + payout;
     addExp(Math.max(10, Math.floor(bet/3000)), "plinko_win");
     sfxWin(best.mult >= 3 ? "special" : "covert");
     confetti(best.mult >= 3 ? ["#ffd700","#f59e0b","#ffffff"] : ["#38e08a","#ffffff"]);
     casinoSetResult("#plinkoResult", `✅ ${detail}. Łączny mnożnik <b>${casinoMult(totalMult/results.length*boost)}</b> → wygrywasz <b>🪙 ${fmt(payout)}</b>.`, "win");
-    toast(`🎯 <b>PLINKO WYGRANA!</b> ${detail} · +🪙 ${fmt(payout)}`, "good");
+    toast(`🎯 <b>PLINKO WYGRANA!</b> ${detail} · +🪙 ${fmt(payout)}`+fl("win"), "good");
     missionTrack("casino_win", payout);
     if(typeof casinoLeagueAdd === "function") casinoLeagueAdd("plinko", payout);
   } else {
     addExp(Math.max(5, Math.floor(bet/5000)), "plinko_loss");
     sfxErr();
     casinoSetResult("#plinkoResult", `💀 ${detail}. Brak wypłaty — tracisz <b>🪙 ${fmt(bet)}</b>.`, "loss");
-    toast(`🎯 <b>PLINKO PRZEGRANA.</b> ${detail} · −🪙 ${fmt(bet)}`, "bad");
+    toast(`🎯 <b>PLINKO PRZEGRANA.</b> ${detail} · −🪙 ${fmt(bet)}`+fl("loss"), "bad");
   }
   plinkoHistory.unshift({ win:won, label: casinoMult(totalMult/results.length*boost), title: detail.replace(/<[^>]+>/g,"") });
   plinkoHistory = plinkoHistory.slice(0, 8);
@@ -882,10 +988,11 @@ function runPlinko(){
   if(plinkoBusy) return;
   const input = $("#plinkoBet");
   const bet = Math.max(100, casinoInputNum(input ? input.value : 500));
-  if(state.coins < bet){ sfxErr(); toast("Za mało monet na rzut!", "bad"); return; }
+  const free = casinoFreeAvail("plinko");
+  if(!free && state.coins < bet){ sfxErr(); toast("Za mało monet na rzut!"+fl("poor"), "bad"); return; }
+  if(free) casinoFreeUse("plinko");
   plinkoBusy = true;
-  state.coins -= bet;
-  state.stats.spent = numFrom(state.stats.spent) + bet;
+  if(!free){ state.coins -= bet; state.stats.spent = numFrom(state.stats.spent) + bet; }
   casinoSave(); renderBalance(); renderPlinkoMeta();
   casinoSetResult("#plinkoResult", `🎯 ${plinkoBalls()} kulka spada…`, "rolling");
   sfxWhoosh();
@@ -939,34 +1046,88 @@ function runPlinko(){
    WHEEL — KÓŁKO FORTUNY (16 pól, szybki obrót, lekki CSS transform)
    ======================================================================= */
 const WHEEL_RISK = {
-  low:  [1.8, 0.8, 0.9, 1, 0.8, 0.9, 1.4, 0.8, 0.9, 1, 0.8, 0.9, 1.6, 0.8, 0.9, 1],
+  low:  [1.6, 0.8, 0.9, 1, 0.8, 0.9, 1.3, 0.8, 0.9, 1, 0.8, 0.9, 1.4, 0.8, 0.9, 1],
   mid:  [4, 0.2, 0.5, 1, 0.2, 0.5, 2, 0.2, 0.5, 1, 0.2, 0.5, 3, 0.2, 0.5, 1],
   high: [5, 0.1, 0.1, 1, 0.1, 0.1, 2.5, 0.1, 0.1, 1, 0.1, 0.1, 4, 0.1, 0.1, 1]
 };
-const WHEEL_COLORS = ["#ef4444","#f59e0b","#22c55e","#38bdf8","#64748b"];
+/* Paleta oparta na rzadkościach CS2 — bez czerwieni i zieleni z kasyna. */
+const WHEEL_COLORS = {
+  gold:"#ffd700", orange:"#ff9f1c", pink:"#d32ce6", violet:"#b23be0",
+  purple:"#8847ff", blue:"#4b69ff", blue2:"#3f5bd6", steel:"#3f5580",
+  steel2:"#33456f", dark:"#1f2a44"
+};
 const WHEEL_SHADES = {
-  "#ef4444":["#ff9a9a","#7f1d1d"],
-  "#f59e0b":["#ffd977","#8a4b05"],
-  "#22c55e":["#8ef0b4","#0f6b32"],
-  "#38bdf8":["#aee8ff","#155e85"],
-  "#64748b":["#d6dee9","#2b3648"]
+  "#ffd700":["#fff3b0","#7a5c00"],
+  "#ff9f1c":["#ffd08a","#7a4300"],
+  "#d32ce6":["#f0a6ff","#6b1375"],
+  "#b23be0":["#e6a6ff","#5a1375"],
+  "#8847ff":["#c9a8ff","#3d1a80"],
+  "#4b69ff":["#a9b8ff","#1f2f8a"],
+  "#3f5bd6":["#8fa4ff","#1a256b"],
+  "#3f5580":["#8fa4c4","#17233b"],
+  "#33456f":["#7f95c4","#111a2e"],
+  "#1f2a44":["#4a5f8f","#0b1220"]
 };
 let wheelBusy = false;
 let wheelHistory = [];
 let wheelRotation = 0;
 let wheelRisk = "mid";
 let wheelAuto = false;
+let wheelPick = -1;
 function wheelMults(){ return WHEEL_RISK[wheelRisk] || WHEEL_RISK.mid; }
 function wheelSeg(){ return 360 / wheelMults().length; }
+function wheelRiskInfo(){
+  const m = wheelMults();
+  const total = m.length;
+  const sum = m.reduce((a,b)=>a+b,0);
+  return {total, wins:m.filter(x=>x>=1).length, max:Math.max.apply(null,m), returnPct:Math.round(100*sum/total)};
+}
 function wheelColor(m){
-  if(m >= 3) return WHEEL_COLORS[0];
-  if(m >= 2) return WHEEL_COLORS[1];
-  if(m >= 1) return WHEEL_COLORS[2];
-  if(m >= 0.5) return WHEEL_COLORS[3];
-  return WHEEL_COLORS[4];
+  if(m >= 5) return WHEEL_COLORS.gold;
+  if(m >= 4) return WHEEL_COLORS.orange;
+  if(m >= 3) return WHEEL_COLORS.pink;
+  if(m >= 2.5) return WHEEL_COLORS.violet;
+  if(m >= 2) return WHEEL_COLORS.purple;
+  if(m >= 1.5) return WHEEL_COLORS.blue;
+  if(m >= 1) return WHEEL_COLORS.blue2;
+  if(m >= 0.8) return WHEEL_COLORS.steel;
+  if(m >= 0.5) return WHEEL_COLORS.steel2;
+  return WHEEL_COLORS.dark;
 }
 function wheelShades(m){
   return WHEEL_SHADES[wheelColor(m)] || ["#ffffff","#000000"];
+}
+function wheelClearHit(){
+  $$("#wheelRotor .wheel-label.hit").forEach(el=>el.classList.remove("hit"));
+}
+function wheelMarkHit(idx){
+  const el = $$("#wheelRotor .wheel-label")[idx];
+  if(!el) return;
+  el.classList.add("hit");
+  setTimeout(()=>el.classList.remove("hit"), 1900);
+}
+function wheelBurstFX(){
+  const b = $("#wheelBurst");
+  if(!b || state.perfMode || state.reduceMotion) return;
+  b.innerHTML = "";
+  for(let i=0;i<14;i++){
+    const s = document.createElement("i");
+    s.style.setProperty("--a", (i*360/14 + Math.random()*14 - 7)+"deg");
+    s.style.setProperty("--d", (52+Math.random()*44)+"px");
+    s.style.animationDelay = (Math.random()*90)+"ms";
+    b.appendChild(s);
+  }
+  setTimeout(()=>{ b.innerHTML = ""; }, 1150);
+}
+function wheelSetPick(idx){
+  if(wheelBusy || idx < 0) return;
+  wheelPick = wheelPick === idx ? -1 : idx;
+  renderWheelRotor(); renderWheelMeta();
+}
+function wheelAlmost(idx){
+  if(wheelPick < 0) return false;
+  const n = wheelMults().length;
+  return idx !== wheelPick && (Math.abs(idx - wheelPick) === 1 || Math.abs(idx - wheelPick) === n - 1);
 }
 function renderWheelRotor(){
   const rotor = $("#wheelRotor");
@@ -983,7 +1144,7 @@ function renderWheelRotor(){
     stops.push(`${base} ${a0+seg*0.58}deg`);
     stops.push(`${sh[0]} ${a0+seg*0.86}deg`);
     stops.push(`${sh[1]} ${a1}deg`);
-    labels.push(`<span class="wheel-label" style="--a:${a0+seg/2}deg;--c:${base};--r:${i}"><i></i>${casinoMult(m)}</span>`);
+    labels.push(`<span class="wheel-label${wheelPick===i?" picked":""}" data-wheel-idx="${i}" style="--a:${a0+seg/2}deg;--c:${base};--r:${i}"><i></i>${casinoMult(m)}</span>`);
   });
   rotor.style.background = `conic-gradient(from 0deg,${stops.join(",")})`;
   rotor.innerHTML = labels.join("");
@@ -999,9 +1160,14 @@ function renderWheelMeta(){
   const bet = casinoInputNum(input ? input.value : 500);
   const betEl = $("#wheelBetVal");
   if(betEl) betEl.textContent = "🪙 " + fmt(bet);
-  const top = Math.max.apply(null, wheelMults());
+  const info = wheelRiskInfo();
+  const top = info.max;
   const topEl = $("#wheelTopMult");
   if(topEl) topEl.textContent = casinoMult(top);
+  const infoEl = $("#wheelInfo");
+  const pickTxt = wheelPick >= 0 ? ` · 🎯 cel: <b>${casinoMult(wheelMults()[wheelPick])}</b>` : " · kliknij pole, by zaznaczyć cel";
+  if(infoEl) infoEl.innerHTML = `<span>Pola ≥1×: <b>${info.wins}/${info.total}</b></span><span>Maks. wygrana: <b>🪙 ${fmt(Math.round(bet*info.max))}</b></span><span>Średni zwrot: <b>${info.returnPct}%</b>${pickTxt}</span>`;
+  $$("#wheelQuick [data-wheel-quick]").forEach(b=>b.classList.toggle("on", Number(b.dataset.wheelQuick) === bet));
   const btn = $("#wheelSpinBtn");
   if(btn) btn.disabled = wheelBusy || state.coins < Math.max(100, bet);
   $$("#wheelRisk [data-wheel-risk]").forEach(b=>{
@@ -1035,6 +1201,7 @@ function wheelSetBet(kind){
   if(kind === "half") v = Math.max(100, Math.floor(v/2));
   else if(kind === "2x") v = v*2;
   else if(kind === "max") v = Math.max(100, numFrom(state.coins));
+  else if(Number.isFinite(Number(kind))) v = Number(kind);
   input.value = String(Math.max(100, v));
   renderWheelMeta();
 }
@@ -1042,6 +1209,7 @@ function wheelFinish(bet, idx, mult, payout){
   const won = mult >= 1;
   if(payout > 0){
     state.coins += payout;
+    coinFlyToBalance(payout, $("#wheelResult"));
     state.stats.earned = numFrom(state.stats.earned) + payout;
   }
   const s = state.stats;
@@ -1059,6 +1227,8 @@ function wheelFinish(bet, idx, mult, payout){
   } else sfxErr();
   const center = $("#wheelCenter b");
   if(center) center.textContent = casinoMult(mult);
+  wheelMarkHit(idx);
+  if(won) wheelBurstFX();
   const stage = $("#wheelStage");
   if(stage){
     stage.classList.remove("win","lose");
@@ -1067,29 +1237,41 @@ function wheelFinish(bet, idx, mult, payout){
     setTimeout(()=>stage.classList.remove("win","lose"), 900);
   }
   const result = $("#wheelResult");
-  if(result){
-    result.className = "casino-result " + (won ? "win" : "loss");
-    result.innerHTML = won
-      ? `✅ Wylądowałeś na <b>${casinoMult(mult)}</b> — wygrywasz <b>🪙 ${fmt(payout)}</b>.`
-      : `💀 Wylądowałeś na <b>${casinoMult(mult)}</b> — tracisz <b>🪙 ${fmt(bet - payout)}</b>.`;
+  const near = !won && wheelAlmost(idx);
+  if(near){
+    const stage = $("#wheelStage");
+    if(stage){ stage.classList.remove("almost"); void stage.offsetWidth; stage.classList.add("almost"); setTimeout(()=>stage.classList.remove("almost"), 1200); }
+    if(typeof sfxClover === "function") sfxClover();
   }
-  toast(won
+  if(result){
+    result.className = "casino-result " + (won ? "win" : near ? "near" : "loss");
+    result.innerHTML = (won
+      ? `✅ Wylądowałeś na <b>${casinoMult(mult)}</b> — wygrywasz <b>🪙 ${fmt(payout)}</b>.`
+      : near
+        ? `😬 <b>O jeden poleczek...</b> Wylądowałeś na <b>${casinoMult(mult)}</b> tuż obok zaznaczonego pola. Tracisz <b>🪙 ${fmt(bet - payout)}</b>.`
+        : `💀 Wylądowałeś na <b>${casinoMult(mult)}</b> — tracisz <b>🪙 ${fmt(bet - payout)}</b>.`)+casinoAgainBtn("wheel");
+  }
+  toast((won
     ? `🎡 <b>WYGRANA!</b> ${casinoMult(mult)} · +🪙 ${fmt(payout)}`
-    : `🎡 <b>PRZEGRANA.</b> ${casinoMult(mult)} · −🪙 ${fmt(bet - payout)}`, won ? "good" : "bad");
+    : near
+      ? `🎡 <b>O jeden poleczek...</b> ${casinoMult(mult)} tuż obok celu.`
+      : `🎡 <b>PRZEGRANA.</b> ${casinoMult(mult)} · −🪙 ${fmt(bet - payout)}`)+fl(won?"win":"loss"), won ? "good" : "bad");
   wheelHistory.unshift({ win:won, label:casinoMult(mult), title:"Pole "+(idx+1)+" · stawka "+fmt(bet) });
   wheelHistory = wheelHistory.slice(0, 8);
   wheelBusy = false;
   renderWheelMeta(); renderWheelHistory(); renderBalance(); renderCasinoProfile(); casinoSave();
-  if(wheelAuto && state.coins >= Math.max(100, bet)) setTimeout(()=>{ if(wheelAuto && !wheelBusy) runWheel(); }, 650);
+  if(wheelAuto && state.coins >= Math.max(100, bet)) setTimeout(()=>{ if(wheelAuto && !wheelBusy) runWheel(); }, 1200);
 }
 function runWheel(){
   if(wheelBusy) return;
   const input = $("#wheelBet");
   const bet = Math.max(100, casinoInputNum(input ? input.value : 500));
-  if(state.coins < bet){ sfxErr(); toast("Za mało monet na zakręcenie!", "bad"); return; }
+  const free = casinoFreeAvail("wheel");
+  if(!free && state.coins < bet){ sfxErr(); toast("Za mało monet na zakręcenie!"+fl("poor"), "bad"); return; }
+  if(free) casinoFreeUse("wheel");
   wheelBusy = true;
-  state.coins -= bet;
-  state.stats.spent = numFrom(state.stats.spent) + bet;
+  wheelClearHit();
+  if(!free){ state.coins -= bet; state.stats.spent = numFrom(state.stats.spent) + bet; }
   casinoSave(); renderBalance(); renderWheelMeta();
   const result = $("#wheelResult");
   if(result){ result.className = "casino-result rolling"; result.innerHTML = "🎡 Koło się kręci…"; }
@@ -1215,7 +1397,7 @@ function renderMinesBoard(){
       else { cls += " safe ghost"; txt = "💎"; }
     }
     const disabled = !minesActive || picked;
-    html += `<button type="button" class="${cls}" data-mines-index="${i}" ${disabled ? "disabled" : ""} aria-label="Pole ${i + 1}">${txt}</button>`;
+    html += `<button type="button" class="${cls}" style="--i:${i}" data-mines-index="${i}" ${disabled ? "disabled" : ""} aria-label="Pole ${i + 1}">${txt}</button>`;
   }
   board.innerHTML = html;
   const lock = $("#minesLock");
@@ -1255,7 +1437,7 @@ function startMines(){
   minesBet = Math.max(100, casinoInputNum(input ? input.value : 500));
   if(state.coins < minesBet){
     sfxErr();
-    toast("Za mało monet na ten zakład!", "bad");
+    toast("Za mało monet na ten zakład!"+fl("poor"), "bad");
     return;
   }
 
@@ -1295,6 +1477,8 @@ function revealMinesTile(index){
     minesPushHistory(false, `${minesCount} min · ${minesRevealed.size} ${plural(minesRevealed.size, "pole", "pola", "pól")}`, "Mines · mina");
     renderBalance();
     renderMines();
+    const board = $("#minesBoard");
+    if(board){ board.classList.remove("mine-hit"); void board.offsetWidth; board.classList.add("mine-hit"); setTimeout(()=>board.classList.remove("mine-hit"), 650); }
     renderCasinoProfile();
     casinoSave();
     return;
@@ -1309,6 +1493,7 @@ function revealMinesTile(index){
     minesActive = false;
     minesGameOver = true;
     state.coins += payout;
+    coinFlyToBalance(payout, $("#minesBoard"));
     state.stats.earned = numFrom(state.stats.earned) + payout;
     missionTrack("casino_win", payout);
     if(typeof casinoLeagueAdd === "function") casinoLeagueAdd("mines", payout);
@@ -1330,6 +1515,8 @@ function revealMinesTile(index){
   casinoSetResult("#minesResult",
     `💎 <b>Bezpieczne pole!</b> Mnożnik <b>${casinoMult(minesCurrentMult())}</b>. Możesz odkrywać dalej albo wypłacić <b>🪙 ${fmt(minesPayout())}</b>.`, "win");
   renderMines();
+  const board = $("#minesBoard");
+  if(board){ board.classList.remove("wave"); void board.offsetWidth; board.classList.add("wave"); setTimeout(()=>board.classList.remove("wave"), 620); }
 }
 
 function cashoutMines(){
@@ -1340,6 +1527,7 @@ function cashoutMines(){
   minesActive = false;
   minesGameOver = true;
   state.coins += payout;
+  coinFlyToBalance(payout, $("#minesBoard"));
   state.stats.earned = numFrom(state.stats.earned) + payout;
   missionTrack("casino_win", payout);
   if(typeof casinoLeagueAdd === "function") casinoLeagueAdd("mines", payout);
@@ -1372,11 +1560,47 @@ function minesAdjustBet(kind){
    🏆 LIGA KASYNA — tygodniowy ranking wygranych
    ======================================================================= */
 const CASINO_LEAGUE_BOTS = [
-  {name:"NeonWolf", icon:"🐺"}, {name:"AWP_King", icon:"🎯"}, {name:"MinesQueen", icon:"💣"},
-  {name:"CrashKid", icon:"🚀"}, {name:"DiceGoblin", icon:"🎲"}, {name:"SkinBaron", icon:"👑"},
-  {name:"ZeroCool", icon:"🧊"}, {name:"FragMachine", icon:"⚙️"}, {name:"BetonowyBog", icon:"🗿"},
-  {name:"LuckyLena_Fan", icon:"🍀"}
+  {name:"NeonWolf", icon:"🐺", title:"Wilk Nocy", motto:"Gra tylko po północy."},
+  {name:"AWP_King", icon:"🎯", title:"Król Celownika", motto:"Jeden strzał, jeden wynik."},
+  {name:"MinesQueen", icon:"💣", title:"Królowa Min", motto:"Zawsze wie, gdzie nie kliknąć."},
+  {name:"CrashKid", icon:"🚀", title:"Dzieciak z Wykresu", motto:"Wypłaca przed spadkiem. Podobno."},
+  {name:"DiceGoblin", icon:"🎲", title:"Goblin Kości", motto:"Szóstka to jego drugie imię."},
+  {name:"SkinBaron", icon:"👑", title:"Baron Skinów", motto:"Kupi wszystko. Zapłaci później."},
+  {name:"ZeroCool", icon:"🧊", title:"Zimny Gracz", motto:"Zero emocji, same wygrane."},
+  {name:"FragMachine", icon:"⚙️", title:"Maszyna do Fragi", motto:"Nie śpi. Nie przegrywa. Nie rozmawia."},
+  {name:"BetonowyBog", icon:"🗿", title:"Betonowy Bóg", motto:"Rzuca monetę. Moneta się boi."},
+  {name:"LuckyLena_Fan", icon:"🍀", title:"Fan Lucky Leny", motto:"Koniczyna nigdy go nie opuściła."},
+  {name:"RouletteRafa", icon:"🎡", title:"Rafa od Ruletki", motto:"Czerwone, czarne, wszystko jedno."},
+  {name:"PlinkoPablo", icon:"🔶", title:"Pablo Plinko", motto:"Kulka zawsze trafia do środka. Prawie."},
+  {name:"VaultViper", icon:"🐍", title:"Wąż z Sejfu", motto:"Wchodzi cicho, wychodzi z kasą."},
+  {name:"GoldenGrzeg", icon:"🪙", title:"Złoty Grzegorz", motto:"Liczy monety nawet we śnie."}
 ];
+/* 👑 Królowa Góry — tytuł w lidze: 5 foteli z rosnącą pulą. */
+const KOH_SEATS = [
+  {name:"NeonWolf",   icon:"🐺", need:100000, reward:150000},
+  {name:"AWP_King",   icon:"🎯", need:300000, reward:400000},
+  {name:"MinesQueen", icon:"💣", need:800000, reward:1200000},
+  {name:"CrashKid",   icon:"🚀", need:2000000,reward:3000000},
+  {name:"SkinBaron",  icon:"👑", need:5000000,reward:8000000}
+];
+function kohSeat(score){
+  let seat = -1;
+  for(let i=0;i<KOH_SEATS.length;i++) if(numFrom(score) >= KOH_SEATS[i].need) seat = i;
+  return seat;
+}
+function casinoLeagueKohClaim(){
+  const lg = state.casinoLeague;
+  if(!lg || lg.kohClaimed){ sfxErr(); return; }
+  const seat = kohSeat(lg.score);
+  if(seat < 0){ sfxErr(); toast("Zajmij najpierw któryś z foteli Królowej Góry.","bad"); return; }
+  const info = KOH_SEATS[seat];
+  lg.kohClaimed = true;
+  state.coins += info.reward;
+  state.stats.earned = numFrom(state.stats.earned) + info.reward;
+  sfxWin("special"); confetti(["#ffd166","#fbbf24","#ffffff"]);
+  toast("👑 <b>Fotel przejęty!</b> "+esc(info.name)+" — 🪙 "+fmt(info.reward),"good");
+  markDirty(); save(); renderBalance(); renderCasinoLeague();
+}
 function casinoWeekKey(date){
   const d = date ? new Date(date) : new Date();
   const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -1395,7 +1619,7 @@ function casinoLeagueBots(week){
   return CASINO_LEAGUE_BOTS.map((b,i)=>{
     const h = hash(String(week) + "|" + b.name + "|" + i) >>> 0;
     const score = Math.round((0.05 + (h % 1000) / 1000 * 0.95) * (200000 + ((h >>> 10) % 800000)));
-    return { name:b.name, icon:b.icon, score, bot:true };
+    return { name:b.name, icon:b.icon, title:b.title, motto:b.motto, score, bot:true };
   });
 }
 function casinoLeagueReward(rank, score){
@@ -1421,12 +1645,13 @@ function casinoLeagueEnsure(){
          może ją odebrać nawet po rozpoczęciu kolejnego tygodnia. */
       if(!last || last.claimed) last = { week:prev.week, rank, score, reward:casinoLeagueReward(rank, score), claimed:false };
     }
-    state.casinoLeague = { week, score:0, plays:0, bots:casinoLeagueBots(week), last };
+    state.casinoLeague = { week, score:0, plays:0, bots:casinoLeagueBots(week), last, kohClaimed:false };
     markDirty(); save({ kind:"casino_league" });
     return true;
   }
   lg.score = numFrom(lg.score);
   lg.plays = numFrom(lg.plays);
+  lg.kohClaimed = !!lg.kohClaimed;
   if(!Array.isArray(lg.bots) || !lg.bots.length) lg.bots = casinoLeagueBots(week);
   return false;
 }
@@ -1448,11 +1673,11 @@ function casinoLeagueAdd(game, amount){
   if(typeof currentView !== "undefined" && currentView === "casino" && casinoSubtab === "league") renderCasinoLeague();
   save({ kind:"casino_league" });
 }
-function casinoLeagueClaim(){
+function casinoLeagueClaim(quiet){
   casinoLeagueEnsure();
   const lg = state.casinoLeague;
   const last = lg && lg.last;
-  if(!last || last.claimed){ sfxErr(); return; }
+  if(!last || last.claimed){ if(!quiet) sfxErr(); return; }
   const r = last.reward || {};
   if(r.coins){ state.coins += numFrom(r.coins); state.stats.earned = numFrom(state.stats.earned) + numFrom(r.coins); }
   if(r.caseId){
@@ -1462,10 +1687,12 @@ function casinoLeagueClaim(){
   last.claimed = true;
   markDirty(); save();
   renderBalance(); renderShop(); renderCasinoLeague();
-  sfxWin("special");
-  confetti(["#ffd700", "#38e08a", "#8ee7ff"]);
-  const box = r.caseId ? CASES.find(c=>c.id===r.caseId) : null;
-  toast("🏆 <b>Nagroda z ligi odebrana!</b> Miejsce #"+last.rank+" · 🪙 "+fmt(r.coins||0)+(box?" + "+box.name:""),"good");
+  if(!quiet){
+    sfxWin("special");
+    confetti(["#ffd700", "#38e08a", "#8ee7ff"]);
+    const box = r.caseId ? CASES.find(c=>c.id===r.caseId) : null;
+    toast("🏆 <b>Nagroda z ligi odebrana!</b> Miejsce #"+last.rank+" · 🪙 "+fmt(r.coins||0)+(box?" + "+box.name:""),"good");
+  }
 }
 function renderCasinoLeague(){
   const el = $("#casinoLeaguePanel");
@@ -1482,13 +1709,35 @@ function renderCasinoLeague(){
     return `<div class="league-row${x.me?" me":""}">
       <span class="lr-pos">${medal}</span>
       <span class="lr-ico">${x.icon || "🎮"}</span>
-      <span class="lr-name">${esc(x.name)}${x.me?" <b>· Ty</b>":""}</span>
+      <span class="lr-name">${esc(x.name)}${x.me?" <b>· Ty</b>":x.title?` <small class="lr-title">${esc(x.title)}</small>`:""}</span>
       <span class="lr-score">🪙 ${fmtShort(x.score)}</span>
     </div>`;
   }).join("");
   const myRowHTML = myRow > 12
     ? `<div class="league-row me"><span class="lr-pos">#${myRow}</span><span class="lr-ico">🫵</span><span class="lr-name">Ty <b>· Twoja pozycja</b></span><span class="lr-score">🪙 ${fmtShort(meScore)}</span></div>`
     : "";
+  const above = lg.bots.filter(b=>numFrom(b.score) > meScore).sort((a,b)=>numFrom(a.score)-numFrom(b.score));
+  const rival = above[0];
+  const rivalHTML = rival
+    ? `<div class="league-rival"><span class="lrv-ico">${rival.icon || "🎮"}</span>
+         <div><b>Rywal tygodnia: ${esc(rival.name)}</b><small>${esc(rival.title || "Gracz ligi")} · ${esc(rival.motto || "Nie lubi przegrywać.")}</small></div>
+         <span class="lrv-gap">Brakuje 🪙 ${fmtShort(numFrom(rival.score)-meScore)}</span></div>`
+    : `<div class="league-rival leading"><span class="lrv-ico">👑</span><div><b>Prowadzisz w lidze!</b><small>Nikt z botów nie ma dziś więcej monet od Ciebie.</small></div></div>`;
+  const seat = kohSeat(meScore);
+  const nextSeat = seat + 1 < KOH_SEATS.length ? KOH_SEATS[seat+1] : null;
+  const kohProg = nextSeat ? Math.min(100, Math.round(100*meScore/nextSeat.need)) : 100;
+  const kohWins = numFrom(state.stats.kohWins);
+  const kohHTML = `<div class="koh-board">
+    <div class="koh-head"><span>👑 Turniej Królowej Góry</span><b>${seat>=0?"Fotel #"+(seat+1)+" · "+esc(KOH_SEATS[seat].name):"Brak fotela"}</b></div>
+    <div class="koh-seats">${KOH_SEATS.map((s,i)=>`<div class="koh-seat${i===seat?" mine":""}${i<seat?" taken":""}" title="Wymagane 🪙 ${fmt(s.need)}">
+      <span>${s.icon}</span><b>${esc(s.name)}</b><small>🪙 ${fmtShort(s.need)}</small>${i===seat&&lg.kohClaimed?'<i class="kc-crown">👑</i>':""}</div>`).join("")}</div>
+    <div class="koh-progress"><i style="width:${kohProg}%"></i></div>
+    <div class="koh-foot">${nextSeat
+      ? `Następny fotel: <b>${esc(nextSeat.name)}</b> — brakuje 🪙 ${fmtShort(nextSeat.need-meScore)}`
+      : seat>=0 ? "Masz najwyższy fotel. Pula zabezpieczona." : "Zacznij wygrywać w kasynie, żeby przejąć pierwszy fotel."}
+      <span class="koh-wins">🎰 wygrane: <b>${fmt(kohWins)}</b></span>
+      ${seat>=0 ? `<button class="btn ${lg.kohClaimed?"":"gold koh-claim-ready"}" data-koh-claim="1" ${lg.kohClaimed?"disabled":""}>${lg.kohClaimed?"✔ zabezpieczono":"🎁 Zabezpiecz pulę 🪙 "+fmtShort(KOH_SEATS[seat].reward)}</button>` : ""}</div>
+  </div>`;
   const last = lg.last;
   const lastHTML = last
     ? `<div class="league-last ${last.claimed?"claimed":""}">
@@ -1499,6 +1748,14 @@ function renderCasinoLeague(){
           : `<button class="btn primary" data-league-claim="1">🎁 Odbierz nagrodę</button>`}
       </div>`
     : `<div class="league-last empty">Brak rozliczonego tygodnia. Zagraj w kasynie — po zakończeniu tygodnia pojawi się tu nagroda.</div>`;
+  const arcadeGames=[["sniper","🕵️","Snajper"],["aim","🔫","Strzelnica"],["defuse","🧨","Defuse"],["magnet","🧲","Magnes"],["knife","🔪","Knife Flip"]];
+  const arcadeHTML=`<div class="league-arcade">
+    <div class="la-head"><span>🕹️ Arcade — wkład w ligę</span><small>rekordy i rangi</small></div>
+    <div class="la-grid">${arcadeGames.map(([id,icon,name])=>{
+      const amt=numFrom((lg.byGame||{})[id]);
+      const rk=typeof arcadeRank==="function"?arcadeRank(id):{icon:"",name:""};
+      return `<div class="la-cell"><span>${icon}</span><div><b>${name}</b><small>${rk.icon} ${rk.name}</small></div><em>🪙 ${fmtShort(amt)}</em></div>`;
+    }).join("")}</div></div>`;
   const left = Math.max(0, casinoWeekEnd() - Date.now());
   const h = Math.floor(left / 3600000), m = Math.floor((left % 3600000) / 60000);
   const timeTxt = h > 0 ? h + " godz. " + m + " min" : m + " min";
@@ -1508,6 +1765,9 @@ function renderCasinoLeague(){
       <div class="league-stat"><span>Wygrane w tym tygodniu</span><b>🪙 ${fmt(meScore)}</b></div>
       <div class="league-stat"><span>Do końca tygodnia</span><b>${timeTxt}</b></div>
     </div>
+    ${rivalHTML}
+    ${arcadeHTML}
+    ${kohHTML}
     <div class="league-list">${rows}${myRowHTML}</div>
     ${lastHTML}
     <div class="league-rewards">
@@ -1519,6 +1779,7 @@ function renderCasinoLeague(){
    ======================================================================= */
 function renderCasinoProfile(){
   renderRankBadge();
+  renderCasinoFreeButtons();
   const curRank = getPlayerRank(state.exp || 0);
   const nxt = getNextRank(curRank);
   const exp = state.exp || 0;
@@ -1555,8 +1816,29 @@ function initCasinoEvents(){
     const btn = e.target.closest("[data-casino-tab]");
     if(btn) setCasinoTab(btn.dataset.casinoTab);
   });
+
+  document.addEventListener("click", e=>{
+    const fb = e.target.closest("[data-free-game]");
+    if(fb){
+      const g = fb.dataset.freeGame;
+      if(g === "dice") runDice();
+      else if(g === "crash") startCrash();
+      else if(g === "plinko") runPlinko();
+      else if(g === "wheel") runWheel();
+      return;
+    }
+    const btn = e.target.closest("[data-casino-again]");
+    if(!btn) return;
+    const game = btn.dataset.casinoAgain;
+    if(game === "cf") runCoinflip(cfLastChoice);
+    else if(game === "dice") runDice();
+    else if(game === "plinko") runPlinko();
+    else if(game === "wheel") runWheel();
+    else if(game === "mines") startMines();
+  });
   $("#casinoLeaguePanel")?.addEventListener("click", e=>{
     if(e.target.closest("[data-league-claim]")) casinoLeagueClaim();
+    if(e.target.closest("[data-koh-claim]")) casinoLeagueKohClaim();
   });
 
   $("#cfItems")?.addEventListener("click", e => {
@@ -1652,6 +1934,11 @@ function initCasinoEvents(){
   $("#wheel2x")?.addEventListener("click", ()=>wheelSetBet("2x"));
   $("#wheelMax")?.addEventListener("click", ()=>wheelSetBet("max"));
   $("#wheelBet")?.addEventListener("input", renderWheelMeta);
+  $$("#wheelQuick [data-wheel-quick]").forEach(b=>b.addEventListener("click", ()=>wheelSetBet(Number(b.dataset.wheelQuick))));
+  $("#wheelRotor")?.addEventListener("click", e=>{
+    const label = e.target.closest("[data-wheel-idx]");
+    if(label) wheelSetPick(Number(label.dataset.wheelIdx));
+  });
   $("#wheelSpinBtn")?.addEventListener("click", runWheel);
   $("#wheelAutoBtn")?.addEventListener("click", ()=>{
     wheelAuto = !wheelAuto;
@@ -1663,6 +1950,7 @@ function initCasinoEvents(){
     const b = e.target.closest("[data-wheel-risk]");
     if(!b) return;
     wheelRisk = b.dataset.wheelRisk;
+    wheelClearHit();
     renderWheelRotor(); renderWheelMeta();
   });
   $("#wheelHelpBtn")?.addEventListener("click", ()=>{

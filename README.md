@@ -96,9 +96,39 @@ kamer: C1–C12.
 
 ## Pliki
 
-- `index.html` — centrum gier (karty wszystkich gier z folderu, klawisze `1`–`6`).
+- `index.html` — centrum gier (karty wszystkich gier z folderu, klawisze `1`–`9`).
 - `night-shift-the-forgotten.html` — cała gra (HTML + CSS + JavaScript, ok. 97 kB).
 - `kulki-arena.html` — arena automatycznych kulek z fizyką zderzeń i trzema trybami: ARSENAŁ (broń i walka), WYŚCIG (trzy wybierane tory z bramkami) oraz PĘTA (liny przy ścianach).
+
+## Night Watch: 360°
+
+Horror w widoku pierwszoosobowym, przerobiony na styl **FNAF 1**: zamiast przełączać
+kamery CCTV **obracasz głowę**, a drzwi lewe i prawe są **animowane** (metalowa
+rolka zjeżdża z góry, dioda na ramie zmienia kolor, słychać serwo). Siedzisz w biurze
+ochrony „Kalejdoskopu”, z przodu masz okno na korytarz, z tyłu kratkę wentylacyjną.
+Otwórz `night-watch-360.html` (lub kartę `9` w centrum gier). Wszystko — grafika
+i dźwięk — jest generowane w kodzie, bez plików zewnętrznych.
+
+**Nowy układ lokalu:** biuro, scena, sala jadalna, sala urodzin, kuchnia, sala gier,
+magazyn i korytarze — każde z własną teksturą ścian, kolorem światła i meblami.
+Możesz zostać w biurze całą noc, ale **możesz też wstać i przejść się po lokalu**
+(wtedy drzwi nie działają, a maskotki gonią cię bezpośrednio).
+
+| Klawisz | Akcja |
+| --- | --- |
+| `A` / `D`, `←` / `→`, ruch myszką | obrót widoku |
+| `W` / `S` | chodzenie przód / tył (opcjonalne) |
+| `Z` / `C` | krok bokiem |
+| `SHIFT` | bieg — szybciej, ale głośniej |
+| `Q` / `E` | drzwi lewe / prawe z animacją (tylko w biurze) |
+| `L` | latarka — oślepia, ale zjada energię |
+| `M` | maska — oszukuje większość maskotek (nie Lisa i Szczura) |
+| `ESC` | pauza |
+
+Trzy poziomy trudności, licznik energii, zegar 12:00–6:00 AM, zapis najlepszego
+wyniku i jumpscare'y. LIS zamiera, gdy w niego patrzysz, KURA i SZCZUR cofają się
+przed światłem. Gdy energia się wyczerpie, światła gasną, drzwi stają otworem,
+a po kilkunastu sekundach coś podchodzi do biura.
 
 ## Kulkowa Arena — Arena 2.0
 

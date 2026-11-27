@@ -4,7 +4,7 @@
    🧭 PREFERENCJE INTERFEJSU — ostatni widok i filtry po odświeżeniu
    ======================================================================= */
 const UI_PREF_KEY = "caseOpenerUi_v1";
-const UI_VIEWS = ["shop","bots","market","codes","inv","stats","up","battle","album","daily","casino","events","season"];
+const UI_VIEWS = ["start","shop","bots","market","codes","inv","stats","journal","up","battle","album","daily","casino","events","season"];
 function readUiPrefs(){
   try{
     const raw = localStorage.getItem(UI_PREF_KEY);
@@ -18,7 +18,7 @@ function writeUiPrefs(){
     const invSort = $("#invSort");
     const invSearch = $("#invSearch");
     localStorage.setItem(UI_PREF_KEY, JSON.stringify({
-      view: typeof currentView === "string" && UI_VIEWS.includes(currentView) ? currentView : "shop",
+      view: typeof currentView === "string" && UI_VIEWS.includes(currentView) ? currentView : "start",
       shopFilter: typeof shopFilter === "string" ? shopFilter : "all",
       invFilter: invFilter ? invFilter.value : "all",
       invSort: invSort ? invSort.value : "value",
@@ -103,6 +103,32 @@ const BOSSES = [
     color: "#d32ce6",
     attackPower: 0.30,
     drop: { w: "Karambit", n: "Ostatnie Żniwa", tier: "relic", art: "knife", value: 1500000000 }
+  },
+  {
+    id: "boss_frost",
+    name: "Lodowy Strateg",
+    title: "Mroźny Taktyk z Zamrożonego Segmentu",
+    desc: "Zamraża pulę i atakuje precyzyjnie wyliczonymi ciosami. Każda jego tura jest zaplanowana.",
+    hp: 45000000,
+    stake: 400000000,
+    reward: 2500000000,
+    icon: "🧊",
+    color: "#38bdf8",
+    attackPower: 0.32,
+    drop: { w: "Nóż Motylkowy", n: "Mróz Stratega", tier: "relic", art: "knife", value: 5000000000 }
+  },
+  {
+    id: "boss_nadir",
+    name: "Nadir Otchłani",
+    title: "Ostatni Strażnik Poza Granicą",
+    desc: "Czarna dziura w mundurze. Wciąga obrażenia i oddaje je ze zdwojoną siłą.",
+    hp: 150000000,
+    stake: 2000000000,
+    reward: 12000000000,
+    icon: "🌌",
+    color: "#22d3ee",
+    attackPower: 0.35,
+    drop: { w: "AWP", n: "Nadir Bezmiaru", tier: "relic", art: "awp", value: 30000000000 }
   }
 ];
 
@@ -184,7 +210,7 @@ const CAMPAIGN_EXTRA = [
   {name:"Ostatni Sąd",       icon:"⚖️", color:"#f43f5e", hp:1500, atk:4.8, stake:250000,  rew:400000,  bonus:1e13,  mods:[["limit","bossRage","armor","drain"],["reversed","noheal","overload","curse"],["limit","reversed","noheal","bossRage","armor","drain","curse","overload","noCrit"]], rounds:[8,0,6]},
   {name:"Tron Ciemności",    icon:"♾️", color:"#ff2d55", hp:3500, atk:5.5, stake:1200000, rew:2000000, bonus:5e13,  mods:[["armor","drain","curse","overload"],["limit","reversed","noheal","bossRage","noCrit"],["limit","reversed","noheal","bossRage","armor","drain","curse","overload","noCrit"]], rounds:[0,7,6]}
 ];
-const CAMPAIGN_BOSS_IDS = ["boss_golem","boss_dragon","boss_reaper"];
+const CAMPAIGN_BOSS_IDS = ["boss_golem","boss_dragon","boss_reaper","boss_frost","boss_nadir"];
 const CAMPAIGN_CASE_IDS = ["smuggler","sticker","gambler","reaper"];
 const CAMPAIGN_STAGE_TITLES = ["Strażnik","Władca","Finał"];
 CAMPAIGN_EXTRA.forEach((cfg, i)=>{
@@ -193,7 +219,7 @@ CAMPAIGN_EXTRA.forEach((cfg, i)=>{
     const modsTxt = mods.map(id=>bossModInfo(id).name).join(" + ");
     return {
       id:"c"+chapterNo+"s"+(s+1),
-      bossId:CAMPAIGN_BOSS_IDS[s % CAMPAIGN_BOSS_IDS.length],
+      bossId:CAMPAIGN_BOSS_IDS[(chapterNo + s) % CAMPAIGN_BOSS_IDS.length],
       name:cfg.name+": "+CAMPAIGN_STAGE_TITLES[s],
       desc:"Rozdział "+chapterNo+". Modyfikatory: "+modsTxt+".",
       mods:mods.slice(),
@@ -306,11 +332,16 @@ function bossCampaignHTML(){
       const can = bossCampaignStageUnlocked(ci,si);
       const mods = (st.mods||[]).map(id=>{ const m=bossModInfo(id); return `<span class="camp-mod" title="${esc(m.desc)}">${m.icon} ${esc(m.name)}</span>`; }).join("");
       const afford = boss && state.coins >= boss.stake;
+      const scaled = boss ? bossScaledBoss(boss, st, ci, playerStats) : null;
+      const totalReward = scaled ? scaled.reward + numFrom(st.bonus) : numFrom(st.bonus);
+      const caseName = st.caseId && typeof caseById === "function" ? caseById(st.caseId)?.name : "";
+      const souls = 1 + (ci + 1) + (state.bossPerk ? 1 : 0);
       html += `<div class="campaign-stage ${cleared?"cleared":""} ${can?"":"locked"}">
         <div class="cs-head"><span class="cs-ico">${boss ? boss.icon : "👹"}</span><div><b>${esc(st.name)}</b><small>${boss ? esc(boss.name) : "Boss"} · etap ${si+1}</small></div>${cleared?'<span class="cs-done">✔</span>':""}</div>
         <div class="cs-desc">${esc(st.desc)}</div>
         <div class="cs-mods">${mods}</div>
         <div class="cs-foot"><span>Stawka: <b>🪙 ${boss?fmtShort(boss.stake):"?"}</b></span><span>Bonus: <b>🪙 ${fmtShort(st.bonus||0)}</b>${st.caseId?" + 📦":""}</span></div>
+        <div class="cs-reward">🎯 Nagroda: <b>🪙 ${fmtShort(totalReward)}</b>${caseName ? " + 📦 "+esc(caseName) : ""} · <b>🩸 +${souls}</b></div>
         <button class="btn primary cs-btn" data-campaign-stage="${st.id}" ${can && afford ? "" : "disabled"}>${!can ? "🔒 Zablokowany" : !afford ? "Za mało monet" : cleared ? "🔁 Powtórz etap" : "⚔️ Start etapu"}</button>
       </div>`;
     });
@@ -495,6 +526,7 @@ function renderBossList() {
         <div class="boss-drop-preview">
           <span>🎁 Łup:</span> <b>✦ ${b.drop.w} · ${b.drop.n}</b>
         </div>
+        <div class="boss-next-reward">🎯 Po wygranej: 🪙 ${fmtShort(b.reward)} · 🩸 +${1 + 1 + (state.bossPerk ? 1 : 0)} · 🔑 18% szansy</div>
         <button class="btn primary boss-start-btn" data-bossid="${b.id}" ${canAfford ? '' : 'disabled'}>
           ${canAfford ? '⚔️ Podejmij Wyzwanie' : 'Za mało monet ('+fmtShort(b.stake)+')'}
         </button>
@@ -889,10 +921,13 @@ function handleBossVictory() {
   }
 
   state.coins += b.reward;
+  coinFlyToBalance(b.reward, $("#bossModalBody"));
   state.stats.earned += b.reward;
   missionTrack("win", 1);
   missionTrack("battleearn", b.reward);
   missionTrack("boss_win", 1, { bossId: b.id });
+  if(typeof journalAdd==="function") journalAdd("boss",b.icon||"👹","Pokonano bossa",b.name,"🪙 "+fmtShort(b.reward));
+  if(typeof funComment==="function") funComment("boss",b);
 
   // Szansa na unikalny relikt z bossa (50%)
   let dropItem = null;
@@ -976,6 +1011,7 @@ function handleBossVictory() {
     state.stats.bossSoulsEarned = numFrom(state.stats.bossSoulsEarned) + rushBonusSouls;
     state.stats.bossKeysFound = numFrom(state.stats.bossKeysFound) + rushBonusKeys;
     state.stats.bossRushClears = numFrom(state.stats.bossRushClears) + 1;
+    missionTrack("boss_rush_clear", 1);
     state.caseStock = (state.caseStock && typeof state.caseStock === "object" && !Array.isArray(state.caseStock)) ? state.caseStock : {};
     state.caseStock.season_limited = numFrom(state.caseStock.season_limited) + 1;
     rushCase = CASES.find(c=>c.id==="season_limited") || null;
@@ -993,6 +1029,7 @@ function handleBossVictory() {
         <h3 style="font-size:24px;color:var(--ok);margin:0">ZWYCIĘSTWO! POKONAŁEŚ ${b.name}!</h3>
         <p style="color:var(--dim);max-width:480px;line-height:1.5;margin:0">
           Twoja odwaga i taktyka okazały się silniejsze od potwora. Nagroda trafiła na Twoje konto!
+          ${fl("bossWin")}
         </p>
         <div style="font-size:22px;font-weight:900;color:var(--acc);margin:8px 0">
           🪙 +${fmt(b.reward)} monet
@@ -1063,6 +1100,7 @@ function handleBossDefeat(reason) {
         <h3 style="font-size:24px;color:#ef4444;margin:0">PORAŻKA! ${b.name} CIĘ ZMIAŻDŻYŁ!</h3>
         <p style="color:var(--dim);max-width:480px;line-height:1.5;margin:0">
           ${reasonText} Wpisowe w wysokości <b>🪙 ${fmt(b.stake)}</b> przepadło. Wzbogać ekwipunek i spróbuj ponownie!
+          ${fl("bossLoss")}
         </p>
         <div style="display:flex;gap:10px;margin-top:12px">
           <button class="btn primary" id="bossDefTry">${f.rush ? "🔥 Nowy Boss Rush" : f.campaign ? "Powtórz etap" : "Spróbuj ponownie"}</button>
@@ -1102,8 +1140,10 @@ function playKoh(){
   const gain = Math.round(kohPrize * mult);
   if(gain > 0){
     state.coins += gain;
+    coinFlyToBalance(gain, $("#kohBtn"));
     state.stats.earned += gain;
     missionTrack("battleearn",gain);
+    if(typeof casinoLeagueAdd === "function") casinoLeagueAdd("koh", gain); // 👑 Królowa Góry też buduje fotel
   }
   if(result==="JACKPOT" || result==="Wielki wygrany"){
     state.stats.kohWins = (state.stats.kohWins||0)+1;
@@ -1179,6 +1219,223 @@ if(saveStatusEl){
 }
 setInterval(()=>{ if(typeof updateSaveStatus === "function") updateSaveStatus(); }, 15000);
 
+/* 🎣 Easter eggi — drobne żarty, zero wpływu na rozgrywkę. */
+let logoClicks = 0, cloverClicks = 0;
+const eggSeen = new WeakSet();
+$("#logo")?.addEventListener("click", ()=>{
+  if(++logoClicks % 5 === 0 && typeof toast === "function") toast("🖱️"+fl("eggLogo"));
+});
+$("#cloverPill")?.addEventListener("click", ()=>{
+  if(++cloverClicks % 5 === 0 && typeof toast === "function") toast("🍀"+fl("eggClover"));
+});
+document.addEventListener("input", e=>{
+  const el = e.target;
+  if(!el || el.tagName !== "INPUT" || el.type !== "number") return;
+  if(String(el.value).trim() !== "67") return;
+  if(eggSeen.has(el)) return;
+  eggSeen.add(el);
+  if(typeof toast === "function") toast("🔢"+fl("egg67"));
+});
+
+/* =======================================================================
+   15b. START PANEL · CO DALEJ · ODBIERZ WSZYSTKO
+   ======================================================================= */
+function seasonReadyCount(){
+  if(!state.season) return 0;
+  let n = 0;
+  for(let i=0;i<(typeof SEASON_TIERS !== "undefined" ? SEASON_TIERS.length : 0);i++){
+    if(!seasonReached(i)) continue;
+    if(!seasonClaimed(i,"free")) n++;
+    if(state.season.premiumUnlocked && !seasonClaimed(i,"premium")) n++;
+    if(state.season.masterUnlocked && SEASON_MASTER_REWARDS[i] && state.season.master.indexOf(i)<0) n++;
+    if(state.season.vip && SEASON_VIP_REWARDS[i] && state.season.vipClaimed.indexOf(i)<0) n++;
+  }
+  return n;
+}
+function readyMissionsCount(){
+  return ((state.missions && state.missions.list) || []).filter(m=>!m.claimed && m.prog>=m.goal).length;
+}
+function readyWeeklyCount(){
+  return ((state.weekly && state.weekly.list) || []).filter(m=>!m.claimed && m.prog>=m.goal).length;
+}
+function readyContractsCount(){
+  if(typeof BOT_SELLERS === "undefined") return 0;
+  return BOT_SELLERS.filter(s=>{
+    const info = botContractInfo(s.id);
+    return info && info.c && info.done && !info.locked;
+  }).length;
+}
+function claimAllReady(){
+  let n = 0;
+  ((state.missions && state.missions.list) || []).forEach((m,i)=>{
+    if(!m.claimed && m.prog>=m.goal){ claimMission(i,true); n++; }
+  });
+  ((state.weekly && state.weekly.list) || []).forEach((m,i)=>{
+    if(!m.claimed && m.prog>=m.goal){ claimWeekly(i,true); n++; }
+  });
+  if(typeof SEASON_TIERS !== "undefined" && state.season){
+    for(let i=0;i<SEASON_TIERS.length;i++){
+      if(!seasonReached(i)) continue;
+      if(!seasonClaimed(i,"free")){ seasonClaim(i,"free",true); n++; }
+      if(state.season.premiumUnlocked && !seasonClaimed(i,"premium")){ seasonClaim(i,"premium",true); n++; }
+      if(state.season.masterUnlocked && SEASON_MASTER_REWARDS[i] && state.season.master.indexOf(i)<0){ seasonMasterClaim(i,true); n++; }
+      if(state.season.vip && SEASON_VIP_REWARDS[i] && state.season.vipClaimed.indexOf(i)<0){ seasonVipClaim(i,true); n++; }
+    }
+  }
+  if(typeof BOT_SELLERS !== "undefined"){
+    BOT_SELLERS.forEach(s=>{
+      const info = botContractInfo(s.id);
+      if(info && info.c && info.done && !info.locked){ botContractClaim(s.id,true); n++; }
+    });
+  }
+  const ev = worldEventActive();
+  if(ev && eventCaseForEvent(ev) && !eventCaseClaimed(ev)){ claimEventCase(true); n++; }
+  if(state.casinoLeague && state.casinoLeague.last && !state.casinoLeague.last.claimed){ casinoLeagueClaim(true); n++; }
+  if(state.skinContracts && Array.isArray(state.skinContracts.list)){
+    state.skinContracts.list.forEach((c,i)=>{ if(c.prog>=1&&!c.claimed){ skinContractClaim(i); n++; } });
+  }
+  if(n){
+    sfxWin("special"); confetti(["#ffd166","#45e6ff","#ffffff","#38e08a"]);
+    toast("🧹 <b>Odebrano "+n+" "+plural(n,"nagrodę","nagrody","nagród")+"</b> jednym kliknięciem!","good");
+  } else {
+    sfxErr(); toast("Nie ma teraz nic do odebrania. Wróć później!","bad");
+  }
+  save(); renderBalance(); renderInv(); renderShop();
+  if(typeof renderDaily === "function") renderDaily();
+  if(typeof renderSeason === "function") renderSeason();
+  if(typeof renderBots === "function") renderBots();
+  if(typeof renderEvents === "function") renderEvents();
+  if(typeof renderCasinoProfile === "function") renderCasinoProfile();
+  renderStart(); renderNextGoal();
+  if(typeof polishDecorate==="function") polishDecorate();
+  return n;
+}
+function nextGoalText(view){
+  const money = n => "🪙 "+fmtShort(Math.max(0,n));
+  switch(view){
+    case "start": {
+      const r = getPlayerRank(state.exp||0), nx = getNextRank(r);
+      return nx ? `Do rangi ${nx.name}: <b>${fmtShort(Math.max(0,nx.minExp-(state.exp||0)))} EXP</b>.` : "Masz najwyższą rangę — zbieraj diamenty i skrzynki.";
+    }
+    case "shop": {
+      const best = CASES.filter(c=>!c.botOnly && !c.eventOnly).slice(-1)[0];
+      const gap = Math.max(0, (best ? caseBuyPrice(best) : 0) - numFrom(state.coins));
+      return gap>0 ? `Do ostatniej skrzynki brakuje <b>${money(gap)}</b>.` : "Masz na najdroższą skrzynkę — śmiało otwieraj!";
+    }
+    case "inv": {
+      const dup = state.inv.length - Object.keys(invDupCounts(state.inv)).length;
+      return dup>0 ? `Masz <b>${fmt(dup)}</b> duplikatów — wymień lub sprzedaj.` : "Ekwipunek czysty. Otwórz skrzynkę po więcej.";
+    }
+    case "daily": {
+      const n = readyMissionsCount()+readyWeeklyCount();
+      return n>0 ? `<b>${n}</b> gotowych nagród czeka na odbiór.` : "Wykonaj misje, aby odblokować kolejne nagrody.";
+    }
+    case "album": {
+      const left = Math.max(0, ALBUM_TOTAL - albumHave());
+      return left>0 ? `Brakuje <b>${fmt(left)}</b> skinów do pełnego albumu.` : "Album skompletowany — zbieraj duplikaty na wymianę.";
+    }
+    case "casino": {
+      const lg = state.casinoLeague;
+      if(lg && lg.last && !lg.last.claimed) return "Nagroda ligi czeka na odbiór.";
+      const games = Object.keys(state.arcade||{});
+      const played = games.filter(g=>numFrom(state.arcade[g].plays)>0).length;
+      return played<games.length ? `Wygraj w kasynie i wypróbuj arcade — rozegrane <b>${played}/${games.length}</b> gier.` : "Liga i arcade gotowe — bij swoje rekordy.";
+    }
+    case "events": {
+      const ev = worldEventActive();
+      return ev ? `Aktywny: <b>${ev.icon} ${esc(ev.name)}</b> — kończy się za ${weMmss(ev.end-Date.now())}.` : "Następny event wylosuje się sam. Zajrzyj też po kod dnia.";
+    }
+    case "season": {
+      const n = seasonReadyCount();
+      return n>0 ? `<b>${n}</b> nagród sezonu gotowych do odbioru.` : "Zdobywaj EXP, by odblokować kolejne poziomy.";
+    }
+    case "battle": {
+      const next = typeof bossCampaignCurrent === "function" ? bossCampaignCurrent() : null;
+      return next ? `Następny etap: <b>${esc(next.stage.name)}</b>.` : "Kampania ukończona — spróbuj Boss Rush.";
+    }
+    case "bots": {
+      const n = readyContractsCount();
+      return n>0 ? `<b>${n}</b> kontraktów gotowych do odbioru.` : "Wykonaj zlecenia botów, by podbić reputację.";
+    }
+    case "codes": {
+      return dailyCodeClaimed(dailyCodeDef()) ? "Kod dzisiaj odebrany — wróć jutro." : "Odbierz dzisiejszy kod dnia w zakładce Kody.";
+    }
+    default: return "Otwieraj skrzynki, wykonuj misje i zbieraj nagrody.";
+  }
+}
+function renderNextGoal(){
+  const el = $("#nextGoalBar");
+  if(!el) return;
+  el.innerHTML = `<span class="ng-ico">➜</span><span class="ng-txt">${nextGoalText(currentView)}</span>`;
+}
+function renderStart(){
+  if(currentView !== "start") return;
+  const exp = numFrom(state.exp), r = getPlayerRank(exp), nx = getNextRank(r);
+  const pct = nx ? Math.min(100, Math.floor(100*(exp-r.minExp)/Math.max(1,nx.minExp-r.minExp))) : 100;
+  const rankEl = $("#startRank");
+  if(rankEl) rankEl.textContent = r.icon+" "+r.name;
+  const info = $("#startRankInfo");
+  if(info) info.textContent = nx ? `Do ${nx.name}: ${fmtShort(Math.max(0,nx.minExp-exp))} EXP` : "Maksymalna ranga osiągnięta!";
+  const bar = $("#startRankBar");
+  if(bar) bar.style.width = pct+"%";
+  const coins = $("#startCoins");
+  if(coins) coins.textContent = fmtShort(state.coins);
+  const bonusReady = numFrom(state.bonusAt) <= Date.now();
+  const ev = worldEventActive();
+  const evReady = ev && eventCaseForEvent(ev) && !eventCaseClaimed(ev);
+  const rows = [
+    {i:"🎁", n:"Bonus dzienny", d:bonusReady?"Gotowy do odebrania":"Jeszcze się odnawia", ok:bonusReady},
+    {i:"🎉", n:"Event świata", d:ev?`${ev.name} · ${weMmss(ev.end-Date.now())}`:"Brak aktywnego eventu", ok:!!ev},
+    {i:"🎟️", n:"Skrzynka eventowa", d:evReady?"Możesz odebrać":"Brak do odebrania", ok:!!evReady},
+    {i:"🎯", n:"Misje dzienne", d:readyMissionsCount()+" gotowych", ok:readyMissionsCount()>0},
+    {i:"📅", n:"Misje tygodniowe", d:readyWeeklyCount()+" gotowych", ok:readyWeeklyCount()>0},
+    {i:"🤝", n:"Kontrakty botów", d:readyContractsCount()+" gotowych", ok:readyContractsCount()>0},
+    {i:"🏆", n:"Sezon", d:seasonReadyCount()+" nagród gotowych", ok:seasonReadyCount()>0},
+    {i:"🏅", n:"Liga kasyna", d:state.casinoLeague&&state.casinoLeague.last&&!state.casinoLeague.last.claimed?"Nagroda czeka":"Brak nagrody", ok:!!(state.casinoLeague&&state.casinoLeague.last&&!state.casinoLeague.last.claimed)},
+    {i:"🕹️", n:"Gry arcade", d:((state.arcade&&Object.keys(state.arcade).filter(k=>numFrom(state.arcade[k].plays)>0).length)||0)+" / "+Object.keys(state.arcade||{}).length+" rozegrane", ok:false}
+  ];
+  const pin = state.journal && state.journal.pinned;
+  if(pin) rows.unshift({i:pin.icon||"📌", n:"Przypięty moment", d:(pin.title||"")+(pin.desc?" · "+pin.desc:""), ok:true});
+  const grid = $("#startGrid");
+  if(grid) grid.innerHTML = rows.map(x=>`<div class="start-row${x.ok?" ready":""}"><span class="sr-ico">${x.i}</span><div class="sr-main"><b>${x.n}</b><small>${x.d}</small></div><span class="sr-dot"></span></div>`).join("");
+  const hint = $("#startHint");
+  if(hint) hint.innerHTML = `reset misji za <b>${mUntilMidnight()}</b> · ${nextGoalText("start")}`;
+}
+function openLastCaseQuick(){
+  const id = state.lastCaseId || "start";
+  const c = CASES.find(x=>x.id===id);
+  if(!c){ sfxErr(); toast("Ostatnia skrzynka nie jest już dostępna.","bad"); return; }
+  if(caseStock(id)>0){ openCase(id,null,true); return; }
+  const price = caseBuyPrice(c);
+  if(state.coins < price){ sfxErr(); toast("Za mało monet na "+esc(c.name)+" — brakuje 🪙 "+fmtShort(price-state.coins),"bad"); return; }
+  openCase(id,null,false);
+}
+function mobileAction(action){
+  if(action==="open"){ openLastCaseQuick(); return; }
+  if(action==="sell"){
+    if(typeof sellJunkQuick === "function") sellJunkQuick();
+    else { switchView("inv"); toast("Ustaw próg i sprzedaj tanie skiny w ekwipunku.","good"); }
+    return;
+  }
+  if(action==="filter"){
+    switchView("inv");
+    setTimeout(()=>{ const f=$("#invFilter"); if(f) f.focus(); },120);
+    return;
+  }
+  if(action==="daily"){ switchView("daily"); }
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-mobile-action]");
+  if(b){ mobileAction(b.dataset.mobileAction); return; }
+  if(e.target.closest("#startOpen")){ openLastCaseQuick(); return; }
+  if(e.target.closest("#startClaimAll") || e.target.closest("#dailyClaimAll")){ claimAllReady(); return; }
+  if(e.target.closest("#startArcade")){ switchView("casino"); if(typeof setCasinoTab==="function") setCasinoTab("sniper"); return; }
+  if(e.target.closest("#startSellJunk")){
+    if(typeof sellJunkQuick === "function") sellJunkQuick();
+    else switchView("inv");
+  }
+});
+
 /* =======================================================================
    16. START
    ======================================================================= */
@@ -1190,12 +1447,14 @@ $("#soundBtn").textContent = state.sound ? "🔊" : "🔇";
 $("#fastBtn").classList.toggle("on", state.fast);
 const uiPrefs = readUiPrefs();
 applyUiPrefs(uiPrefs);
-renderBalance(true); renderRankBadge();
+renderBalance(true); renderRankBadge(); renderStart(); renderNextGoal();
 renderShop(); renderBots(); renderCodes(); renderInv(); renderStats(); renderUp(); renderBattle(); updateBonus(); updateClover();
 shopTick();
 renderAlbumBadge(); renderDailyBadge(); checkAchievements();
-if(uiPrefs.view && uiPrefs.view !== "shop" && UI_VIEWS.includes(uiPrefs.view)){
-  switchView(uiPrefs.view);
+/* stary domyślny widok "shop" albo brak prefu => nowy panel Start */
+const savedView = (uiPrefs.view === "shop" || !uiPrefs.view) ? "start" : uiPrefs.view;
+if(UI_VIEWS.includes(savedView)){
+  switchView(savedView);
 }
 save();   // od razu utrwalamy wczytany stan (migracja starych zapisów)
 if(state.stats.opened>0) toast("Witaj ponownie! Otwarte skrzynki: <b>"+state.stats.opened+"</b> · ekwipunek: <b>"+state.inv.length+"</b>","good");

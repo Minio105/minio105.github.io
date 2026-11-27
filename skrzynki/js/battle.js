@@ -153,6 +153,7 @@ function fight(caseId){
   state.stats.spent += total;
   state.stats.battles = (state.stats.battles|0) + 1;
   missionTrack("battle",1);
+  if(typeof funComment==="function") funComment("battle");
   missionTrack("spend", total);
 
   let gain = 0;
@@ -493,11 +494,12 @@ function renderStats(){
 /* =======================================================================
    13. CZĄSTECZKI
    ======================================================================= */
-function confetti(colors){
+function confetti(colors, count){
   if(state.perfMode || state.fxParticles === false) return;
   const wrap = $("#particles");
   colors = colors || ["#ffd700","#4b69ff","#8847ff","#d32ce6","#eb4b4b","#38e08a","#ffffff"];
-  for(let i=0;i<95;i++){
+  const total = Math.max(1, Math.min(400, count || 95));
+  for(let i=0;i<total;i++){
     const p = document.createElement("i");
     p.className = "pt";
     const size = 5+Math.random()*9;
@@ -697,6 +699,7 @@ $("#soundBtn").addEventListener("click", ()=>{
   state.sound = !state.sound;
   $("#soundBtn").textContent = state.sound ? "🔊" : "🔇";
   if(state.sound) sfxCoin();
+  if(typeof refreshEventAudio === "function") refreshEventAudio();
   save();
 });
 $("#resetBtn").addEventListener("click", ()=>{

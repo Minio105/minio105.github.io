@@ -20,20 +20,22 @@
     <span class="mark">★</span>
     <span>CASE OPENER<small>SYMULATOR SKRZYNEK</small></span>
   </div>
-  <div class="tabs">
-    <button class="tab active" data-view="shop"><span class="ti">🗝️</span><span class="tl">Skrzynki</span><span class="cnt" id="eventCaseCount" style="display:none">0</span></button>
-    <button class="tab" data-view="bots"><span class="ti">🤖</span><span class="tl">Bazar botów</span><span class="cnt" id="botCount">0</span></button>
-    <button class="tab" data-view="market"><span class="ti">🛒</span><span class="tl">Sklep</span><span class="cnt" id="shopCount">0</span></button>
-    <button class="tab" data-view="codes"><span class="ti">🔑</span><span class="tl">Kody</span><span class="cnt" id="codeCount">0</span></button>
-    <button class="tab" data-view="inv"><span class="ti">🎒</span><span class="tl">Ekwipunek</span><span class="cnt" id="invCount" style="display:none">0</span></button>
-    <button class="tab" data-view="stats"><span class="ti">📊</span><span class="tl">Statystyki</span></button>
-    <button class="tab" data-view="up"><span class="ti">🚀</span><span class="tl">Ulepszenia</span><span class="cnt" id="upCount">0</span></button>
-    <button class="tab" data-view="battle"><span class="ti">⚔️</span><span class="tl">Bitwy</span><span class="cnt" id="battleCount">0</span></button>
-    <button class="tab" data-view="album"><span class="ti">📖</span><span class="tl">Album</span><span class="cnt" id="albumCount" style="display:none">0</span></button>
-    <button class="tab" data-view="daily"><span class="ti">🎯</span><span class="tl">Misje</span><span class="cnt" id="dailyCount" style="display:none">0</span></button>
-    <button class="tab" data-view="casino"><span class="ti">🎰</span><span class="tl">Kasyno</span></button>
-    <button class="tab" data-view="events"><span class="ti">🎉</span><span class="tl">Eventy</span></button>
-    <button class="tab" data-view="season"><span class="ti">🏆</span><span class="tl">Sezon</span></button>
+  <div class="tabs" role="tablist" aria-label="Główne sekcje gry">
+    <button class="tab active" id="tab-start" data-view="start" role="tab" aria-selected="true" aria-controls="view-start"><span class="ti">🏠</span><span class="tl">Start</span></button>
+    <button class="tab" id="tab-shop" data-view="shop" role="tab" aria-selected="false" aria-controls="view-shop"><span class="ti">🗝️</span><span class="tl">Skrzynki</span><span class="cnt" id="eventCaseCount" style="display:none">0</span></button>
+    <button class="tab" id="tab-bots" data-view="bots" role="tab" aria-selected="false" aria-controls="view-bots"><span class="ti">🤖</span><span class="tl">Bazar botów</span><span class="cnt" id="botCount">0</span></button>
+    <button class="tab" id="tab-market" data-view="market" role="tab" aria-selected="false" aria-controls="view-market"><span class="ti">🛒</span><span class="tl">Sklep</span><span class="cnt" id="shopCount">0</span></button>
+    <button class="tab" id="tab-codes" data-view="codes" role="tab" aria-selected="false" aria-controls="view-codes"><span class="ti">🔑</span><span class="tl">Kody</span><span class="cnt" id="codeCount">0</span></button>
+    <button class="tab" id="tab-inv" data-view="inv" role="tab" aria-selected="false" aria-controls="view-inv"><span class="ti">🎒</span><span class="tl">Ekwipunek</span><span class="cnt" id="invCount" style="display:none">0</span></button>
+    <button class="tab" id="tab-stats" data-view="stats" role="tab" aria-selected="false" aria-controls="view-stats"><span class="ti">📊</span><span class="tl">Statystyki</span></button>
+    <button class="tab" id="tab-journal" data-view="journal" role="tab" aria-selected="false" aria-controls="view-journal"><span class="ti">📜</span><span class="tl">Dziennik</span></button>
+    <button class="tab" id="tab-up" data-view="up" role="tab" aria-selected="false" aria-controls="view-up"><span class="ti">🚀</span><span class="tl">Ulepszenia</span><span class="cnt" id="upCount">0</span></button>
+    <button class="tab" id="tab-battle" data-view="battle" role="tab" aria-selected="false" aria-controls="view-battle"><span class="ti">⚔️</span><span class="tl">Bitwy</span><span class="cnt" id="battleCount">0</span></button>
+    <button class="tab" id="tab-album" data-view="album" role="tab" aria-selected="false" aria-controls="view-album"><span class="ti">📖</span><span class="tl">Album</span><span class="cnt" id="albumCount" style="display:none">0</span></button>
+    <button class="tab" id="tab-daily" data-view="daily" role="tab" aria-selected="false" aria-controls="view-daily"><span class="ti">🎯</span><span class="tl">Misje</span><span class="cnt" id="dailyCount" style="display:none">0</span></button>
+    <button class="tab" id="tab-casino" data-view="casino" role="tab" aria-selected="false" aria-controls="view-casino"><span class="ti">🎰</span><span class="tl">Kasyno</span></button>
+    <button class="tab" id="tab-events" data-view="events" role="tab" aria-selected="false" aria-controls="view-events"><span class="ti">🎉</span><span class="tl">Eventy</span></button>
+    <button class="tab" id="tab-season" data-view="season" role="tab" aria-selected="false" aria-controls="view-season"><span class="ti">🏆</span><span class="tl">Sezon</span></button>
   </div>
   <div class="spacer"></div>
   <span id="saveFlag" class="save-flag">✓ zapisano</span>
@@ -50,9 +52,30 @@
 </header>
 
 <div id="eventBar" class="event-bar" hidden></div>
+<div id="nextGoalBar" class="next-goal-bar" aria-live="polite" aria-atomic="true"></div>
 
 <main>
-  <section class="view active" id="view-shop">
+  <section class="view active" id="view-start">
+    <h2 class="sec-title">🏠 Start <span class="line"></span><span class="muted" id="startHint"></span></h2>
+    <div class="start-hero">
+      <div class="sh-ico">🎖️</div>
+      <div class="sh-main">
+        <b id="startRank">Ranga CS2</b>
+        <span id="startRankInfo">Do następnej rangi brakuje EXP.</span>
+        <div class="sh-bar"><i id="startRankBar"></i></div>
+      </div>
+      <div class="sh-coins"><span>🪙</span><b id="startCoins">0</b></div>
+    </div>
+    <div class="start-grid" id="startGrid"></div>
+    <div class="start-actions">
+      <button class="btn primary" id="startOpen">📦 Otwórz ostatnią skrzynkę</button>
+      <button class="btn gold" id="startClaimAll">🧹 Odbierz wszystko</button>
+      <button class="btn" id="startArcade">🕹️ Gry arcade</button>
+      <button class="btn" id="startSellJunk">💰 Sprzedaj śmieci</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-shop">
     <h2 class="sec-title">Skrzynki <span class="line"></span><span class="muted" id="shopHint"></span></h2>
     <div class="shop-filters" id="caseFilters" aria-label="Kategorie skrzynek"></div>
     <div class="case-grid" id="caseGrid"></div>
@@ -197,6 +220,7 @@
       <button class="btn primary" id="codeRedeem">Odbierz kod</button>
       <span class="muted" id="codeRedeemHint"></span>
     </div>
+    <div class="daily-code" id="dailyCodeCard"></div>
     <h2 class="sec-title" style="margin-top:28px">Twoje kody <span class="line"></span><span class="muted" id="codeOwnedHint"></span></h2>
     <div class="code-grid" id="codeOwned"></div>
   </section>
@@ -210,6 +234,7 @@
       <span class="muted">Kliknij przedmiot, aby sprzedać (<span id="sellRateHint">90% wartości</span>) · ♥ chroni przed sprzedażą · drogie przedmioty wymagają potwierdzenia</span>
       <div class="spacer"></div>
       <input id="invSearch" class="inv-search" type="search" placeholder="🔎 Szukaj broni lub skina…" autocomplete="off" spellcheck="false" aria-label="Szukaj w ekwipunku">
+      <button class="tb-btn" id="invClear" title="Wyczyść filtry ekwipunku" aria-label="Wyczyść filtry ekwipunku">✕</button>
       <select id="invFilter">
         <option value="all">Wszystkie rzadkości</option>
         <option value="fav">♥ Tylko ulubione</option>
@@ -295,7 +320,9 @@
 
   <section class="view" id="view-daily">
     <div class="daily-hub" id="dailyHub"></div>
-    <h2 class="sec-title">🎯 Misje dzienne <span class="line"></span><span class="muted" id="dailyHint"></span></h2>
+    <h2 class="sec-title">🎯 Misje dzienne <span class="line"></span><span class="muted" id="dailyHint"></span>
+      <button class="tb-btn" id="dailyClaimAll" title="Odbierz wszystkie gotowe nagrody naraz">🧹 Odbierz wszystko</button>
+    </h2>
     <div class="mission-grid" id="missionGrid"></div>
     <div class="daily-note">
       <span class="dn-ico">🎯</span>
@@ -316,16 +343,25 @@
       3 łatwe, 3 średnie, 2 trudne i 2 ekstremalne. Dwie misje możesz <b>wymienić w ciągu tygodnia</b> (🔄),
       a postęp liczy się z tej samej gry co dziennie — w tym ✨ efekty na broniach.</div>
     </div>
+
+    <h2 class="sec-title" style="margin-top:34px">🎯 Kontrakty na skina <span class="line"></span><span class="muted" id="skinContractHint"></span></h2>
+    <div class="skin-contracts" id="skinContracts"></div>
+    <div class="daily-note sc">
+      <span class="dn-ico">🎯</span>
+      <div><b>Trzy zlecenia na dziś.</b> Każdy kontrakt wskazuje konkretnego skina, którego jeszcze nie odkryłeś.
+        Postęp liczy się automatycznie przy pierwszym zdobyciu broni — nie musisz jej kupować ani otwierać ponownie.
+        Zestaw odnawia się codziennie o północy.</div>
+    </div>
   </section>
   <section class="view" id="view-casino">
     <div class="casino-hero">
       <div>
         <h2 class="sec-title">🎰 Kasyno skinów <span class="line"></span></h2>
-        <p class="casino-sub">Cztery gry, jedna pula wirtualnych monet. Obstawiaj skiny, łap mnożniki, odkrywaj pola i wspinaj się w rangach CS2.</p>
+        <p class="casino-sub">Gry, jedna pula wirtualnych monet. Obstawiaj skiny, łap mnożniki, odkrywaj pola, graj w arcade i wspinaj się w rangach CS2.</p>
       </div>
       <div class="casino-chips">
         <span>💠 Wirtualna waluta</span>
-        <span>🎮 4 gry + liga</span>
+        <span>🎮 Arcade + liga</span>
         <span>🎖️ Rangi CS2</span>
       </div>
     </div>
@@ -342,9 +378,15 @@
       <button class="casino-subtab" data-casino-tab="wheel" role="tab" aria-selected="false"><span>🎡</span> Ruletka <em>NOWA</em></button>
       <button class="casino-subtab" data-casino-tab="league" role="tab" aria-selected="false"><span>🏆</span> Liga</button>
       <button class="casino-subtab" data-casino-tab="upgrade" role="tab" aria-selected="false"><span>⚗️</span> Upgrader <em>NOWA</em></button>
+      <button class="casino-subtab" data-casino-tab="flight" role="tab" aria-selected="false"><span>✈️</span> Lot <em>NOWA</em></button>
+      <button class="casino-subtab" data-casino-tab="sniper" role="tab" aria-selected="false"><span>🕵️</span> Snajper <em>NOWA</em></button>
+      <button class="casino-subtab" data-casino-tab="aim" role="tab" aria-selected="false"><span>🔫</span> Strzelnica <em>NOWA</em></button>
+      <button class="casino-subtab" data-casino-tab="defuse" role="tab" aria-selected="false"><span>🧨</span> Defuse <em>NOWA</em></button>
+      <button class="casino-subtab" data-casino-tab="magnet" role="tab" aria-selected="false"><span>🧲</span> Magnes <em>NOWA</em></button>
+      <button class="casino-subtab" data-casino-tab="knife" role="tab" aria-selected="false"><span>🔪</span> Knife Flip <em>NOWA</em></button>
     </div>
 
-    <div class="casino-grid">
+    <div class="casino-grid" id="casinoGrid">
       <!-- COINFLIP -->
       <div class="casino-card cf-card casino-panel active" data-casino-panel="cf" role="tabpanel">
         <div class="cc-head">
@@ -450,6 +492,7 @@
                 <stop offset="100%" stop-color="#ffd700"/>
               </linearGradient>
             </defs>
+            <polyline id="crashTrail" points="2,98 2,98" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"></polyline>
             <polyline id="crashLine" points="2,98 2,98" fill="none" stroke="url(#crashLineGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></polyline>
             <circle id="crashDot" cx="2" cy="98" r="1.5" fill="#ffd700" style="opacity:0"></circle>
           </svg>
@@ -482,6 +525,7 @@
           <div class="crash-btn-row">
             <button class="btn primary" id="crashStartBtn">🚀 Rozpocznij lot</button>
             <button class="btn gold" id="crashCashoutBtn" disabled>Wypłać</button>
+            <button class="tb-btn free-game-btn" data-free-game="crash">🎁 Darmowy rzut</button>
           </div>
         </div>
         <div class="crash-ups">
@@ -534,7 +578,10 @@
           <button class="tb-btn" id="dice2x">2×</button>
           <button class="tb-btn" id="diceMax">MAX</button>
         </div>
-        <button class="btn primary dice-roll-btn" id="diceRollBtn">🎲 Rzuć kośćmi</button>
+        <div class="dice-action-row">
+          <button class="btn primary dice-roll-btn" id="diceRollBtn">🎲 Rzuć kośćmi</button>
+          <button class="tb-btn free-game-btn" data-free-game="dice">🎁 Darmowy rzut</button>
+        </div>
         <div class="ch-list" id="diceHistory"></div>
       </div>
 
@@ -619,7 +666,10 @@
           <button class="tb-btn" id="plinko2x">2×</button>
           <button class="tb-btn" id="plinkoMax">MAX</button>
         </div>
-        <button class="btn primary plinko-drop-btn" id="plinkoDropBtn">🎯 Upuść kulkę</button>
+        <div class="plinko-action-row">
+          <button class="btn primary plinko-drop-btn" id="plinkoDropBtn">🎯 Upuść kulkę</button>
+          <button class="tb-btn free-game-btn" data-free-game="plinko">🎁 Darmowy rzut</button>
+        </div>
         <div class="plinko-meta">
           <span>Najwyższy mnożnik: <b id="plinkoTopMult">10×</b></span>
           <span>Kulek: <b id="plinkoBallsVal">1</b></span>
@@ -645,7 +695,7 @@
         <div class="wheel-guide" id="wheelGuide" hidden>
           <div class="wg-head"><b>📖 Poradnik — jak grać i jak zdobywać wszystko</b><button class="icon-btn" id="wheelGuideClose" aria-label="Zamknij poradnik">✕</button></div>
           <div class="wg-grid">
-            <div class="wg-card"><span>🎡</span><div><b>Jak grać w Ruletkę</b><p>Ustaw stawkę (min. 100 🪙), wybierz ryzyko (<b>🟢 Niskie / 🟡 Średnie / 🔴 Wysokie</b>) i kliknij „Zakręć kołem". Koło ma 16 pól — wyższe ryzyko daje większe mnożniki, ale więcej słabych pól. Wynik <b>1× lub wyżej</b> to wygrana, poniżej 1× — częściowy zwrot. Przycisk <b>🔁 Auto</b> kręci automatycznie, aż go wyłączysz lub zabraknie monet. To gra dla zabawy, nie „pewny zarobek".</p></div></div>
+            <div class="wg-card"><span>🎡</span><div><b>Jak grać w Ruletkę</b><p>Ustaw stawkę (min. 100 🪙) lub użyj szybkich kwot <b>100 / 500 / 1k / 5k / 25k</b>, wybierz ryzyko (<b>🛡️ Niskie / ⚖️ Średnie / 🔥 Wysokie</b>) i kliknij „Zakręć kołem". Koło ma 16 pól — wyższe ryzyko daje większe mnożniki, ale więcej słabych pól. Pod kołem widzisz <b>pola ≥1×, maks. wygraną i średni zwrot</b>. Kolory pól nawiązują do rzadkości CS2 — złoto i pomarańcz to najwyższe mnożniki, fiolet i róż to środek, a granat to słabe pola. Wynik <b>1× lub wyżej</b> to wygrana, poniżej 1× — częściowy zwrot. Przycisk <b>🔁 Auto</b> kręci automatycznie, aż go wyłączysz lub zabraknie monet. To gra dla zabawy, nie „pewny zarobek".</p></div></div>
             <div class="wg-card"><span>🪙</span><div><b>Skąd brać monety</b><p>Darmowy przycisk 🎁 Bonus, sprzedaż skinów z ekwipunku, otwieranie skrzynek, codzienne i tygodniowe misje, kontrakty Bazaru, Happy Hour, nagrody za eventy, idle, łupy z bossów i wygrane w kasynie.</p></div></div>
             <div class="wg-card"><span>💎</span><div><b>Skąd brać diamenty</b><p>Darmowa ścieżka Sezonu daje <b>30 💎 na poziomie 5</b> i <b>50 💎 na poziomie 10</b>. Karnet Mistrza dodaje 30 💎. Ścieżka Premium zwraca 110 💎. Można też wymienić monety: <b>250 000 🪙 = 1 💎</b>, maks. 20 na sezon. Diamenty zostają na kolejne sezony.</p></div></div>
             <div class="wg-card"><span>🩸</span><div><b>Dusze i klucze bossów</b><p>Dusze wypadają za każdą wygraną z bossa (więcej w kampanii i Boss Rush). Klucze Żniwiarza daje Żniwiarz gwarantowanie, reszta bossów z 18% szansą, a dodatkowy za pełny Rush. Wydajesz je w <b>Sklepie Bossów</b> w oknie bossów — na walizki, reroll misji i perk „Władca Areny".</p></div></div>
@@ -655,14 +705,15 @@
         </div>
 
         <div class="wheel-risk" id="wheelRisk">
-          <button class="wheel-risk-btn" data-wheel-risk="low">🟢 Niskie</button>
-          <button class="wheel-risk-btn active" data-wheel-risk="mid">🟡 Średnie</button>
-          <button class="wheel-risk-btn" data-wheel-risk="high">🔴 Wysokie</button>
+          <button class="wheel-risk-btn" data-wheel-risk="low">🛡️ Niskie</button>
+          <button class="wheel-risk-btn active" data-wheel-risk="mid">⚖️ Średnie</button>
+          <button class="wheel-risk-btn" data-wheel-risk="high">🔥 Wysokie</button>
         </div>
 
         <div class="wheel-stage" id="wheelStage">
           <div class="wheel-glow" aria-hidden="true"></div>
           <div class="wheel-sparks" id="wheelSparks" aria-hidden="true"></div>
+          <div class="wheel-burst" id="wheelBurst" aria-hidden="true"></div>
           <div class="wheel-marker" aria-hidden="true"></div>
           <div class="wheel" id="wheel">
             <div class="wheel-rotor" id="wheelRotor"></div>
@@ -679,11 +730,22 @@
           <button class="tb-btn" id="wheelMax">MAX</button>
           <button class="tb-btn wheel-auto" id="wheelAutoBtn" title="Auto-obroty">🔁 Auto</button>
         </div>
-        <button class="btn primary wheel-spin-btn" id="wheelSpinBtn">🎡 Zakręć kołem</button>
+        <div class="wheel-quick" id="wheelQuick" aria-label="Szybkie stawki">
+          <button data-wheel-quick="100">100</button>
+          <button data-wheel-quick="500">500</button>
+          <button data-wheel-quick="1000">1k</button>
+          <button data-wheel-quick="5000">5k</button>
+          <button data-wheel-quick="25000">25k</button>
+        </div>
+        <div class="wheel-action-row">
+          <button class="btn primary wheel-spin-btn" id="wheelSpinBtn">🎡 Zakręć kołem</button>
+          <button class="tb-btn free-game-btn" data-free-game="wheel">🎁 Darmowy rzut</button>
+        </div>
         <div class="wheel-meta">
           <span>Najwyższy mnożnik: <b id="wheelTopMult">4×</b></span>
           <span>Stawka: <b id="wheelBetVal">🪙 500</b></span>
         </div>
+        <div class="wheel-info" id="wheelInfo"></div>
         <div class="wheel-stats" id="wheelStats"></div>
         <div class="ch-list" id="wheelHistory"></div>
       </div>
@@ -699,6 +761,57 @@
         </div>
         <p class="muted">Wygrane z coinflipa, Crashu, kości, Mines, Plinko i Ruletki trafiają do tygodniowego rankingu. Liga jest darmowa — liczy się tylko wynik. Po zakończeniu tygodnia odbierzesz nagrodę za swoje miejsce.</p>
         <div id="casinoLeaguePanel"></div>
+      </div>
+
+      <!-- LOT / ASTRAL RUN -->
+      <div class="casino-card flight-card casino-panel" data-casino-panel="flight" role="tabpanel">
+        <div class="cc-head">
+          <div class="cc-title">
+            <span class="cc-kicker">GRA 09 · ARCADE</span>
+            <h3>✈️ Astral Run</h3>
+          </div>
+          <span class="tag">WASD / DOTYK</span>
+        </div>
+        <p class="muted">Latasz samolotem, który strzela sam. Omijaj komety, zestrzeliwuj samoloty wroga i co kilka fal walcz z bossem. Po każdej fali wybierasz jedno ulepszenie.</p>
+
+        <div class="flight-hud">
+          <div><span>HP</span><b id="flightHp">♥♥♥</b></div>
+          <div><span>Fala</span><b id="flightWave">1</b></div>
+          <div><span>Wynik</span><b id="flightScore">0</b></div>
+          <div><span>Combo</span><b id="flightCombo">×1</b></div>
+        </div>
+        <div class="flight-combo-bar"><i id="flightComboBar"></i></div>
+
+        <div class="flight-arena-wrap" id="flightArenaWrap">
+          <canvas id="flightCanvas" width="360" height="520" aria-label="Astral Run — gra arcade"></canvas>
+          <div class="flight-overlay" id="flightOverlay">
+            <div class="fo-card">
+              <span class="fo-ico">✈️</span>
+              <h4 id="flightOverlayTitle">Gotowy do lotu?</h4>
+              <p id="flightOverlayText">Steruj WASD / strzałkami albo przeciągnij palcem. Samolot strzela cały czas.</p>
+              <button class="btn primary" id="flightStartBtn">🚀 Rozpocznij lot</button>
+            </div>
+          </div>
+          <div class="flight-perks" id="flightPerks" hidden></div>
+        </div>
+
+        <div class="flight-controls">
+          <button class="tb-btn" id="flightPauseBtn" disabled>⏸ Pauza</button>
+          <button class="tb-btn" id="flightFocusBtn">🎯 Focus</button>
+          <span class="muted flight-tip">Shift / spacja = tryb skupienia</span>
+        </div>
+        <div class="flight-result" id="flightResult"></div>
+        <div class="flight-meta">
+          <span>Najlepszy: <b id="flightBest">0</b></span>
+          <span>Loty: <b id="flightRuns">0</b></span>
+          <span>Zabicia: <b id="flightKills">0</b></span>
+        </div>
+        <div class="flight-hangar">
+          <div class="fh-head"><b>✈️ Samoloty</b><span>Rzadkie dropy z samolotów wroga</span></div>
+          <div class="flight-plane-grid" id="flightPlaneGrid"></div>
+          <div class="fh-head"><b>🔧 Ulepszenia</b><span>Trwałe, kupowane za 🪙</span></div>
+          <div class="fh-grid" id="flightHangar"></div>
+        </div>
       </div>
     </div>
 
@@ -735,6 +848,14 @@
   <section class="view" id="view-season">
     <h2 class="sec-title">🏆 Sezon <span class="line"></span><span class="muted">8 tygodni · darmowa i diamentowa ścieżka nagród</span></h2>
     <div id="seasonBody"></div>
+  </section>
+
+  <section class="view" id="view-journal">
+    <h2 class="sec-title">📜 Dziennik <span class="line"></span><span class="muted" id="journalHint"></span></h2>
+    <div id="goalMap"></div>
+    <h3 class="sub-title">🕰️ Ostatnie wydarzenia</h3>
+    <div class="journal-filters" id="journalFilters" role="group" aria-label="Filtr wydarzeń"></div>
+    <div id="journalBody"></div>
   </section>
 
 </main>
@@ -865,6 +986,10 @@
           <span>Głośność <b id="setVolVal">100%</b></span>
           <input type="range" id="setVolume" min="0" max="100" step="5" value="100">
         </label>
+        <label class="set-row">
+          <span class="set-copy"><b>Muzyka eventów</b><small>Bas i chill pad podczas specjalnych eventów. Nie wpływa na dźwięki gry.</small></span>
+          <input type="checkbox" class="switch" id="setEventMusic">
+        </label>
       </section>
 
       <section class="settings-sec">
@@ -885,6 +1010,10 @@
           <label class="set-row">
             <span class="set-copy"><b>Animacje interfejsu</b><small>Przejścia widoków, karty i animacje dekoracyjne.</small></span>
             <input type="checkbox" class="switch" id="setUiAnim">
+          </label>
+          <label class="set-row">
+            <span class="set-copy"><b>🔥 Epic animacje skrzynek</b><small>Mocniejsze wstrząsy, promienie, światła i zwolnienie przy rzadkich dropach. Domyślnie wyłączone.</small></span>
+            <input type="checkbox" class="switch" id="setEpicCaseAnim">
           </label>
         </div>
         <label class="set-row">
@@ -966,15 +1095,28 @@
 <div class="particles" id="particles"></div>
 <div id="toasts"></div>
 
+<nav class="mobile-actions" aria-label="Szybkie akcje">
+  <button data-mobile-action="open"><span>📦</span>Otwórz</button>
+  <button data-mobile-action="sell"><span>💰</span>Sprzedaj</button>
+  <button data-mobile-action="filter"><span>🔍</span>Filtruj</button>
+  <button data-mobile-action="daily"><span>🎯</span>Misje</button>
+</nav>
+
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/market.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/casino.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/fun.js"></script>
+<script src="js/arcade.js"></script>
 <script src="js/events.js"></script>
 <script src="js/season.js"></script>
 <script src="js/upgrader.js"></script>
+<script src="js/polish.js"></script>
 <script src="js/app.js"></script>
 <script src="js/settings.js"></script>
 </body>

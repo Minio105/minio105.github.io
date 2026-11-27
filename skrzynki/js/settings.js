@@ -36,6 +36,12 @@
     const volVal = $("#setVolVal");
     if(volVal) volVal.textContent = Math.round(volume * 100) + "%";
 
+    const evm = $("#setEventMusic");
+    if(evm){
+      evm.checked = state.eventMusic !== false;
+      evm.disabled = state.sound === false || state.perfMode === true;
+    }
+
     const perf = state.perfMode === true;
     const perfEl = $("#setPerf");
     if(perfEl) perfEl.checked = perf;
@@ -57,6 +63,12 @@
     if(uiAnim){
       uiAnim.checked = state.uiAnim !== false;
       uiAnim.disabled = perf;
+    }
+
+    const epic = $("#setEpicCaseAnim");
+    if(epic){
+      epic.checked = state.epicCaseAnim === true;
+      epic.disabled = perf || state.reduceMotion === true;
     }
 
     const reduceMotion = $("#setReduceMotion");
@@ -89,6 +101,7 @@
     document.body.classList.toggle("no-ui-anim", noUiAnim);
     document.body.classList.toggle("no-shake", noShake);
     document.body.classList.toggle("reduce-motion", reduceMotion);
+    document.body.classList.toggle("epic-case", state.epicCaseAnim === true && !perf && !reduceMotion);
     document.body.classList.toggle("cb-tiers", state.colorblind === true);
 
     if(noParticles) clearParticles();
@@ -125,6 +138,7 @@
   $("#setSound")?.addEventListener("change", e => {
     state.sound = e.target.checked;
     if(state.sound && typeof sfxCoin === "function") sfxCoin();
+    if(typeof refreshEventAudio === "function") refreshEventAudio();
     applySettings();
     saveSettings();
   });
@@ -141,11 +155,19 @@
     saveSettings();
   });
 
+  $("#setEventMusic")?.addEventListener("change", e => {
+    state.eventMusic = e.target.checked;
+    if(typeof refreshEventAudio === "function") refreshEventAudio();
+    applySettings();
+    saveSettings();
+  });
+
   $("#setPerf")?.addEventListener("change", e => {
     state.perfMode = e.target.checked;
     if(e.target.checked && typeof toast === "function"){
       toast("⚡ Tryb wydajności: <b>WŁĄCZONY</b> — mniej efektów i animacji.", "good");
     }
+    if(typeof refreshEventAudio === "function") refreshEventAudio();
     applySettings();
     saveSettings();
   });
@@ -166,6 +188,15 @@
     state.uiAnim = e.target.checked;
     applySettings();
     saveSettings();
+  });
+
+  $("#setEpicCaseAnim")?.addEventListener("change", e => {
+    state.epicCaseAnim = e.target.checked;
+    applySettings();
+    saveSettings();
+    if(typeof toast === "function") toast(state.epicCaseAnim
+      ? "🔥 <b>Epic animacje skrzynek WŁĄCZONE.</b> Otwieranie będzie mocniejsze (może lekko lagować na słabszych urządzeniach)."
+      : "Epic animacje skrzynek wyłączone.", state.epicCaseAnim ? "good" : "");
   });
 
   $("#setReduceMotion")?.addEventListener("change", e => {

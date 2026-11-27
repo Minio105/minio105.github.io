@@ -490,11 +490,31 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;text-a
       </div>
     </article>
 
+    <!-- 9. NIGHT WATCH: 360° -->
+    <article class="card" data-game="nw360" data-href="night-watch-360.html" tabindex="0" style="--ac:#7dff9b">
+      <span class="key">9</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev">
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 55%,#202a22 0%,#050706 68%);color:#7dff9b;font-size:22px">
+          <span style="opacity:.35">◀</span>
+          <span style="display:flex;gap:8px"><i style="width:9px;height:12px;border-radius:50%;background:#7dff9b;box-shadow:0 0 10px #7dff9b"></i><i style="width:9px;height:12px;border-radius:50%;background:#7dff9b;box-shadow:0 0 10px #7dff9b"></i></span>
+          <span style="opacity:.35">▶</span>
+        </div>
+      </div>
+      <h2>Night Watch: 360° <small>FNAF 1 · obracana kamera</small></h2>
+      <p>Styl FNAF 1 w widoku pierwszoosobowym: animowane metalowe drzwi, okno, wentylacja i nowy układ restauracji — scena, jadalnia, kuchnia, sala gier. Zostań w biurze albo wstań i przejdź się po lokalu. Obracaj widok myszką, zamykaj drzwi, oszczędzaj energię i przetrwaj do świtu.</p>
+      <div class="tags"><span>👀 obracana kamera</span><span>🚪 animowane drzwi</span><span>🗺️ nowa mapa</span><span>🚶 chodzenie opcjonalne</span><span>🔦 latarka</span><span>🎭 maska</span><span>⚡ energia</span></div>
+      <div class="row">
+        <a class="play" href="night-watch-360.html">▶ Zagraj</a>
+        <a class="newtab" href="night-watch-360.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+      </div>
+    </article>
+
   </section>
 
   <footer>
-    <span>Wskazówka: naciśnij <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd>, żeby uruchomić grę. W grze wróć do tego menu przyciskiem „wstecz” w przeglądarce.</span>
-    <span>Pliki: <code>skrzynki/</code> · <code>kolo-i-krzyzyk.html</code> · <code>epoka-konfliktow.html</code> · <code>emotes-vs-mobs.html</code> · <code>night-shift-the-forgotten.html</code> · <code>kulki-arena.html</code> · <code>szachy/</code> · <code>mosty/</code></span>
+    <span>Wskazówka: naciśnij <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd>, żeby uruchomić grę. W grze wróć do tego menu przyciskiem „wstecz” w przeglądarce.</span>
+    <span>Pliki: <code>skrzynki/</code> · <code>kolo-i-krzyzyk.html</code> · <code>epoka-konfliktow.html</code> · <code>emotes-vs-mobs.html</code> · <code>night-shift-the-forgotten.html</code> · <code>night-watch-360.html</code> · <code>kulki-arena.html</code> · <code>szachy/</code> · <code>mosty/</code></span>
   </footer>
 </main>
 
@@ -515,7 +535,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;text-a
     });
   });
 
-  /* klawisze 1–8 */
+  /* klawisze 1–9 */
   document.addEventListener("keydown", function(e){
     if(e.ctrlKey || e.altKey || e.metaKey) return;
     var n = parseInt(e.key, 10);
