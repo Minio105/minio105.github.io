@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUSTKA — mroczna kraina</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <div id="title" class="screen">
+    <div class="ornament">✦ &nbsp; ✧ &nbsp; ✦</div>
+    <h1>PUSTKA</h1>
+    <p class="tagline">W krainie, gdzie zapomniano światło...</p>
+    <div class="menu">
+      <button id="btnNew">Nowa gra</button>
+      <button id="btnContinue">Kontynuuj</button>
+      <button id="btnBossRush">Wyzwanie: Boss Rush</button>
+      <button id="btnSettingsTitle">Ustawienia</button>
+    </div>
+    <div class="keys">
+      <span><b>A / D</b> ruch</span><span><b>Spacja</b> skok</span><span><b>J</b> pazur</span>
+      <span><b>K</b> zaklęcie</span><span><b>L</b> unik</span><span><b>S</b> leczenie</span>
+      <span><b>E</b> interakcja</span><span><b>Tab</b> ekwipunek</span><span><b>M</b> mapa</span>
+    </div>
+    <p class="tiny">Przy ławce odpoczywasz, leczysz się i zapisujesz postęp.</p>
+    <p class="tiny pad-help"><b>Pad:</b> drążek ruch · A skok / OK · B atak / wstecz · X zaklęcie · Y interakcja · LB leczenie · RB unik · Select ekwipunek · Start pauza</p>
+    <p class="tiny pad-help">Nie nawalaj — unik (L) otwiera kontrę ×2 · skok + atak = cios w górę · przytrzymaj atak = ciężki cios · S + atak = pogo</p>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <h2>Pauza</h2>
+    <p class="tagline">Świat czeka...</p>
+    <div class="menu">
+      <button id="btnResume">Wróć do gry</button>
+      <button id="btnSettingsPause">Ustawienia</button>
+      <button id="btnToTitle">Do tytułu</button>
+    </div>
+    <p class="hint" id="hintPause">Esc – wróć</p>
+  </div>
+
+  <div id="settings" class="screen hidden">
+    <h2>Ustawienia</h2>
+    <div class="settings-box">
+      <label>Muzyka <input id="volMusic" type="range" min="0" max="100" value="55"></label>
+      <label>Efekty <input id="volSfx" type="range" min="0" max="100" value="70"></label>
+      <label><input id="optShake" type="checkbox" checked> Drgania ekranu</label>
+      <label><input id="optParticles" type="checkbox" checked> Bogate efekty cząstek</label>
+      <label><input id="optMusic" type="checkbox" checked> Muzyka ambientowa</label>
+      <label>Trudność walki
+        <select id="optDifficulty">
+          <option value="0">Łatwiejsza</option>
+          <option value="1" selected>Standardowa</option>
+          <option value="2">Zacięta</option>
+        </select>
+      </label>
+    </div>
+    <div class="menu">
+      <button id="btnSoundTest">Sprawdź dźwięk</button>
+      <button id="btnCloseSettings">Wróć</button>
+    </div>
+  </div>
+
+  <div id="inventory" class="screen hidden">
+    <h2>Ekwipunek</h2>
+    <div class="invwrap">
+      <section>
+        <h3>Umiejętności</h3>
+        <div id="invAbilities" class="list"></div>
+      </section>
+      <section>
+        <h3>Amulety <small id="invNotches"></small></h3>
+        <div id="invCharms" class="charmgrid"></div>
+      </section>
+      <section>
+        <h3>Statystyki</h3>
+        <div id="invStats" class="list"></div>
+        <h3 style="margin-top:16px">Pamiątki</h3>
+        <div id="invLore" class="list lore"></div>
+        <h3 style="margin-top:16px">Zadania</h3>
+        <div id="invQuests" class="list"></div>
+        <h3 style="margin-top:16px">Osiągnięcia</h3>
+        <div id="invAch" class="list"></div>
+      </section>
+    </div>
+    <p class="hint" id="hintInventory">Kliknij amulet lub pamiątkę &nbsp;·&nbsp; Tab – zamknij</p>
+  </div>
+
+  <div id="shop" class="screen hidden">
+    <h2 id="shopName">Grzybniak</h2>
+    <p id="shopGeo" class="tagline"></p>
+    <div id="shopItems" class="shopitems"></div>
+    <p class="hint" id="hintShop">E / Esc – zamknij</p>
+  </div>
+
+  <div id="dialog" class="hidden">
+    <div id="dialogName"></div>
+    <div id="dialogText"></div>
+    <div class="hint" id="hintDialog">E / Enter – dalej</div>
+  </div>
+
+  <div id="death" class="screen hidden">
+    <h2 class="death-title">Padłaś</h2>
+    <p>Twój cień czeka tam, gdzie upadłaś.</p>
+    <p class="hint" id="hintDeath">E – wstań</p>
+  </div>
+
+  <div id="ending" class="screen hidden">
+    <div class="ornament">✦ &nbsp; ✧ &nbsp; ✦</div>
+    <h2 id="endingTitle">Koniec</h2>
+    <p id="endingText" class="tagline"></p>
+    <button id="btnEndTitle">Powrót do tytułu</button>
+  </div>
+
+  <div id="map" class="screen hidden">
+    <h2>Mapa Pustki</h2>
+    <div id="mapGrid" class="mapgrid"></div>
+    <p id="mapInfo" class="tagline" style="margin-top:1.2em"></p>
+    <p class="hint">M – zamknij mapę</p>
+  </div>
+
+  <div id="rushEnd" class="screen hidden">
+    <h2 id="rushTitle">Wyzwanie</h2>
+    <p id="rushResult" class="tagline"></p>
+    <button id="btnRushTitle">Powrót do tytułu</button>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

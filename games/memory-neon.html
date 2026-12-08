@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MEMORY NEON</title>
+<style>
+  :root { --bg:#070a18; --gap:10px; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:20px 12px; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 20% 10%,rgba(90,60,200,.2),transparent 45%),radial-gradient(circle at 80% 90%,rgba(0,200,220,.14),transparent 45%),var(--bg);
+    color:#e9f3ff; font-family:'Segoe UI',Roboto,Arial,sans-serif; user-select:none; -webkit-user-select:none; }
+  .wrap { width:min(94vw,440px); text-align:center; }
+  h1 { margin:0; font-size:clamp(30px,8vw,46px); letter-spacing:.12em; font-weight:900;
+    background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:#95b0d0; font-size:13px; margin:6px 0 14px; }
+  .bar { display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
+  .stat { background:rgba(18,26,58,.8); border:1px solid rgba(120,200,255,.2); border-radius:10px;
+    padding:8px 13px; font-size:10px; letter-spacing:.13em; color:#8fb6d9; }
+  .stat b { display:block; color:#fff; font-size:19px; letter-spacing:0; margin-top:2px; font-variant-numeric:tabular-nums; }
+  button { font:inherit; cursor:pointer; color:#bcd8f2; letter-spacing:.1em; font-size:11px; font-weight:800;
+    background:rgba(18,26,58,.8); border:1px solid rgba(120,200,255,.2); border-radius:10px; padding:11px 18px; }
+  button:hover { color:#fff; border-color:rgba(120,200,255,.55); }
+  .board { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--gap); }
+  .card { position:relative; aspect-ratio:1; cursor:pointer; perspective:600px; }
+  .card .inner { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .42s cubic-bezier(.2,.8,.3,1); }
+  .card.flipped .inner, .card.done .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:12px;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden; font-size:clamp(22px,7vw,36px); }
+  .back { background:linear-gradient(145deg,#1b2a58,#101a3a); border:1px solid rgba(130,200,255,.22);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06); color:#6d92bd; }
+  .back::after { content:'✦'; font-size:18px; }
+  .front { transform:rotateY(180deg); background:rgba(12,20,46,.95); border:1px solid rgba(130,200,255,.35);
+    box-shadow:0 0 20px rgba(100,170,255,.2); }
+  .card.done .front { border-color:#5ef2c4; box-shadow:0 0 24px rgba(94,242,196,.35); }
+  .overlay { position:fixed; inset:0; z-index:5; display:none; align-items:center; justify-content:center; padding:20px;
+    background:rgba(5,8,22,.86); backdrop-filter:blur(5px); }
+  .overlay.show { display:flex; }
+  .panel { width:min(400px,100%); text-align:center; background:linear-gradient(160deg,#141d42,#0a1028);
+    border:1px solid rgba(130,200,255,.25); border-radius:22px; padding:30px 24px; box-shadow:0 24px 70px rgba(0,0,0,.6); }
+  .panel h2 { margin:0 0 8px; font-size:36px; background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .panel p { color:#a6c1de; font-size:14px; line-height:1.6; }
+  .panel button { border:0; margin-top:12px; padding:14px 28px; color:#061022; font-size:13px;
+    background:linear-gradient(90deg,#5ef2ff,#a98bff); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MEMORY</h1>
+  <div class="sub">Znajdź 8 par kart. Im mniej ruchów, tym lepiej.</div>
+  <div class="bar">
+    <div class="stat">RUCHY<b id="moves">0</b></div>
+    <div class="stat">PARY<b id="pairs">0/8</b></div>
+    <div class="stat">CZAS<b id="time">0s</b></div>
+    <button id="restart">NOWY</button>
+  </div>
+  <div class="board" id="board"></div>
+</div>
+<div class="overlay show" id="overlay"><div class="panel" id="panel"></div></div>
+<script>
+(() => {
+  'use strict';
+  const icons = ['🚀','🌟','🪐','🌈','🍄','🎧','⚡','🔥'];
+  const board = document.getElementById('board');
+  const movesEl = document.getElementById('moves'), pairsEl = document.getElementById('pairs'), timeEl = document.getElementById('time');
+  const overlay = document.getElementById('overlay'), panel = document.getElementById('panel');
+  let deck = [], first = null, lock = false, moves = 0, matched = 0, startTime = 0, timer = null;
+
+  function shuffle(a) { for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function fmt(ms) { const s=Math.floor(ms/1000); return s<60 ? s+'s' : Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function build() {
+    board.innerHTML='';
+    deck = shuffle([...icons,...icons].map((v,i)=>({v,id:i,el:null})));
+    moves=0; matched=0; first=null; lock=false;
+    movesEl.textContent='0'; pairsEl.textContent='0/8'; timeEl.textContent='0s';
+    deck.forEach(card => {
+      const el=document.createElement('div'); el.className='card';
+      el.innerHTML='<div class="inner"><div class="face back"></div><div class="face front">'+card.v+'</div></div>';
+      el.addEventListener('click',()=>flip(card,el));
+      board.appendChild(el); card.el=el;
+    });
+    clearInterval(timer); startTime=Date.now();
+    timer=setInterval(()=>{ timeEl.textContent=fmt(Date.now()-startTime); },500);
+    overlay.classList.remove('show');
+  }
+  function flip(card,el) {
+    if (lock || el.classList.contains('flipped') || el.classList.contains('done')) return;
+    el.classList.add('flipped');
+    if (!first) { first={card,el}; return; }
+    moves++; movesEl.textContent=moves;
+    const a=first; first=null;
+    if (a.card.v===card.v) {
+      a.el.classList.add('done'); el.classList.add('done');
+      matched++; pairsEl.textContent=matched+'/8';
+      if (matched===8) win();
+    } else {
+      lock=true;
+      setTimeout(()=>{ a.el.classList.remove('flipped'); el.classList.remove('flipped'); lock=false; },820);
+    }
+  }
+  function win() {
+    clearInterval(timer);
+    const t=fmt(Date.now()-startTime);
+    let best=null; try { best=parseInt(localStorage.getItem('neon_memory_best')||'0',10)||null; } catch(e){}
+    const isBest = best===null || moves<best;
+    if (isBest) { try { localStorage.setItem('neon_memory_best',String(moves)); } catch(e){} }
+    panel.innerHTML = `<h2>GRATULACJE!</h2><p>Wszystkie pary znalezione w <b>${moves}</b> ruchach.<br>Czas: <b>${t}</b>${isBest?'<br>★ Nowy rekord!':''}</p><button data-go="1">ZAGRAJ PONOWNIE</button>`;
+    overlay.classList.add('show');
+  }
+  panel.addEventListener('click',e=>{ if(e.target.closest('[data-go]')) build(); });
+  document.getElementById('restart').addEventListener('click',build);
+  panel.innerHTML = `<h2>MEMORY</h2><p>Odwracaj karty i szukaj par.<br>Zapamiętaj, gdzie co było!</p><button data-go="1">ROZPOCZNIJ</button>`;
+  build(); overlay.classList.add('show');
+})();
+</script>
+</body>
+</html>

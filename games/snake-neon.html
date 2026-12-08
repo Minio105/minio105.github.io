@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SNAKE NEON</title>
+<style>
+  :root { --bg:#070a18; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:18px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 20% 10%,rgba(90,60,200,.2),transparent 45%),radial-gradient(circle at 80% 90%,rgba(0,200,220,.14),transparent 45%),var(--bg);
+    color:#e9f3ff; font-family:'Segoe UI',Roboto,Arial,sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+  h1 { margin:0; font-size:clamp(28px,7vw,42px); letter-spacing:.16em; font-weight:900;
+    background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .top { display:flex; gap:8px; margin:12px 0; }
+  .stat { background:rgba(18,26,58,.8); border:1px solid rgba(120,200,255,.2); border-radius:10px; padding:7px 15px;
+    font-size:10px; letter-spacing:.12em; color:#8fb6d9; text-align:center; }
+  .stat b { display:block; color:#fff; font-size:19px; letter-spacing:0; margin-top:1px; font-variant-numeric:tabular-nums; }
+  canvas { border-radius:16px; background:rgba(8,13,32,.9); border:1px solid rgba(130,200,255,.2);
+    box-shadow:0 22px 60px rgba(0,0,0,.5); max-width:100%; }
+  .foot { margin-top:12px; font-size:11px; color:#6e89a8; }
+  button { font:inherit; cursor:pointer; color:#bcd8f2; letter-spacing:.1em; font-size:11px; font-weight:800;
+    background:rgba(18,26,58,.8); border:1px solid rgba(120,200,255,.2); border-radius:10px; padding:10px 16px; }
+  button:hover { color:#fff; border-color:rgba(120,200,255,.55); }
+  .overlay { position:fixed; inset:0; z-index:5; display:none; align-items:center; justify-content:center; padding:20px;
+    background:rgba(5,8,22,.86); backdrop-filter:blur(5px); }
+  .overlay.show { display:flex; }
+  .panel { width:min(380px,100%); text-align:center; background:linear-gradient(160deg,#141d42,#0a1028);
+    border:1px solid rgba(130,200,255,.25); border-radius:22px; padding:28px 22px; box-shadow:0 24px 70px rgba(0,0,0,.6); }
+  .panel h2 { margin:0 0 8px; font-size:34px; background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .panel p { color:#a6c1de; font-size:14px; line-height:1.6; }
+  .panel button { border:0; padding:13px 26px; color:#061022; font-size:13px; background:linear-gradient(90deg,#5ef2ff,#a98bff); }
+</style>
+</head>
+<body>
+<h1>SNAKE</h1>
+<div class="top">
+  <div class="stat">WYNIK<b id="score">0</b></div>
+  <div class="stat">REKORD<b id="best">0</b></div>
+  <button id="pause">PAUZA</button>
+  <button id="restart">NOWY</button>
+</div>
+<canvas id="game" width="420" height="420"></canvas>
+<div class="foot">Strzałki / WASD · przesuń palcem po ekranie · P = pauza</div>
+<div class="overlay show" id="overlay"><div class="panel" id="panel"></div></div>
+<script>
+(() => {
+  'use strict';
+  const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+  const scoreEl=document.getElementById('score'), bestEl=document.getElementById('best');
+  const overlay=document.getElementById('overlay'), panel=document.getElementById('panel');
+  const CELL=20, N=canvas.width/CELL;
+  let snake, dir, nextDir, food, score, best=0, state='menu', acc=0, last=performance.now(), particles=[];
+  try{best=parseInt(localStorage.getItem('neon_snake_best')||'0',10)||0;}catch(e){}
+  bestEl.textContent=best;
+  function reset(){
+    snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}]; dir={x:1,y:0}; nextDir={x:1,y:0};
+    score=0;scoreEl.textContent='0';acc=0;particles=[];placeFood();state='playing';overlay.classList.remove('show');
+  }
+  function placeFood(){
+    do{ food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}; }
+    while(snake.some(s=>s.x===food.x&&s.y===food.y));
+  }
+  function setDir(x,y){ if(dir.x===-x&&dir.y===-y)return; nextDir={x,y}; }
+  window.addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    const m={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
+    if(m[k]){e.preventDefault();setDir(m[k][0],m[k][1]);}
+    if(k==='p'&&(state==='playing'||state==='paused'))togglePause();
+    if((k===' '||k==='enter')&&state!=='playing')reset();
+  });
+  let tx=0,ty=0;
+  canvas.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY;});
+  canvas.addEventListener('pointerup',e=>{
+    const dx=e.clientX-tx, dy=e.clientY-ty;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<20){ if(state!=='playing')reset(); return; }
+    if(Math.abs(dx)>Math.abs(dy))setDir(dx>0?1:-1,0); else setDir(0,dy>0?1:-1);
+  });
+  function togglePause(){
+    if(state==='playing'){state='paused';panel.innerHTML=`<h2>PAUZA</h2><p>WąŻ czeka na Ciebie.</p><button data-go="resume">WZNÓW</button>`;overlay.classList.add('show');}
+    else if(state==='paused'){state='playing';overlay.classList.remove('show');}
+  }
+  document.getElementById('pause').addEventListener('click',togglePause);
+  document.getElementById('restart').addEventListener('click',reset);
+  panel.addEventListener('click',e=>{
+    const b=e.target.closest('[data-go]'); if(!b)return;
+    if(b.dataset.go==='resume'){state='playing';overlay.classList.remove('show');} else reset();
+  });
+  function step(){
+    dir=nextDir;
+    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(s=>s.x===head.x&&s.y===head.y)){
+      state='over';
+      if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('neon_snake_best',String(best));}catch(e){}}
+      panel.innerHTML=`<h2>KONIEC</h2><p>Wynik: <b>${score}</b> · Rekord: <b>${best}</b></p><button data-go="new">JESZCZE RAZ</button>`;
+      overlay.classList.add('show'); return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){
+      score+=10;scoreEl.textContent=score;
+      for(let i=0;i<12;i++)particles.push({x:(food.x+.5)*CELL,y:(food.y+.5)*CELL,vx:(Math.random()-.5)*140,vy:(Math.random()-.5)*140,life:.5});
+      placeFood();
+    } else snake.pop();
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle='rgba(120,190,255,.05)';ctx.lineWidth=1;
+    for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,canvas.height);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(canvas.width,i*CELL);ctx.stroke();}
+    if(food){
+      ctx.shadowBlur=20;ctx.shadowColor='#ff6ad5';ctx.fillStyle='#ff6ad5';
+      ctx.beginPath();ctx.arc((food.x+.5)*CELL,(food.y+.5)*CELL,CELL*.36,0,6.2832);ctx.fill();ctx.shadowBlur=0;
+    }
+    snake.forEach((s,i)=>{
+      const t=1-i/Math.max(snake.length,1);
+      ctx.fillStyle=`hsl(${185+t*70} 100% ${45+t*20}%)`;
+      ctx.shadowBlur=i===0?18:8;ctx.shadowColor='#5ef2ff';
+      const pad=i===0?2:3;
+      ctx.fillRect(s.x*CELL+pad,s.y*CELL+pad,CELL-pad*2,CELL-pad*2);
+    });
+    ctx.shadowBlur=0;
+    particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle='#ffd76a';ctx.fillRect(p.x,p.y,3,3);});
+    ctx.globalAlpha=1;
+  }
+  function loop(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(state==='playing'){
+      acc+=dt; const interval=Math.max(.075,.15-score*.0006);
+      while(acc>=interval){acc-=interval;step(); if(state!=='playing')break;}
+      particles.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;});
+      particles=particles.filter(p=>p.life>0);
+    }
+    draw();requestAnimationFrame(loop);
+  }
+  snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};score=0;placeFood();
+  panel.innerHTML=`<h2>SNAKE</h2><p>Zjedz różowe jabłka i nie wpadnij na siebie ani na ścianę.<br>Każde jedzenie = 10 punktów i szybsza prędkość.</p><button data-go="new">ROZPOCZNIJ</button>`;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

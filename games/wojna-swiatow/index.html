@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wojna Świata — symulator (własna wersja)</title>
+<style>
+  :root{
+    --bg:#0b1016; --panel:#131b25; --panel2:#18232f; --line:#27384a;
+    --text:#dbe7f2; --muted:#8fa3b8; --gold:#f4c66a; --red:#ff6b5e; --green:#65d69a; --blue:#4ea8ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -20%,#1a2937,#0b1016 70%);color:var(--text);
+       font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+  button,select{font:inherit;color:inherit}
+  .app{max-width:1500px;margin:0 auto;padding:14px}
+  .topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(180deg,#182431,#111a24);
+    border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 26px #0006}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .logo{font-size:26px;color:var(--gold);text-shadow:0 0 14px #f4c66a66}
+  h1{margin:0;font-size:17px;letter-spacing:2px}
+  .brand small{color:var(--muted);font-size:11px;letter-spacing:1px}
+  .top-stats{display:flex;gap:14px;color:var(--muted)}
+  .top-stats b{color:var(--text);font-size:16px}
+  .controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  button{background:#1f2d3b;border:1px solid #33475c;border-radius:7px;padding:6px 10px;cursor:pointer;transition:.15s}
+  button:hover:not(:disabled){background:#2b3e51;border-color:#4a6681}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.on{background:#3b5570;border-color:var(--blue);color:#fff}
+  select{background:#1f2d3b;border:1px solid #33475c;border-radius:7px;padding:6px}
+  main{display:grid;grid-template-columns:270px minmax(0,1fr) 250px;gap:12px;margin-top:12px;align-items:start}
+  .side{display:flex;flex-direction:column;gap:12px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:12px}
+  .card h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold)}
+  .board{position:relative;background:#0a1219;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 26px #0007}
+  canvas{display:block;width:100%;height:auto;cursor:crosshair}
+  .hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:#c9d8e6aa;background:#08111bcc;padding:4px 8px;border-radius:6px;pointer-events:none}
+  .big{font-size:20px;font-weight:700}
+  .muted{color:var(--muted)}
+  .tag{display:inline-block;padding:2px 7px;border-radius:20px;font-size:11px;background:#ffffff14}
+  .statline{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #ffffff12}
+  .statline:last-child{border:0}
+  .row{display:grid;grid-template-columns:1fr auto auto auto;gap:5px;align-items:center;margin:6px 0}
+  .row span{font-size:12px}
+  .row em{font-style:normal;color:var(--muted);font-size:11px}
+  .row b{min-width:34px;text-align:center;color:var(--gold)}
+  .row button{padding:3px 8px;font-size:12px}
+  .res{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted)}
+  .res b{color:var(--text)}
+  #sendBox .row{grid-template-columns:1fr auto auto auto auto}
+  #attackCard.hidden{display:none}
+  .primary{width:100%;margin-top:9px;padding:9px;background:linear-gradient(180deg,#a4453a,#7d2f27);border-color:#c05a4c;color:#fff;font-weight:700;letter-spacing:1px}
+  .primary:hover:not(:disabled){background:linear-gradient(180deg,#b95145,#8c362d)}
+  .score-row{display:flex;align-items:center;gap:7px;padding:5px 4px;border-radius:6px;cursor:pointer}
+  .score-row:hover{background:#ffffff0d}
+  .sw{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:0 0 6px #0008}
+  .score-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .score-num{font-size:11px;color:var(--muted)}
+  .bar{height:3px;background:#ffffff14;border-radius:3px;margin-top:3px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:3px}
+  #log{max-height:260px;overflow:auto;font-size:11.5px}
+  .logline{padding:4px 2px;border-bottom:1px dashed #ffffff0e;color:#c4d3e2}
+  .logline small{color:#6f8296;margin-right:5px}
+  .logline.win{color:var(--green)} .logline.bad{color:var(--red)} .logline.info{color:var(--gold)}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:#071019dd;backdrop-filter:blur(3px);text-align:center}
+  .overlay.hidden{display:none}
+  .overlay h2{font-size:38px;margin:0;letter-spacing:4px}
+  .overlay p{color:var(--muted);margin:0}
+  .overlay button{padding:10px 22px;font-weight:700}
+  ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#34495e;border-radius:6px}
+  @media(max-width:1100px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo">⚔</span><div><h1>WOJNA ŚWIATA</h1><small>symulator kampanii · edycja rozszerzona</small></div></div>
+    <div class="top-stats"><div>Dzień <b id="day">1</b></div><div>Państwa <b id="aliveCount">–</b></div></div>
+    <div class="controls">
+      <button id="pauseBtn" title="Pauza / wznowienie">⏸</button>
+      <button class="spd on" data-speed="1">1×</button>
+      <button class="spd" data-speed="2">2×</button>
+      <button class="spd" data-speed="4">4×</button>
+      <select id="diff"><option value="easy">Łatwy</option><option value="normal" selected>Normalny</option><option value="hard">Trudny</option></select>
+      <button id="newBtn">Nowa gra</button>
+      <button id="saveBtn">Zapisz</button>
+      <button id="loadBtn">Wczytaj</button>
+      <button id="soundBtn" title="Dźwięk">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="side left">
+      <section class="card"><h2>Wybrane państwo</h2><div id="selInfo"></div></section>
+      <section class="card"><h2>Rekrutacja</h2>
+        <div class="row"><span>🪖 Piechota <em>10 M</em></span><button data-rec="inf" data-n="1">+1</button><button data-rec="inf" data-n="5">+5</button><b id="cInf">0</b></div>
+        <div class="row"><span>🛡 Czołgi <em>30 M + 20 S</em></span><button data-rec="tank" data-n="1">+1</button><button data-rec="tank" data-n="5">+5</button><b id="cTank">0</b></div>
+        <div class="row"><span>💥 Artyleria <em>25 M + 25 S</em></span><button data-rec="arty" data-n="1">+1</button><button data-rec="arty" data-n="5">+5</button><b id="cArty">0</b></div>
+        <div class="res"><span>Robocizna <b id="resM">0</b></span><span>Stal <b id="resS">0</b></span></div>
+      </section>
+      <section class="card hidden" id="attackCard"><h2>Przygotowanie ataku</h2>
+        <div class="muted" id="targetName" style="margin-bottom:7px"></div>
+        <div id="sendBox">
+          <div class="row"><span>🪖 Piechota</span><button data-send="inf" data-d="-5">−5</button><button data-send="inf" data-d="-1">−1</button><button data-send="inf" data-d="1">+1</button><button data-send="inf" data-d="5">+5</button><b id="sInf">0</b></div>
+          <div class="row"><span>🛡 Czołgi</span><button data-send="tank" data-d="-5">−5</button><button data-send="tank" data-d="-1">−1</button><button data-send="tank" data-d="1">+1</button><button data-send="tank" data-d="5">+5</button><b id="sTank">0</b></div>
+          <div class="row"><span>💥 Artyleria</span><button data-send="arty" data-d="-5">−5</button><button data-send="arty" data-d="-1">−1</button><button data-send="arty" data-d="1">+1</button><button data-send="arty" data-d="5">+5</button><b id="sArty">0</b></div>
+        </div>
+        <button class="primary" id="attackBtn">⚔ ZAATAKUJ</button>
+      </section>
+    </aside>
+
+    <section class="board">
+      <canvas id="map"></canvas>
+      <div class="hint">Kliknij swoje państwo, potem wrogie — aby wybrać cel ataku</div>
+      <div id="overlay" class="overlay hidden"><h2 id="overTitle"></h2><p id="overText"></p><button id="againBtn">Nowa kampania</button></div>
+    </section>
+
+    <aside class="side right">
+      <section class="card"><h2>Klasyfikacja</h2><div id="score"></div></section>
+      <section class="card"><h2>Dziennik działań</h2><div id="log"></div></section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const COLS = 36, ROWS = 22, TS = 22;
+const W = COLS * TS, H = ROWS * TS;
+const canvas = document.getElementById('map');
+canvas.width = W; canvas.height = H;
+const ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+
+const NAMES = ['Albania','Borealia','Cedonia','Dunaja','Estoria','Galicia','Hanower','Iberia','Jutlandia',
+  'Karpatia','Litwania','Marisia','Nordland','Orient','Rutenia','Sarmatia','Tauryda','Wenedria',
+  'Zachodia','Ardenia','Bawaria','Korona','Doliny','Wyspy Północy','Nowa Liga','Stepy','Porty Południa',
+  'Góry Środkowe','Republika Saków','Konfederacja'];
+const COLORS = ['#4ea8ff','#e05a4f','#57c98b','#e8b84b','#a678e8','#43c7d1','#f08a4b','#d6579b',
+  '#8fb84b','#00a6a6','#cf6a3d','#49a68e','#b36ee0','#e3c95c'];
+
+const DIFF = {
+  easy:   { inc:0.72, aggr:0.22 },
+  normal: { inc:1.00, aggr:0.48 },
+  hard:   { inc:1.38, aggr:0.80 }
+};
+const COST = { inf:[10,0], tank:[30,20], arty:[25,25] };
+
+let G = null;
+let lastTs = 0;
+
+const idx = (x,y) => y*COLS + x;
+const rand = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+
+function neighbours(i){
+  const x = i % COLS, y = (i / COLS) | 0, out = [];
+  if (x > 0) out.push(i-1);
+  if (x < COLS-1) out.push(i+1);
+  if (y > 0) out.push(i-COLS);
+  if (y < ROWS-1) out.push(i+COLS);
+  return out;
+}
+
+function shade(hex, f){
+  const n = parseInt(hex.slice(1),16);
+  const r = clamp(Math.round(((n>>16)&255)*f),0,255);
+  const g = clamp(Math.round(((n>>8)&255)*f),0,255);
+  const b = clamp(Math.round((n&255)*f),0,255);
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ---------- generowanie świata ---------- */
+function components(land){
+  const seen = new Uint8Array(land.length), out = [];
+  for (let i=0;i<land.length;i++){
+    if (!land[i] || seen[i]) continue;
+    const q=[i], comp=[]; seen[i]=1;
+    let head=0;
+    while (head < q.length){
+      const t=q[head++]; comp.push(t);
+      for (const n of neighbours(t)) if (land[n] && !seen[n]){ seen[n]=1; q.push(n); }
+    }
+    out.push(comp);
+  }
+  return out;
+}
+
+function generateWorld(){
+  const N = COLS*ROWS;
+  let h = new Float32Array(N);
+  for (let i=0;i<N;i++) h[i] = Math.random();
+  for (let p=0;p<4;p++){
+    const nh = new Float32Array(N);
+    for (let y=0;y<ROWS;y++) for (let x=0;x<COLS;x++){
+      let s = h[idx(x,y)]*4, c = 4;
+      const ns = neighbours(idx(x,y));
+      for (const n of ns){ s += h[n]; c++; }
+      nh[idx(x,y)] = s/c;
+    }
+    h = nh;
+  }
+  const sorted = Array.from(h).sort((a,b)=>a-b);
+  const thr = sorted[Math.floor(N*0.48)];
+  let land = new Uint8Array(N);
+  for (let i=0;i<N;i++) land[i] = h[i] > thr ? 1 : 0;
+
+  for (let p=0;p<2;p++){
+    const nl = land.slice();
+    for (let i=0;i<N;i++){
+      let count = 0;
+      for (const n of neighbours(i)) count += land[n];
+      if (land[i] && count <= 1) nl[i] = 0;
+      if (!land[i] && count >= 6) nl[i] = 1;
+    }
+    land = nl;
+  }
+  // usuwanie bardzo małych wysepek
+  let comps = components(land);
+  for (const comp of comps) if (comp.length < 7) for (const t of comp) land[t] = 0;
+  comps = components(land).filter(c => c.length >= 7);
+
+  // łączenie kontynentów mostami lądowymi, żeby każdy cel był osiągalny
+  if (comps.length > 1){
+    comps.sort((a,b)=>b.length-a.length);
+    const connected = new Set(comps[0]);
+    for (let k=1;k<comps.length;k++){
+      let bestA=-1, bestB=-1, best=Infinity;
+      for (const a of comps[k]) for (const b of connected){
+        const d = (a%COLS-b%COLS)**2 + (((a/COLS)|0)-((b/COLS)|0))**2;
+        if (d < best){ best=d; bestA=a; bestB=b; }
+      }
+      if (bestA < 0) continue;
+      const x0=bestA%COLS, y0=(bestA/COLS)|0;
+      const x1=bestB%COLS, y1=(bestB/COLS)|0;
+      const steps = Math.max(Math.abs(x1-x0), Math.abs(y1-y0));
+      for (let s=0;s<=steps;s++){
+        const x=Math.round(x0+(x1-x0)*s/steps);
+        const y=Math.round(y0+(y1-y0)*s/steps);
+        for (let dy=0;dy<=1;dy++) for (let dx=0;dx<=1;dx++){
+          const nx=x+dx, ny=y+dy;
+          if (nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
+          const i=idx(nx,ny); land[i]=1; h[i]=thr+0.14;
+        }
+      }
+      for (const t of comps[k]) connected.add(t);
+    }
+  }
+
+  const owner = new Int8Array(N); owner.fill(-1);
+  const tshade = new Uint8Array(N);
+  for (let i=0;i<N;i++) tshade[i] = clamp(Math.floor((h[i]-thr)*14)+1, 0, 3);
+  return { land, owner, tshade, height:h };
+}
+
+function createCountries(world){
+  const landTiles = [];
+  for (let i=0;i<world.land.length;i++) if (world.land[i]) landTiles.push(i);
+  for (let i=landTiles.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [landTiles[i],landTiles[j]]=[landTiles[j],landTiles[i]]; }
+
+  const count = 11 + ((Math.random()*3)|0);
+  const seeds = [];
+  for (const t of landTiles){
+    if (seeds.length >= count) break;
+    const x = t%COLS, y=(t/COLS)|0;
+    let ok = true;
+    for (const s of seeds){ const sx=s%COLS, sy=(s/COLS)|0; if (Math.hypot(x-sx,y-sy) < 5){ ok=false; break; } }
+    if (ok) seeds.push(t);
+  }
+  if (seeds.length < 5){
+    seeds.length = 0;
+    for (let k=0;k<Math.min(count, landTiles.length);k++) seeds.push(landTiles[(k*landTiles.length/count)|0]);
+  }
+
+  // wieloźródłowe BFS -> spójne, sąsiadujące państwa
+  const q = [], qo = [], owner = world.owner;
+  seeds.forEach((t,id)=>{ owner[t]=id; q.push(t); qo.push(id); });
+  let head = 0;
+  while (head < q.length){
+    const t = q[head], o = qo[head++];
+    for (const n of neighbours(t)) if (world.land[n] && owner[n] === -1){
+      owner[n] = o; q.push(n); qo.push(o);
+    }
+  }
+  // wyspy bez zaszczepionego państwa: przypisz do najbliższego lądu
+  for (const t of landTiles){
+    if (owner[t] >= 0) continue;
+    const qq=[t], prev=new Int32Array(world.land.length).fill(-2); prev[t]=-1;
+    let h2=0, found=-1;
+    while (h2<qq.length && found<0){
+      const cur=qq[h2++];
+      for (const n of neighbours(cur)){
+        if (prev[n]!==-2 || !world.land[n]) continue;
+        if (owner[n]>=0){ found=owner[n]; break; }
+        prev[n]=cur; qq.push(n);
+      }
+    }
+    owner[t] = found >= 0 ? found : 0;
+  }
+
+  const names = NAMES.slice();
+  for (let i=names.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [names[i],names[j]]=[names[j],names[i]]; }
+
+  const countries = [];
+  for (let id=0; id<seeds.length; id++){
+    const tiles = [];
+    for (let i=0;i<owner.length;i++) if (owner[i]===id && world.land[i]) tiles.push(i);
+    let cx=0, cy=0;
+    for (const t of tiles){ cx += t%COLS; cy += (t/COLS)|0; }
+    cx /= tiles.length || 1; cy /= tiles.length || 1;
+    let capital = tiles[0], best = Infinity;
+    for (const t of tiles){
+      const d = Math.hypot(t%COLS-cx, ((t/COLS)|0)-cy);
+      if (d < best){ best=d; capital=t; }
+    }
+    const color = id===0 ? COLORS[0] : COLORS[1 + ((id-1)%(COLORS.length-1))];
+    const c = {
+      id, name:names[id % names.length], color,
+      shades:[shade(color,0.78),shade(color,0.92),shade(color,1.06),shade(color,1.18)],
+      tiles, capital, alive:true, ai:id!==0,
+      inf:0, tank:0, arty:0, manpower:0, steel:0
+    };
+    if (id===0){ c.inf=34; c.tank=5; c.arty=5; c.manpower=90; c.steel=70; }
+    else{
+      c.inf = 16 + ((Math.random()*16)|0);
+      c.tank = 2 + ((Math.random()*3)|0);
+      c.arty = 2 + ((Math.random()*3)|0);
+      c.manpower = 45 + ((Math.random()*35)|0);
+      c.steel = 25 + ((Math.random()*30)|0);
+    }
+    countries.push(c);
+  }
+  return countries;
+}
+
+/* ---------- logika ---------- */
+function log(msg, type='info'){
+  G.log.unshift({ day:G.day, msg, type });
+  if (G.log.length > 40) G.log.pop();
+}
+
+function strength(c){ return c.inf*1.1 + c.tank*3.2 + c.arty*2.6; }
+function totalUnits(u){ return u.inf + u.tank + u.arty; }
+
+function newGame(){
+  const world = generateWorld();
+  const countries = createCountries(world);
+  G = {
+    world, countries, day:1, speed:1, paused:false, over:null,
+    sel:0, target:-1, send:{inf:0,tank:0,arty:0},
+    attacks:[], particles:[], floaters:[], log:[], tickAcc:0, hover:-1,
+    diff: $('diff').value, sound:true
+  };
+  setSendHalf();
+  log('Rozpoczynamy kampanię. Powodzenia!', 'info');
+  $('overlay').classList.add('hidden');
+  document.querySelectorAll('.spd').forEach(b=>b.classList.toggle('on', b.dataset.speed==='1'));
+  $('pauseBtn').classList.remove('on');
+  renderUI();
+}
+
+function setSendHalf(){
+  const c = G.countries[0];
+  G.send = { inf:Math.floor(c.inf/2), tank:Math.floor(c.tank/2), arty:Math.floor(c.arty/2) };
+  if (totalUnits(G.send)===0) G.send.inf = Math.min(1, c.inf);
+}
+
+function findPath(start, targets){
+  const set = new Set(targets);
+  const prev = new Int32Array(G.world.land.length).fill(-2);
+  const q = [start]; prev[start] = -1;
+  let head = 0;
+  while (head < q.length){
+    const t = q[head++];
+    if (set.has(t)){
+      const path = [];
+      let cur = t;
+      while (cur !== -1){ path.push(cur); cur = prev[cur]; }
+      return path.reverse();
+    }
+    for (const n of neighbours(t)) if (G.world.land[n] && prev[n]===-2){ prev[n]=t; q.push(n); }
+  }
+  return null;
+}
+
+function enemyNeighbours(c){
+  const out = new Set();
+  for (const t of c.tiles) for (const n of neighbours(t)){
+    const o = G.world.owner[n];
+    if (o >= 0 && o !== c.id && G.countries[o].alive) out.add(o);
+  }
+  return [...out];
+}
+
+function distribute(total, src){
+  const s = totalUnits(src) || 1;
+  const out = {
+    inf: Math.round(total*src.inf/s),
+    tank: Math.round(total*src.tank/s),
+    arty: Math.round(total*src.arty/s)
+  };
+  let diff = total - totalUnits(out);
+  const keys = ['inf','tank','arty'].sort((a,b)=>src[b]-src[a]);
+  let k = 0;
+  while (diff > 0){ out[keys[k % 3]]++; diff--; k++; }
+  k = 0;
+  while (diff < 0 && totalUnits(out) > 0){
+    const key = keys[k % 3];
+    if (out[key] > 0) out[key]--;
+    diff++; k++;
+  }
+  return out;
+}
+
+function boom(tile, color, text){
+  const x = (tile%COLS+0.5)*TS, y = (((tile/COLS)|0)+0.5)*TS;
+  for (let i=0;i<18;i++){
+    const a = Math.random()*Math.PI*2, sp = rand(20,95);
+    G.particles.push({ x,y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-20, life:rand(.35,.8), max:.8, color });
+  }
+  G.floaters.push({ x, y:y-10, text, color, life:1.4 });
+}
+
+function resolveAttack(at){
+  const A = G.countries[at.owner], D = G.countries[at.target];
+  if (!A.alive || !D.alive){
+    if (A.alive){ A.inf+=at.units.inf; A.tank+=at.units.tank; A.arty+=at.units.arty; }
+    log('Armia wróciła — cel już nie istnieje.', 'info');
+    return;
+  }
+  const sent = totalUnits(at.units);
+  const defTotal = D.inf + D.tank + D.arty;
+  const ap = (at.units.inf*1.1 + at.units.tank*3.2 + at.units.arty*2.6) * rand(.85,1.15);
+  const dp = (D.inf*1.0 + D.tank*2.8 + D.arty*2.4) * rand(.90,1.10) * 1.15;
+
+  if (ap > dp){
+    const surv = clamp(Math.ceil(sent*(1-dp/ap)*0.9), 1, sent);
+    const su = distribute(surv, at.units);
+    for (const t of D.tiles){ G.world.owner[t] = at.owner; A.tiles.push(t); }
+    A.inf += su.inf; A.tank += su.tank; A.arty += su.arty;
+    D.tiles = []; D.alive = false; D.inf = D.tank = D.arty = 0;
+    if (G.target === D.id) G.target = -1;
+    log(`${A.name} zdobywają ${D.name}! (+${surv} jednostek)`, 'win');
+    boom(D.capital, '#ffd34d', 'ZDOBYTO');
+    beep('win');
+  } else {
+    const remain = clamp(Math.ceil(defTotal*(1-ap/dp)*0.9), 1, Math.max(1,defTotal));
+    const du = distribute(remain, {inf:D.inf,tank:D.tank,arty:D.arty});
+    D.inf = du.inf; D.tank = du.tank; D.arty = du.arty;
+    const back = Math.ceil(sent*0.08*(ap/dp));
+    if (back > 0 && A.alive){
+      const bu = distribute(back, at.units);
+      A.inf += bu.inf; A.tank += bu.tank; A.arty += bu.arty;
+    }
+    log(`${D.name} odparli atak ${A.name}.`, 'bad');
+    boom(D.capital, '#ff6b5e', 'ODPARTO');
+    beep('bad');
+  }
+  checkEnd();
+  renderUI();
+}
+
+function updateArmies(dt){
+  for (let i=G.attacks.length-1;i>=0;i--){
+    const at = G.attacks[i];
+    at.progress += dt*at.speed;
+    if (at.progress >= at.path.length-1){
+      G.attacks.splice(i,1);
+      resolveAttack(at);
+    }
+  }
+}
+
+function aiTurn(c){
+  if (!c.alive || !c.ai) return;
+  let guard = 0;
+  while (c.manpower >= 10 && guard++ < 5){ c.inf++; c.manpower -= 10; }
+  guard = 0;
+  const maxTank = Math.max(6, Math.floor(c.inf*0.18));
+  while (c.manpower >= 30 && c.steel >= 20 && c.tank < maxTank && guard++ < 3){
+    c.tank++; c.manpower -= 30; c.steel -= 20;
+  }
+  guard = 0;
+  const maxArty = Math.max(5, Math.floor(c.inf*0.15));
+  while (c.manpower >= 25 && c.steel >= 25 && c.arty < maxArty && guard++ < 3){
+    c.arty++; c.manpower -= 25; c.steel -= 25;
+  }
+  if (strength(c) < 18 || Math.random() > DIFF[G.diff].aggr) return;
+  const enemies = enemyNeighbours(c);
+  if (!enemies.length) return;
+  enemies.sort((a,b)=>strength(G.countries[a])-strength(G.countries[b]));
+  const target = G.countries[enemies[0]];
+  const units = {
+    inf: Math.floor(c.inf*0.72), tank:Math.floor(c.tank*0.72), arty:Math.floor(c.arty*0.72)
+  };
+  if (totalUnits(units) < 5) return;
+  const path = findPath(c.capital, target.tiles);
+  if (!path) return;
+  c.inf -= units.inf; c.tank -= units.tank; c.arty -= units.arty;
+  G.attacks.push({ owner:c.id, target:target.id, units, path, progress:0,
+                   speed:3.1 + (units.tank>2?0.4:0) });
+  log(`${c.name} wypowiada wojnę ${target.name}.`, 'info');
+}
+
+function tick(){
+  G.day++;
+  for (const c of G.countries){
+    if (!c.alive) continue;
+    const mul = c.ai ? DIFF[G.diff].inc : 1;
+    c.manpower += (3.5 + c.tiles.length*0.09) * mul;
+    c.steel += (1.8 + c.tiles.length*0.05) * mul;
+  }
+  if (G.day % 3 === 0) for (const c of G.countries) aiTurn(c);
+  checkEnd();
+  renderUI();
+}
+
+function checkEnd(){
+  if (G.over) return;
+  const alive = G.countries.filter(c=>c.alive);
+  const player = G.countries[0];
+  if (!player.alive){ G.over='lose'; }
+  else if (alive.length === 1){ G.over='win'; }
+  if (G.over){
+    $('overlay').classList.remove('hidden');
+    $('overTitle').textContent = G.over==='win' ? 'ZWYCIĘSTWO!' : 'PORAŻKA';
+    $('overTitle').style.color = G.over==='win' ? 'var(--green)' : 'var(--red)';
+    $('overText').textContent = G.over==='win'
+      ? `Podbiłeś cały świat w ${G.day} dni.`
+      : 'Twoje państwo przestało istnieć. Spróbuj jeszcze raz.';
+    log(G.over==='win'?' zwycięstwo!':' poniosłeś klęskę.', G.over==='win'?'win':'bad');
+  }
+}
+
+/* ---------- dźwięk ---------- */
+let audioCtx = null;
+function beep(kind){
+  if (!G || !G.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = kind==='win' ? 'triangle' : kind==='bad' ? 'sawtooth' : 'sine';
+    o.frequency.setValueAtTime(kind==='win'?660:kind==='bad'?180:420, audioCtx.currentTime);
+    if (kind==='win') o.frequency.exponentialRampToValueAtTime(990, audioCtx.currentTime+.18);
+    g.gain.setValueAtTime(.07, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime+.22);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+.23);
+  }catch(e){ /* dźwięk opcjonalny */ }
+}
+
+/* ---------- interfejs ---------- */
+function renderUI(){
+  const c = G.countries[G.sel];
+  $('day').textContent = G.day;
+  $('aliveCount').textContent = G.countries.filter(x=>x.alive).length;
+  $('resM').textContent = Math.floor(c.manpower);
+  $('resS').textContent = Math.floor(c.steel);
+  $('cInf').textContent = c.inf; $('cTank').textContent = c.tank; $('cArty').textContent = c.arty;
+  $('selInfo').innerHTML = `
+    <div class="big" style="color:${c.color}">${c.name}</div>
+    <div class="statline"><span class="muted">Siła armii</span><b>${Math.round(strength(c))}</b></div>
+    <div class="statline"><span class="muted">Terytorium</span><b>${c.tiles.length} prowincji</b></div>
+    <div class="statline"><span class="muted">Przyrost / dzień</span><b>+${(3.5+c.tiles.length*0.09).toFixed(1)} M, +${(1.8+c.tiles.length*0.05).toFixed(1)} S</b></div>
+    <div class="statline"><span class="muted">Status</span><b>${c.alive?'aktywne':'zniszczone'}</b></div>`;
+
+  const canAct = c.id===0 && c.alive && !G.over;
+  document.querySelectorAll('[data-rec]').forEach(b=>b.disabled = !canAct);
+
+  const t = G.target>=0 ? G.countries[G.target] : null;
+  $('attackCard').classList.toggle('hidden', !t || G.over);
+  if (t){
+    const reachable = !!findPath(G.countries[0].capital, t.tiles);
+    $('targetName').innerHTML = `Cel: <b style="color:${t.color}">${t.name}</b> · siła ${Math.round(strength(t))} · ${t.tiles.length} prowincji`
+      + (reachable ? '' : ' · <span style="color:var(--red)">brak drogi lądowej</span>');
+    $('sInf').textContent = G.send.inf; $('sTank').textContent = G.send.tank; $('sArty').textContent = G.send.arty;
+    $('attackBtn').disabled = totalUnits(G.send)===0 || !reachable;
+  }
+
+  const sorted = G.countries.slice().sort((a,b)=>b.tiles.length-a.tiles.length);
+  const maxTiles = Math.max(1, sorted[0].tiles.length);
+  $('score').innerHTML = sorted.map(x=>`
+    <div class="score-row" data-country="${x.id}" title="Kliknij, aby wybrać">
+      <span class="sw" style="background:${x.color}"></span>
+      <span class="score-name" style="${x.alive?'':'opacity:.35;text-decoration:line-through'}">${x.name}</span>
+      <span class="score-num">${x.tiles.length} · ${Math.round(strength(x))}</span>
+    </div>
+    <div class="bar"><i style="width:${x.tiles.length/maxTiles*100}%;background:${x.color}"></i></div>`).join('');
+
+  $('log').innerHTML = G.log.slice(0,18).map(l=>`<div class="logline ${l.type}"><small>dz.${l.day}</small>${l.msg}</div>`).join('');
+}
+
+/* ---------- rysowanie ---------- */
+function draw(time){
+  const world = G.world;
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#0d2233'); g.addColorStop(.5,'#102b3d'); g.addColorStop(1,'#0a1a28');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  ctx.save();
+  ctx.globalAlpha = .10; ctx.strokeStyle = '#79b6d8'; ctx.lineWidth = 1;
+  const off = (time*9)%34;
+  for (let y=-34;y<H+34;y+=17){ ctx.beginPath(); ctx.moveTo(0,y+off); ctx.lineTo(W,y+off-18); ctx.stroke(); }
+  ctx.restore();
+
+  for (let i=0;i<world.land.length;i++){
+    if (!world.land[i]) continue;
+    const o = world.owner[i];
+    if (o < 0) continue;
+    const c = G.countries[o];
+    const x = (i%COLS)*TS, y = ((i/COLS)|0)*TS;
+    ctx.fillStyle = c.shades[world.tshade[i]];
+    ctx.fillRect(x,y,TS,TS);
+    ctx.fillStyle = 'rgba(255,255,255,.035)';
+    ctx.fillRect(x,y,TS,3);
+  }
+
+  // granice
+  ctx.lineWidth = 1.6;
+  for (let i=0;i<world.land.length;i++){
+    if (!world.land[i]) continue;
+    const o = world.owner[i], x=(i%COLS)*TS, y=((i/COLS)|0)*TS;
+    for (const n of neighbours(i)){
+      if (o !== world.owner[n]){
+        ctx.strokeStyle = world.land[n] ? 'rgba(4,10,16,.75)' : 'rgba(150,200,225,.35)';
+        ctx.beginPath();
+        if (n===i-1){ ctx.moveTo(x,y); ctx.lineTo(x,y+TS); }
+        else if (n===i+1){ ctx.moveTo(x+TS,y); ctx.lineTo(x+TS,y+TS); }
+        else if (n===i-COLS){ ctx.moveTo(x,y); ctx.lineTo(x+TS,y); }
+        else { ctx.moveTo(x,y+TS); ctx.lineTo(x+TS,y+TS); }
+        ctx.stroke();
+      }
+    }
+  }
+
+  // zaznaczenie własnego państwa
+  const pulse = .10 + Math.sin(time*3)*.04;
+  for (const t of G.countries[G.sel].tiles){
+    ctx.fillStyle = `rgba(255,255,255,${pulse})`;
+    ctx.fillRect((t%COLS)*TS, ((t/COLS)|0)*TS, TS, TS);
+  }
+  if (G.target >= 0){
+    for (const t of G.countries[G.target].tiles){
+      ctx.fillStyle = 'rgba(255,107,94,.16)';
+      ctx.fillRect((t%COLS)*TS, ((t/COLS)|0)*TS, TS, TS);
+    }
+  }
+
+  // stolice i etykiety
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for (const c of G.countries){
+    if (!c.alive) continue;
+    const x=(c.capital%COLS+0.5)*TS, y=(((c.capital/COLS)|0)+0.5)*TS;
+    ctx.beginPath(); ctx.arc(x,y,6+Math.sin(time*2+c.id)*.8,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle=c.color; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,2.2,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+    ctx.font='bold 10px Segoe UI';
+    ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.85)';
+    ctx.strokeText(c.name,x,y+17);
+    ctx.fillStyle='#fff'; ctx.fillText(c.name,x,y+17);
+    ctx.font='9px Segoe UI';
+    ctx.strokeText(String(Math.round(strength(c))),x,y+28);
+    ctx.fillStyle='#ffd98a'; ctx.fillText(String(Math.round(strength(c))),x,y+28);
+  }
+
+  // podgląd trasy
+  if (G.target>=0 && G.hover>=0 && G.countries[G.target].tiles.includes(G.hover)){
+    const path = findPath(G.countries[0].capital, [G.hover]);
+    if (path){
+      ctx.save(); ctx.setLineDash([5,5]); ctx.lineDashOffset = -time*18;
+      ctx.strokeStyle='rgba(255,230,140,.9)'; ctx.lineWidth=2;
+      ctx.beginPath();
+      path.forEach((t,k)=>{ const x=(t%COLS+.5)*TS, y=((t/COLS|0)+.5)*TS; k?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+      ctx.stroke(); ctx.restore();
+    }
+  }
+
+  // maszerujące armie
+  for (const at of G.attacks){
+    const p = Math.min(at.path.length-1, at.progress);
+    const a = at.path[Math.floor(p)], b = at.path[Math.min(at.path.length-1, Math.floor(p)+1)];
+    const f = p-Math.floor(p);
+    const x = ((a%COLS)+.5 + ((b%COLS)-(a%COLS))*f)*TS;
+    const y = ((((a/COLS)|0))+.5 + ((((b/COLS)|0))-(((a/COLS)|0)))*f)*TS;
+    const color = G.countries[at.owner].color;
+    for (let k=Math.max(0,Math.floor(p)-4);k<Math.floor(p);k++){
+      const tx=(at.path[k]%COLS+.5)*TS, ty=(((at.path[k]/COLS)|0)+.5)*TS;
+      ctx.beginPath(); ctx.arc(tx,ty,2,0,Math.PI*2); ctx.fillStyle=color+'66'; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(x,y,8,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fill();
+    ctx.lineWidth=2.4; ctx.strokeStyle=color; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='bold 9px Segoe UI'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(totalUnits(at.units)),x,y);
+  }
+
+  // efekty
+  for (const p of G.particles){
+    ctx.globalAlpha = clamp(p.life/p.max,0,1);
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x,p.y,3,3);
+  }
+  ctx.globalAlpha=1;
+  for (const f of G.floaters){
+    ctx.globalAlpha=clamp(f.life/1.4,0,1);
+    ctx.font='bold 14px Segoe UI'; ctx.textAlign='center';
+    ctx.lineWidth=3; ctx.strokeStyle='#000'; ctx.strokeText(f.text,f.x,f.y);
+    ctx.fillStyle=f.color; ctx.fillText(f.text,f.x,f.y);
+  }
+  ctx.globalAlpha=1;
+
+  if (G.hover>=0 && G.world.land[G.hover]){
+    const x=(G.hover%COLS)*TS, y=((G.hover/COLS)|0)*TS;
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.strokeRect(x+1,y+1,TS-2,TS-2);
+  }
+
+  if (G.paused && !G.over){
+    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff'; ctx.font='bold 26px Segoe UI'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('PAUZA', W/2, H/2);
+  }
+}
+
+function updateEffects(dt){
+  for (let i=G.particles.length-1;i>=0;i--){
+    const p=G.particles[i]; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=90*dt; p.life-=dt;
+    if (p.life<=0) G.particles.splice(i,1);
+  }
+  for (let i=G.floaters.length-1;i>=0;i--){
+    const f=G.floaters[i]; f.y-=18*dt; f.life-=dt;
+    if (f.life<=0) G.floaters.splice(i,1);
+  }
+}
+
+function loop(ts){
+  const dt = Math.min(.05, lastTs ? (ts-lastTs)/1000 : 0);
+  lastTs = ts;
+  if (G && !G.paused && !G.over){
+    G.tickAcc += dt*G.speed;
+    while (G.tickAcc >= 1.2){ G.tickAcc -= 1.2; tick(); }
+    updateArmies(dt*G.speed);
+  }
+  if (G){ updateEffects(dt); draw(ts/1000); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- zdarzenia ---------- */
+canvas.addEventListener('mousemove', e=>{
+  const r=canvas.getBoundingClientRect();
+  const x=Math.floor((e.clientX-r.left)/r.width*COLS);
+  const y=Math.floor((e.clientY-r.top)/r.height*ROWS);
+  G.hover = (x>=0&&x<COLS&&y>=0&&y<ROWS) ? idx(x,y) : -1;
+});
+canvas.addEventListener('mouseleave', ()=>{ G.hover=-1; });
+canvas.addEventListener('click', ()=>{
+  if (G.over) return;
+  const i=G.hover;
+  if (i<0 || !G.world.land[i]){ G.target=-1; G.send={inf:0,tank:0,arty:0}; renderUI(); return; }
+  const o=G.world.owner[i];
+  if (o===0){ G.sel=0; G.target=-1; setSendHalf(); beep('click'); }
+  else if (o>=0 && G.countries[o].alive){ G.sel=0; G.target=o; setSendHalf(); beep('click'); }
+  else { G.target=-1; }
+  renderUI();
+});
+
+$('score').addEventListener('click', e=>{
+  const row=e.target.closest('[data-country]'); if(!row||G.over) return;
+  const id=+row.dataset.country, c=G.countries[id];
+  if (!c.alive) return;
+  if (id===0){ G.sel=0; G.target=-1; setSendHalf(); }
+  else { G.sel=0; G.target=id; setSendHalf(); }
+  renderUI();
+});
+
+document.addEventListener('click', e=>{
+  const rec=e.target.closest('[data-rec]');
+  if (rec){
+    const c=G.countries[0], key=rec.dataset.rec, n=+rec.dataset.n;
+    if (!c.alive||G.over) return;
+    let bought=0;
+    for (let k=0;k<n;k++){
+      if (c.manpower>=COST[key][0] && c.steel>=COST[key][1]){
+        c.manpower-=COST[key][0]; c.steel-=COST[key][1]; c[key]++; bought++;
+      }
+    }
+    if (bought){ beep('click'); if (G.target>=0) setSendHalf(); renderUI(); }
+    return;
+  }
+  const snd=e.target.closest('[data-send]');
+  if (snd){
+    const k=snd.dataset.send, d=+snd.dataset.d;
+    G.send[k]=clamp(G.send[k]+d, 0, G.countries[0][k]);
+    renderUI(); return;
+  }
+});
+
+$('attackBtn').addEventListener('click', ()=>{
+  if (G.over||G.target<0) return;
+  const src=G.countries[0], dst=G.countries[G.target];
+  const units={...G.send};
+  if (totalUnits(units)===0 || !dst.alive) return;
+  const path=findPath(src.capital, dst.tiles);
+  if (!path){ log('Nie ma drogi lądowej do celu.', 'bad'); return; }
+  src.inf-=units.inf; src.tank-=units.tank; src.arty-=units.arty;
+  G.attacks.push({owner:0,target:dst.id,units,path,progress:0,speed:3.1+(units.tank>2?0.5:0)});
+  log(`Wysłano ${totalUnits(units)} jednostek na ${dst.name}.`, 'info');
+  beep('bad');
+  G.target=-1; setSendHalf(); renderUI();
+});
+
+$('pauseBtn').addEventListener('click', ()=>{
+  G.paused=!G.paused;
+  $('pauseBtn').classList.toggle('on',G.paused);
+  $('pauseBtn').textContent = G.paused?'▶':'⏸';
+});
+document.querySelectorAll('.spd').forEach(b=>b.addEventListener('click',()=>{
+  G.speed=+b.dataset.speed; G.paused=false;
+  $('pauseBtn').classList.remove('on'); $('pauseBtn').textContent='⏸';
+  document.querySelectorAll('.spd').forEach(x=>x.classList.toggle('on',x===b));
+}));
+$('diff').addEventListener('change', newGame);
+$('newBtn').addEventListener('click', newGame);
+$('againBtn').addEventListener('click', newGame);
+$('soundBtn').addEventListener('click', ()=>{
+  G.sound=!G.sound; $('soundBtn').textContent=G.sound?'🔊':'🔇';
+});
+$('saveBtn').addEventListener('click', ()=>{
+  try{
+    const data={ ...G, world:{land:Array.from(G.world.land),owner:Array.from(G.world.owner),tshade:Array.from(G.world.tshade)} };
+    localStorage.setItem('wojna-swiatow-save', JSON.stringify(data));
+    log('Gra zapisana.', 'info'); renderUI();
+  }catch(e){ log('Nie udało się zapisać gry.', 'bad'); renderUI(); }
+});
+$('loadBtn').addEventListener('click', ()=>{
+  try{
+    const raw=localStorage.getItem('wojna-swiatow-save');
+    if (!raw){ log('Brak zapisanego stanu.', 'bad'); renderUI(); return; }
+    const d=JSON.parse(raw);
+    d.world={land:Uint8Array.from(d.world.land),owner:Int8Array.from(d.world.owner),tshade:Uint8Array.from(d.world.tshade)};
+    d.paused=false;
+    G=d;
+    $('overlay').classList.toggle('hidden', !G.over);
+    log('Wczytano zapisaną grę.', 'info'); renderUI();
+  }catch(e){ log('Nie udało się wczytać gry.', 'bad'); renderUI(); }
+});
+
+newGame();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

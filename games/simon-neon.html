@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SIMON NEON</title>
+<style>
+  :root { --bg:#070a18; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:20px 12px; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 20% 10%,rgba(90,60,200,.2),transparent 45%),radial-gradient(circle at 80% 90%,rgba(0,200,220,.14),transparent 45%),var(--bg);
+    color:#e9f3ff; font-family:'Segoe UI',Roboto,Arial,sans-serif; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  .wrap { width:min(94vw,420px); text-align:center; }
+  h1 { margin:0; font-size:clamp(30px,8vw,46px); letter-spacing:.16em; font-weight:900;
+    background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:#95b0d0; font-size:13px; margin:6px 0 14px; }
+  .bar { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
+  .stat { background:rgba(18,26,58,.8); border:1px solid rgba(120,200,255,.2); border-radius:10px; padding:8px 16px;
+    font-size:10px; letter-spacing:.12em; color:#8fb6d9; }
+  .stat b { display:block; color:#fff; font-size:20px; letter-spacing:0; margin-top:2px; }
+  .simon { position:relative; width:min(86vw,360px); aspect-ratio:1; margin:0 auto; }
+  .pad { position:absolute; width:47%; height:47%; border-radius:20px; cursor:pointer; opacity:.45;
+    transition:opacity .12s,filter .12s,transform .12s; border:2px solid rgba(255,255,255,.15); }
+  .pad:active { transform:scale(.97); }
+  .pad.g { top:0; left:0; background:#3fe08a; box-shadow:0 0 24px rgba(63,224,138,.3); }
+  .pad.r { top:0; right:0; background:#ff5d78; box-shadow:0 0 24px rgba(255,93,120,.3); }
+  .pad.y { bottom:0; left:0; background:#ffd05e; box-shadow:0 0 24px rgba(255,208,94,.3); }
+  .pad.b { bottom:0; right:0; background:#5b9bff; box-shadow:0 0 24px rgba(91,155,255,.3); }
+  .pad.on { opacity:1; filter:brightness(1.5); }
+  .center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:34%; aspect-ratio:1;
+    border-radius:50%; background:#0b1230; border:2px solid rgba(130,200,255,.25);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 0 30px rgba(0,0,0,.6); pointer-events:none; }
+  .center b { font-size:clamp(26px,7vw,40px); }
+  .center span { font-size:9px; letter-spacing:.14em; color:#8fb6d9; }
+  .status { height:20px; margin-top:16px; font-size:14px; color:#bcd8f2; }
+  button { margin-top:8px; font:inherit; cursor:pointer; color:#061022; letter-spacing:.1em; font-size:12px; font-weight:800;
+    border:0; border-radius:10px; padding:12px 24px; background:linear-gradient(90deg,#5ef2ff,#a98bff); }
+  .overlay { position:fixed; inset:0; z-index:5; display:none; align-items:center; justify-content:center; padding:20px;
+    background:rgba(5,8,22,.86); backdrop-filter:blur(5px); }
+  .overlay.show { display:flex; }
+  .panel { width:min(380px,100%); text-align:center; background:linear-gradient(160deg,#141d42,#0a1028);
+    border:1px solid rgba(130,200,255,.25); border-radius:22px; padding:28px 22px; box-shadow:0 24px 70px rgba(0,0,0,.6); }
+  .panel h2 { margin:0 0 8px; font-size:34px; background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .panel p { color:#a6c1de; font-size:14px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SIMON</h1>
+  <div class="sub">Powtórz kolory w takiej samej kolejności. Co rundę jeden więcej.</div>
+  <div class="bar">
+    <div class="stat">RUNDA<b id="level">0</b></div>
+    <div class="stat">REKORD<b id="best">0</b></div>
+  </div>
+  <div class="simon" id="simon">
+    <div class="pad g" data-i="0"></div><div class="pad r" data-i="1"></div>
+    <div class="pad y" data-i="2"></div><div class="pad b" data-i="3"></div>
+    <div class="center"><b id="big">▶</b><span>START</span></div>
+  </div>
+  <div class="status" id="status">Naciśnij START</div>
+  <button id="startBtn">ROZPOCZNIJ</button>
+</div>
+<div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+<script>
+(() => {
+  'use strict';
+  const pads=[...document.querySelectorAll('.pad')], statusEl=document.getElementById('status');
+  const levelEl=document.getElementById('level'), bestEl=document.getElementById('best'), big=document.getElementById('big');
+  const overlay=document.getElementById('overlay'), panel=document.getElementById('panel');
+  const tones=[329.6,392,261.6,440];
+  let seq=[], input=0, level=0, playing=false, accepting=false, best=0;
+  try{best=parseInt(localStorage.getItem('neon_simon_best')||'0',10)||0;}catch(e){}
+  bestEl.textContent=best;
+  let audioCtx=null;
+  function tone(f,dur=.22){
+    try{
+      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.09,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);
+      o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur+.02);
+    }catch(e){}
+  }
+  function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+  async function flash(i,dur=330){
+    pads[i].classList.add('on'); tone(tones[i],dur/1000*.8);
+    await sleep(dur); pads[i].classList.remove('on'); await sleep(130);
+  }
+  async function nextRound(){
+    seq.push(Math.floor(Math.random()*4)); level=seq.length;
+    levelEl.textContent=level; input=0; accepting=false;
+    statusEl.textContent='Patrz uważnie...'; big.textContent=level;
+    await sleep(500);
+    for(const i of seq) await flash(i, Math.max(180,380-level*8));
+    statusEl.textContent='Teraz Ty!'; big.textContent='▶'; accepting=true;
+  }
+  function press(i){
+    if(!accepting)return;
+    flash(i,190);
+    if(i===seq[input]){
+      input++;
+      if(input===seq.length){ accepting=false; statusEl.textContent='Dobrze!'; big.textContent='✓';
+        if(level>best){best=level;bestEl.textContent=best;try{localStorage.setItem('neon_simon_best',String(best));}catch(e){}}
+        setTimeout(nextRound,650);
+      }
+    }else{
+      accepting=false; playing=false;
+      panel.innerHTML=`<h2>KONIEC</h2><p>Pomyłka przy rundzie <b>${level}</b>.<br>Twój rekord: <b>${best}</b>.</p><button data-go="1">SPRÓBUJ PONOWNIE</button>`;
+      overlay.classList.add('show');
+      tone(110,.5);
+    }
+  }
+  pads.forEach((p,i)=>p.addEventListener('click',()=>press(i)));
+  panel.addEventListener('click',e=>{if(e.target.closest('[data-go]'))start();});
+  function start(){
+    seq=[];level=0;input=0;playing=true;
+    levelEl.textContent='0';overlay.classList.remove('show');nextRound();
+  }
+  document.getElementById('startBtn').addEventListener('click',start);
+  document.querySelector('.center').addEventListener('click',()=>{if(!playing)start();});
+})();
+</script>
+</body>
+</html>

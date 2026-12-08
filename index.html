@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
@@ -7,9 +7,10 @@
 <title>Centrum gier — wybierz grę</title>
 <style>
 /* ==========================================================================
-   Centrum gier — launcher dla 8 gier
+   Centrum gier — launcher dla 35 gier
    (skrzynki, kółko i krzyżyk, Epoka Konfliktów, Emotes vs Mobs,
-    Night Shift: The Forgotten, Kulkowa Arena, Szachy, Mostownia)
+    Night Shift: The Forgotten, Kulkowa Arena, Szachy, Mostownia, Neon Heat,
+     Neon Krypta, Ostatnia Stacja, Neon Breakout, Skrzydła 3D)
    Plik samodzielny: bez internetu, bez zależności. Wystarczy otworzyć w przeglądarce.
    ========================================================================== */
 *{box-sizing:border-box}
@@ -89,6 +90,29 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:52px 22p
 .card:nth-child(6){animation-delay:.39s}
 .card:nth-child(7){animation-delay:.46s}
 .card:nth-child(8){animation-delay:.53s}
+.card:nth-child(9){animation-delay:.6s}
+.card:nth-child(10){animation-delay:.64s}
+.card:nth-child(11){animation-delay:.68s}
+.card:nth-child(12){animation-delay:.72s}
+.card:nth-child(13){animation-delay:.76s}
+.card:nth-child(14){animation-delay:.8s}
+.card:nth-child(15){animation-delay:.84s}
+.card:nth-child(16){animation-delay:.88s}
+.card:nth-child(17){animation-delay:.92s}
+.card:nth-child(18){animation-delay:.96s}
+.card:nth-child(19){animation-delay:1s}
+.card:nth-child(20){animation-delay:1.04s}
+.card:nth-child(21){animation-delay:1.08s}
+.card:nth-child(22){animation-delay:1.12s}
+.card:nth-child(23){animation-delay:1.16s}
+  .card:nth-child(24){animation-delay:1.2s}
+  .card:nth-child(25){animation-delay:1.24s}
+  .card:nth-child(26){animation-delay:1.28s}
+  .card:nth-child(27){animation-delay:1.32s}
+  .card:nth-child(28){animation-delay:1.36s}
+  .card:nth-child(29){animation-delay:1.4s}
+  .card:nth-child(30){animation-delay:1.44s}
+  .card:nth-child(31){animation-delay:1.48s}
 .card:hover,.card:focus-visible{
   transform:translateY(-5px);
   border-color:color-mix(in srgb, var(--ac) 55%, var(--line));
@@ -102,7 +126,14 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:52px 22p
 /* podglądy (miniatury „z gry”) */
 .prev{position:relative;height:118px;border-radius:14px;overflow:hidden;
   background:radial-gradient(360px 160px at 50% 0%, color-mix(in srgb, var(--ac) 15%, transparent), transparent 70%), #070c16;
-  border:1px solid rgba(255,255,255,.06);display:grid;place-items:center}
+  border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -20px 30px -22px rgba(0,0,0,.85)}
+.prev::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:13px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.045), inset 0 0 24px -14px color-mix(in srgb, var(--ac) 65%, transparent)}
+.prev::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:38%;z-index:7;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);transform:skewX(-18deg);
+  transition:left .65s cubic-bezier(.2,.8,.3,1)}
+.card:hover .prev::before,.card:focus-visible .prev::before{left:130%}
 
 /* 8) Mostownia — ikona gry */
 .game-icon{display:block;width:94px;height:94px;border-radius:20px;
@@ -233,6 +264,320 @@ main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:52px 22p
   background:#e04b3a;animation:blink 1.4s steps(1,end) infinite}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
 
+/* ---------- ikony gier: dopracowany, spójny wygląd ---------- */
+.mini-simple{position:relative;width:100%;height:100%;display:flex;align-items:center;
+  justify-content:center;gap:10px;flex-wrap:wrap;border-radius:10px;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(210px 110px at 50% 6%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 74%),
+    linear-gradient(180deg,rgba(255,255,255,.04),transparent 48%),#0a0d1c;
+  font-size:29px;line-height:1}
+.mini-simple::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.4;
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 18%,transparent 76%);
+          mask-image:radial-gradient(circle at 50% 50%,#000 18%,transparent 76%)}
+.mini-simple::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(0,0,0,.45) 100%)}
+.mini-simple i{font-style:normal;position:relative;display:grid;place-items:center;
+  width:52px;height:52px;border-radius:15px;font-size:27px;
+  background:linear-gradient(155deg,rgba(255,255,255,.2),rgba(255,255,255,.02) 46%,rgba(0,0,0,.3)),
+    color-mix(in srgb,var(--ac) 28%,#121a2d);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 12px 24px -12px #000,inset 0 1px 0 rgba(255,255,255,.32),
+    0 0 22px -6px color-mix(in srgb,var(--ac) 62%,transparent);
+  animation:iconFloat 3.2s ease-in-out infinite}
+.mini-simple b{position:relative;display:grid;place-items:center;min-width:44px;height:44px;padding:0 7px;
+  border-radius:12px;font:900 16px/1 Consolas,monospace;letter-spacing:0;color:#fff;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 52%),
+    color-mix(in srgb,var(--ac) 32%,#131b2e);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 10px 20px -12px #000,inset 0 1px 0 rgba(255,255,255,.32),
+    0 0 18px -5px color-mix(in srgb,var(--ac) 58%,transparent);
+  animation:iconFloat 3.2s ease-in-out infinite}
+.mini-simple i:nth-child(2),.mini-simple b:nth-child(2){animation-delay:-.5s}
+.mini-simple i:nth-child(3),.mini-simple b:nth-child(3){animation-delay:-1s}
+.mini-simple i:nth-child(4),.mini-simple b:nth-child(4){animation-delay:-1.5s}
+@keyframes iconFloat{0%,100%{transform:translateY(-2px) rotate(-2deg)}50%{transform:translateY(2px) rotate(2deg)}}
+.card:hover .mini-simple i,.card:hover .mini-simple b{
+  animation-play-state:paused;transform:translateY(-3px) scale(1.06)}
+
+/* ---------- własne mini-scenki dla wybranych gier ---------- */
+.scene{position:relative;width:100%;height:100%;display:grid;place-items:center;border-radius:10px;
+  overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.42) 100%)}
+.scene-simon,.scene-snake,.scene-saper,.scene-2048,.scene-stack{place-items:stretch}
+
+/* A) Cztery w rzędzie — mini plansza */
+.scene-c4{grid-template-columns:repeat(7,15px);grid-auto-rows:11px;gap:3px;padding:8px;
+  background:linear-gradient(180deg,#1d54b8,#0b2568);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),inset 0 -8px 18px rgba(0,0,0,.35),0 12px 24px -14px #000}
+.scene-c4 i{width:15px;height:11px;border-radius:50%;background:#071631;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.75)}
+.scene-c4 i.r{background:radial-gradient(circle at 34% 28%,#ffadad,#e03434 60%,#8a1313);
+  box-shadow:0 0 9px rgba(255,70,70,.7)}
+.scene-c4 i.y{background:radial-gradient(circle at 34% 28%,#fff3b0,#ffd23f 60%,#9c7200);
+  box-shadow:0 0 9px rgba(255,210,63,.7)}
+
+/* B) Memory Neon — odkryte i zakryte karty */
+.scene-memory{display:flex;gap:8px;background:radial-gradient(200px 100px at 50% 10%,rgba(120,90,255,.3),transparent 72%),#0a0d1c}
+.scene-memory i{width:36px;height:48px;border-radius:8px;display:grid;place-items:center;
+  font-size:20px;font-style:normal;
+  background:linear-gradient(155deg,#3c2a72,#151034);border:1px solid rgba(168,139,255,.6);
+  box-shadow:0 10px 18px -10px #000,inset 0 1px 0 rgba(255,255,255,.25),0 0 14px -4px rgba(169,139,255,.8);
+  animation:cardFlip 3s ease-in-out infinite}
+.scene-memory i.back{color:#b9a3ff;font:900 19px/1 Consolas,monospace;
+  background:repeating-linear-gradient(45deg,rgba(169,139,255,.16) 0 5px,transparent 5px 10px),
+    linear-gradient(155deg,#32245f,#140f30)}
+.scene-memory i:nth-child(2){animation-delay:-.6s}
+.scene-memory i:nth-child(3){animation-delay:-1.2s}
+.scene-memory i:nth-child(4){animation-delay:-1.8s}
+@keyframes cardFlip{0%,100%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-4px) rotateY(8deg)}}
+
+/* C) 2048 Neon — kafle z liczbami */
+.scene-2048{grid-template-columns:repeat(4,34px);grid-auto-rows:22px;gap:4px;padding:8px;
+  background:linear-gradient(180deg,#14202f,#0b1220)}
+.scene-2048 i{display:grid;place-items:center;border-radius:5px;font:900 12px/1 Consolas,monospace;
+  color:#0d1420;background:#223049}
+.scene-2048 i.t2{background:#eee4da}
+.scene-2048 i.t4{background:#ede0c8}
+.scene-2048 i.t8{background:#f2b179;color:#fff}
+.scene-2048 i.t16{background:#f59563;color:#fff}
+.scene-2048 i.t32{background:#f67c5f;color:#fff}
+.scene-2048 i.t64{background:#f65e3b;color:#fff}
+.scene-2048 i.t128{background:#edcf72;color:#fff;font-size:10px;box-shadow:0 0 12px rgba(237,207,114,.6)}
+
+/* F) Saper Neon — miny, flagi i cyfry */
+.scene-saper{grid-template-columns:repeat(5,26px);grid-auto-rows:22px;gap:3px;padding:8px;
+  background:linear-gradient(180deg,#101a2b,#080d18)}
+.scene-saper i{display:grid;place-items:center;border-radius:4px;font:900 13px/1 Consolas,monospace;
+  font-style:normal;background:#1b2940;color:#7fb3ff;border:1px solid rgba(255,255,255,.08)}
+.scene-saper i.open{background:#0d1626;color:#9ad46a}
+.scene-saper i.mine{background:linear-gradient(155deg,#4a1a2a,#2a0a14);box-shadow:0 0 12px rgba(255,70,70,.5)}
+.scene-saper i.flag{background:rgba(255,176,46,.18);box-shadow:0 0 10px rgba(255,176,46,.4)}
+
+/* G) Simon Neon — cztery poduszki */
+.scene-simon{grid-template-columns:repeat(2,46px);grid-auto-rows:38px;gap:4px;padding:8px;
+  background:radial-gradient(150px 90px at 50% 50%,rgba(169,139,255,.2),transparent 72%),#0a0d1c}
+.scene-simon i{opacity:.48;animation:padGlow 2.4s ease-in-out infinite}
+.scene-simon i:nth-child(2){animation-delay:-.6s}
+.scene-simon i:nth-child(3){animation-delay:-1.2s}
+.scene-simon i:nth-child(4){animation-delay:-1.8s}
+.scene-simon i.s1{background:#ff4d6d;border-radius:46px 6px 6px 6px;box-shadow:0 0 16px #ff4d6d}
+.scene-simon i.s2{background:#4ade80;border-radius:6px 46px 6px 6px;box-shadow:0 0 16px #4ade80}
+.scene-simon i.s3{background:#4da3ff;border-radius:6px 6px 6px 46px;box-shadow:0 0 16px #4da3ff}
+.scene-simon i.s4{background:#ffd23f;border-radius:6px 6px 46px 6px;box-shadow:0 0 16px #ffd23f}
+@keyframes padGlow{0%,100%{opacity:.35;filter:saturate(.7)}40%,60%{opacity:1;filter:saturate(1.3)}}
+
+/* H) Snake Neon — wąż i jabłko */
+.scene-snake{grid-template-columns:repeat(8,17px);grid-auto-rows:17px;gap:2px;padding:7px;
+  background:radial-gradient(200px 100px at 50% 30%,rgba(154,212,106,.14),transparent 74%),#08120d}
+.scene-snake i{border-radius:4px;background:rgba(255,255,255,.035)}
+.scene-snake i.s{background:linear-gradient(155deg,#a8f06a,#54b83f);box-shadow:0 0 9px rgba(120,230,110,.7)}
+.scene-snake i.head{display:block;background:radial-gradient(circle at 34% 30%,#e5ffd0,#5fe06a 60%,#21913a);
+  box-shadow:0 0 15px rgba(120,240,130,.9)}
+.scene-snake i.food{background:radial-gradient(circle at 34% 30%,#ff9d9d,#ff3b3b 60%,#8a0f0f);
+  box-shadow:0 0 12px #ff4444;border-radius:50%}
+
+/* N) Neon Breakout — klocki, piłka i łapka */
+.scene-breakout{display:block;background:linear-gradient(180deg,#06121e,#0a0718)}
+.scene-breakout .br{position:absolute;top:16px;left:16px;right:16px;
+  display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.scene-breakout .br i{height:7px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.4),transparent),var(--c);
+  box-shadow:0 0 8px -2px var(--c)}
+.scene-breakout .ball{position:absolute;left:96px;top:54px;width:8px;height:8px;border-radius:50%;
+  background:#fff;box-shadow:0 0 14px 3px #5ef2ff,0 0 26px 6px rgba(94,242,255,.5);
+  animation:ballBounce 1.8s ease-in-out infinite}
+.scene-breakout .pad{position:absolute;left:64px;bottom:12px;width:66px;height:7px;border-radius:99px;
+  background:linear-gradient(90deg,#5ef2ff,#a78bfa);box-shadow:0 0 16px #5ef2ff;
+  animation:padMove 1.8s ease-in-out infinite}
+@keyframes ballBounce{0%,100%{transform:translate(0,0)}50%{transform:translate(16px,-14px)}}
+@keyframes padMove{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}
+
+/* O) Neon Stack — kolorowe klocki */
+.scene-stack{grid-template-columns:repeat(6,18px);grid-auto-rows:18px;gap:2px;padding:8px;
+  background:radial-gradient(200px 100px at 50% 30%,rgba(94,242,255,.14),transparent 74%),#070b18}
+.scene-stack i{border-radius:3px;background:color-mix(in srgb,var(--c) 70%,#0a0f1c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 9px -2px var(--c)}
+
+/* D) Neon Run — neonowe miasto i biegacz */
+.scene-run{background:linear-gradient(180deg,#1b0c33 0%,#3b1454 44%,#ff5d8f 78%,#ffb02e 100%)}
+.scene-run .sun{position:absolute;left:50%;top:30px;width:70px;height:70px;border-radius:50%;
+  transform:translateX(-50%);background:linear-gradient(180deg,#ffd166,#ff5d8f);
+  box-shadow:0 0 40px rgba(255,93,143,.8)}
+.scene-run .sun::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-linear-gradient(180deg,transparent 0 6px,#1b0c33 6px 9px)}
+.scene-run .city{position:absolute;left:0;right:0;bottom:0;height:52px;background:#080513;
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 20px);
+          mask-image:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 20px)}
+.scene-run .runner{position:absolute;left:80px;bottom:12px;font-size:36px;
+  filter:drop-shadow(0 0 10px #45e6ff);animation:runBob .5s ease-in-out infinite}
+.scene-run .lines{position:absolute;left:16px;bottom:30px;width:48px;height:3px;border-radius:9px;
+  background:linear-gradient(90deg,transparent,#45e6ff);animation:speed 1.1s linear infinite}
+@keyframes runBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes speed{0%{opacity:.2;transform:translateX(12px)}50%{opacity:1}100%{opacity:.2;transform:translateX(-12px)}}
+
+/* E) Rycerz Świata — tarcza i miecz */
+.scene-knight{background:radial-gradient(200px 100px at 50% 40%,rgba(94,242,255,.3),transparent 72%),#071426}
+.scene-knight .shield{position:absolute;left:50%;top:52%;width:60px;height:68px;transform:translate(-50%,-50%);
+  background:linear-gradient(155deg,#8fe9ff,#2d6fa8);
+  clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%);
+  box-shadow:0 0 30px rgba(94,242,255,.7);display:grid;place-items:center;font-size:30px;color:#08283e}
+.scene-knight .sword{position:absolute;left:50%;top:52%;font-size:46px;
+  transform:translate(-50%,-52%) rotate(-34deg);animation:swordGleam 2.4s ease-in-out infinite}
+.scene-knight .spark{position:absolute;font-size:17px;animation:pulse 2s ease-in-out infinite}
+@keyframes swordGleam{0%,100%{filter:drop-shadow(0 0 8px #9ad46a)}50%{filter:drop-shadow(0 0 24px #fff)}}
+
+/* I) PUSTKA — mroczna platformówka */
+.scene-void{background:radial-gradient(180px 100px at 50% 28%,rgba(169,139,255,.22),transparent 72%),#090711}
+.scene-void .moon{position:absolute;left:50%;top:14px;width:44px;height:44px;border-radius:50%;
+  transform:translateX(-50%);background:radial-gradient(circle at 34% 30%,#cbb8ff,#5b3fa8);
+  box-shadow:0 0 30px rgba(169,139,255,.7)}
+.scene-void .ground{position:absolute;bottom:12px;left:24px;right:24px;height:14px;border-radius:4px;
+  background:linear-gradient(180deg,#3a2c5c,#17102b);box-shadow:0 -3px 0 rgba(169,139,255,.3)}
+.scene-void .hero{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:34px;
+  filter:drop-shadow(0 0 12px #a98bff);animation:runBob 2.2s ease-in-out infinite}
+.scene-void .eyes{position:absolute;bottom:76px;left:50%;display:flex;gap:6px;transform:translateX(-50%)}
+.scene-void .eyes i{width:6px;height:3px;border-radius:99px;background:#ff77c4;
+  box-shadow:0 0 10px #ff77c4;animation:blink 3s steps(1,end) infinite}
+
+/* J) Neon Heat — miasto, auto i gwiazdka */
+.scene-heat{background:linear-gradient(180deg,#2a0b1e,#5a1230 55%,#ff5a3c 100%)}
+.scene-heat .sun{position:absolute;left:50%;top:18px;width:56px;height:56px;border-radius:50%;
+  transform:translateX(-50%);background:linear-gradient(180deg,#ffd166,#ff5a3c);box-shadow:0 0 34px rgba(255,90,60,.8)}
+.scene-heat .city{position:absolute;left:0;right:0;bottom:0;height:64px;background:#090410;
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 18px,transparent 18px 24px);
+          mask-image:repeating-linear-gradient(90deg,#000 0 18px,transparent 18px 24px)}
+.scene-heat .car{position:absolute;bottom:16px;left:24px;font-size:38px;
+  filter:drop-shadow(0 0 12px #ff5a3c);animation:driveX 2.8s ease-in-out infinite}
+.scene-heat .star{position:absolute;top:10px;right:18px;font-size:28px;
+  filter:drop-shadow(0 0 12px #ffd166);animation:pulse 1.6s ease-in-out infinite}
+@keyframes driveX{0%,100%{transform:translateX(0)}50%{transform:translateX(150px)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.82}50%{transform:scale(1.16);opacity:1}}
+
+/* K) Klockowy Świat — pixelowy kawałek terenu */
+.scene-blocks{background:linear-gradient(180deg,#79b8eb 0%,#79b8eb 40%,#57a33c 40%,#57a33c 52%,#8b5e34 52%,#6b4423 100%)}
+.scene-blocks::before{content:"";position:absolute;inset:0;opacity:.28;
+  background-image:linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px);
+  background-size:20px 20px}
+.scene-blocks .tree{position:absolute;left:38px;bottom:34px;font-size:40px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.25))}
+.scene-blocks .cube{position:absolute;left:136px;bottom:34px;width:34px;height:34px;
+  background:linear-gradient(135deg,#c98b4b 0 50%,#a86b34 50%);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 0 0 1px rgba(255,255,255,.25)}
+.scene-blocks .pig{position:absolute;left:208px;bottom:34px;font-size:30px;animation:runBob 2.4s ease-in-out infinite}
+
+/* L) Neon Krypta — wirujący portal */
+.scene-crypt{background:radial-gradient(160px 90px at 50% 45%,rgba(169,139,255,.3),transparent 72%),#0a0718}
+.scene-crypt .portal{position:absolute;left:50%;top:50%;width:78px;height:78px;
+  transform:translate(-50%,-50%);border-radius:50%;border:3px solid #a98bff;
+  background:conic-gradient(from 0deg,#a98bff,#4da3ff,#a98bff,#ff5d8f,#a98bff);
+  box-shadow:0 0 24px #a98bff,inset 0 0 24px rgba(169,139,255,.6);animation:spinRing 6s linear infinite}
+.scene-crypt .portal::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#0a0718}
+.scene-crypt .skull{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:34px;z-index:2;filter:drop-shadow(0 0 10px #fff)}
+@keyframes spinRing{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* M) Ostatnia Stacja — tunel i snop światła */
+.scene-station{background:linear-gradient(180deg,#0a1412,#040706)}
+.scene-station .tunnel{position:absolute;inset:12px 38px;border-radius:60px 60px 6px 6px;
+  border:2px solid rgba(143,191,162,.25);background:radial-gradient(ellipse at 50% 30%,#12201b,#040706 72%)}
+.scene-station .rails{position:absolute;left:38px;right:38px;bottom:16px;height:2px;
+  background:linear-gradient(90deg,transparent,#8fbfa2,transparent);box-shadow:0 8px 0 -1px rgba(143,191,162,.4)}
+.scene-station .beam{position:absolute;left:50%;top:12px;width:0;height:0;transform:translateX(-50%);
+  border-left:52px solid transparent;border-right:52px solid transparent;border-top:76px solid rgba(143,191,162,.16);
+  animation:beamSweep 3.2s ease-in-out infinite}
+.scene-station .eye{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:32px;
+  filter:drop-shadow(0 0 14px #e04b3a);animation:blink 4s steps(1,end) infinite}
+@keyframes beamSweep{0%,100%{transform:translateX(-70%) rotate(-6deg)}50%{transform:translateX(-30%) rotate(6deg)}}
+
+/* P) Neon Odysseja — platformy i korona */
+.scene-odyssey{background:linear-gradient(180deg,#2a0b2e,#0a0718)}
+.scene-odyssey .plat{position:absolute;left:22px;right:22px;bottom:18px;height:12px;border-radius:4px;
+  background:linear-gradient(90deg,#ff77c4,#a98bff);box-shadow:0 0 18px rgba(255,119,196,.7)}
+.scene-odyssey .plat2{position:absolute;left:62px;right:82px;bottom:58px;height:10px;border-radius:4px;
+  background:#45e6ff;box-shadow:0 0 16px #45e6ff}
+.scene-odyssey .hero{position:absolute;bottom:30px;left:58px;font-size:30px;
+  filter:drop-shadow(0 0 10px #ff77c4);animation:runBob 1.6s ease-in-out infinite}
+.scene-odyssey .crown{position:absolute;top:8px;right:24px;font-size:30px;
+  filter:drop-shadow(0 0 14px #ffd166);animation:pulse 2s ease-in-out infinite}
+.scene-odyssey .bolt{position:absolute;top:32px;left:24px;font-size:20px;filter:drop-shadow(0 0 10px #45e6ff)}
+
+/* Q) Sektor 07 — celownik i wrogowie */
+.scene-sector{background:radial-gradient(180px 90px at 50% 50%,rgba(255,59,92,.22),transparent 72%),#0a0712}
+.scene-sector .cross{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);
+  border:2px solid #ff3b5c;border-radius:50%;box-shadow:0 0 22px rgba(255,59,92,.7)}
+.scene-sector .cross::before,.scene-sector .cross::after{content:"";position:absolute;background:#ff3b5c;box-shadow:0 0 10px #ff3b5c}
+.scene-sector .cross::before{left:50%;top:-14px;bottom:-14px;width:2px;transform:translateX(-50%)}
+.scene-sector .cross::after{top:50%;left:-14px;right:-14px;height:2px;transform:translateY(-50%)}
+.scene-sector .foe{position:absolute;font-size:19px;filter:drop-shadow(0 0 8px #a78bfa);animation:runBob 2s ease-in-out infinite}
+.scene-sector .box{position:absolute;right:28px;bottom:16px;font-size:24px;animation:pulse 1.8s ease-in-out infinite}
+
+/* R) Skrzydła 3D — samolot nad chmurami */
+.scene-wings{background:linear-gradient(180deg,#0a2c4a 0%,#2f7fb8 52%,#8fd0ef 100%)}
+.scene-wings .cloud{position:absolute;width:54px;height:15px;border-radius:99px;background:rgba(255,255,255,.7);
+  filter:blur(1px);animation:cloudMove 7s linear infinite}
+.scene-wings .plane{position:absolute;left:50%;top:52%;font-size:46px;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.4));animation:fly 2.6s ease-in-out infinite}
+.scene-wings .mtn{position:absolute;left:0;right:0;bottom:0;height:34px;background:#265c4a;
+  clip-path:polygon(0 100%,0 70%,14% 20%,26% 74%,42% 8%,60% 78%,76% 26%,100% 80%,100% 100%)}
+@keyframes cloudMove{0%{transform:translateX(-80px)}100%{transform:translateX(360px)}}
+@keyframes fly{0%,100%{transform:translate(-50%,-56%) rotate(-12deg)}50%{transform:translate(-50%,-48%) rotate(-8deg)}}
+
+/* S) Front 1943 — czołg, samolot i wybuch */
+.scene-front{background:linear-gradient(180deg,#1b1c12,#3a3220 60%,#6b5a32)}
+.scene-front .tank{position:absolute;left:24px;bottom:20px;font-size:42px;filter:drop-shadow(0 0 12px rgba(217,178,92,.6))}
+.scene-front .plane{position:absolute;right:30px;top:16px;font-size:30px;filter:drop-shadow(0 0 10px rgba(217,178,92,.5));
+  animation:flySmall 3s ease-in-out infinite}
+.scene-front .boom{position:absolute;left:50%;top:48%;font-size:34px;
+  filter:drop-shadow(0 0 14px #ff8a3d);animation:pulse 1.4s ease-in-out infinite}
+@keyframes flySmall{0%,100%{transform:translateX(-10px) rotate(-12deg)}50%{transform:translateX(10px) rotate(-8deg)}}
+
+/* T) Neon Survivors — horda i kryształy */
+.scene-survivors{background:radial-gradient(180px 90px at 50% 50%,rgba(69,230,255,.24),transparent 72%),#0b101c}
+.scene-survivors .hero{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff,#45e6ff);box-shadow:0 0 22px #45e6ff;
+  animation:pulse 1.2s ease-in-out infinite}
+.scene-survivors .foe{position:absolute;width:10px;height:10px;border-radius:3px;background:#a78bfa;
+  box-shadow:0 0 10px #a78bfa;animation:foeMove 2.4s ease-in-out infinite}
+.scene-survivors .gem{position:absolute;width:8px;height:8px;transform:rotate(45deg);
+  background:#ffd166;box-shadow:0 0 12px #ffd166}
+@keyframes foeMove{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-8px)}}
+
+/* U) Gravity Flip — obracająca się grawitacja */
+.scene-gravity{background:radial-gradient(170px 90px at 50% 50%,rgba(255,91,189,.22),transparent 72%),#0b101c}
+.scene-gravity .ring{position:absolute;left:50%;top:50%;width:66px;height:66px;
+  transform:translate(-50%,-50%);border:2px dashed rgba(255,91,189,.6);border-radius:50%;
+  animation:spinRing 8s linear infinite}
+.scene-gravity .arrow{position:absolute;left:50%;top:50%;font-size:38px;
+  transform:translate(-50%,-50%);filter:drop-shadow(0 0 12px #ff5bbd)}
+.scene-gravity .diamond{position:absolute;left:50%;top:50%;width:12px;height:12px;
+  transform:translate(-50%,-50%) rotate(45deg);background:#ffd166;
+  box-shadow:0 0 16px #ffd166;animation:pulse 1.6s ease-in-out infinite}
+
+/* V) Kot vs Biurko — kot i bałagan na blacie */
+.scene-cat{background:linear-gradient(180deg,#2a1820,#4a2a26 62%,#6b4630 62%,#4a2c1c)}
+.scene-cat .desk{position:absolute;left:0;right:0;bottom:0;height:36px;
+  background:linear-gradient(180deg,#8b5a34,#5a3520);box-shadow:inset 0 3px 0 rgba(255,255,255,.12)}
+.scene-cat .cat{position:absolute;left:30px;bottom:32px;font-size:44px;
+  filter:drop-shadow(0 0 12px rgba(255,179,64,.5));animation:runBob 2s ease-in-out infinite}
+.scene-cat .cup{position:absolute;left:140px;bottom:34px;font-size:28px}
+.scene-cat .box{position:absolute;left:196px;bottom:34px;font-size:28px}
+.scene-cat .boom{position:absolute;right:26px;bottom:34px;font-size:28px;animation:pulse 1.6s ease-in-out infinite}
+
+/* W) GŁĘBIE — łuk, miecz i kuźnia */
+.scene-depths{background:radial-gradient(180px 100px at 50% 40%,rgba(94,234,212,.2),transparent 72%),#07100d}
+.scene-depths .arch{position:absolute;left:50%;top:50%;width:100px;height:92px;
+  transform:translate(-50%,-50%);border-radius:50px 50px 6px 6px;
+  border:2px solid rgba(94,234,212,.35);background:linear-gradient(180deg,rgba(94,234,212,.12),rgba(0,0,0,.4))}
+.scene-depths .sword{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-40deg);
+  font-size:40px;filter:drop-shadow(0 0 14px #5eead4)}
+.scene-depths .flame{position:absolute;left:24px;bottom:12px;font-size:26px;
+  animation:pulse 1.3s ease-in-out infinite;filter:drop-shadow(0 0 12px #ff8a3d)}
+.scene-depths .anvil{position:absolute;right:26px;bottom:12px;font-size:26px}
+
 .card h2{margin:4px 0 0;font-size:19px;font-weight:900;letter-spacing:-.2px;line-height:1.25}
 .card h2 small{display:block;margin-top:3px;font-size:11.5px;font-weight:800;letter-spacing:.5px;
   text-transform:uppercase;color:color-mix(in srgb, var(--ac) 78%, #fff)}
@@ -303,16 +648,33 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;text-a
   <header class="head">
     <div class="mark">★</div>
     <div>
-      <h1>Centrum gier<span class="count">8 gier</span></h1>
+      <h1>Centrum gier<span class="count">35 gier</span></h1>
       <p>Wszystko działa w przeglądarce, offline — bez internetu i bez instalacji. Kliknij kartę, żeby zagrać.</p>
     </div>
   </header>
 
   <section class="cards">
 
-    <!-- 1. CASE OPENER -->
-    <article class="card" data-game="skrzynki" data-href="skrzynki/skrzynki.html" tabindex="0" style="--ac:#ffb02e">
+    
+    
+    
+    
+    <article class="card" data-game="epoka" data-href="games/epoka-konfliktow.html" tabindex="0" style="--ac:#4ade80">
       <span class="key">1</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev">
+        <div class="mini-map"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <h2>Epoka Konfliktów <small>turowa strategia na mapie świata</small></h2>
+      <p>Wciel się w jedno z 190 państw na prawdziwej mapie świata: gospodarka, armie, dyplomacja i podboje — aż zostaniesz mocarstwem.</p>
+      <div class="tags"><span>🗺️ 3933 prowincje</span><span>🌍 190 państw</span><span>🤝 dyplomacja</span><span>💾 zapisy 1–3</span></div>
+      <div class="row">
+        <a class="play" href="games/epoka-konfliktow.html">▶ Zagraj</a>
+        <a class="newtab" href="games/epoka-konfliktow.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+      </div>
+    </article>
+    <article class="card" data-game="skrzynki" data-href="games/skrzynki/skrzynki.html" tabindex="0" style="--ac:#ffb02e">
+      <span class="key">2</span>
       <span class="last">▶ ostatnio grane</span>
       <div class="prev">
         <span class="pointer"></span>
@@ -328,50 +690,86 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;text-a
       <p>Otwieraj 47 skrzynek, zdobywaj skóry, rzadkie noże i ✦ relikty, kupuj w sklepie, otwieraj pakiety i eventy, poluj na efekty broni (tęcza, diament) i bardzo rzadkie 🔑 kody, rozwijaj perki, kompletuj album kolekcji i walcz z AI o stawkę w bitwach.</p>
       <div class="tags"><span>💰 47 skrzynek</span><span>🤡 troll</span><span>🛒 sklep</span><span>🎁 pakiety</span><span>🎉 oferty eventowe</span><span>🎰 eventy efektów</span><span>🔑 kody</span><span>⚔️ bitwy z AI</span><span>📖 album</span><span>🍀 koniczyna</span></div>
       <div class="row">
-        <a class="play" href="skrzynki/skrzynki.html">▶ Zagraj</a>
-        <a class="newtab" href="skrzynki/skrzynki.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+        <a class="play" href="games/skrzynki/skrzynki.html">▶ Zagraj</a>
+        <a class="newtab" href="games/skrzynki/skrzynki.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
       </div>
     </article>
-
-    <!-- 2. KÓŁKO I KRZYŻYK -->
-    <article class="card" data-game="kolo" data-href="kolo-i-krzyzyk.html" tabindex="0" style="--ac:#4da3ff">
-      <span class="key">2</span>
-      <span class="last">▶ ostatnio grane</span>
-      <div class="prev">
-        <div class="board">
-          <i class="x win">✕</i><i class="o">◯</i><i class="x">✕</i>
-          <i class="o">◯</i><i class="x win">✕</i><i></i>
-          <i></i><i class="o">◯</i><i class="x win">✕</i>
-        </div>
-      </div>
-      <h2>Kółko i krzyżyk <small>ty kontra bot AI</small></h2>
-      <p>Klasyk w pięciu poziomach trudności — od Łatwego do Niemożliwego. Licznik wyników, podpowiedzi i animacje ruchów.</p>
-      <div class="tags"><span>🤖 5 poziomów AI</span><span>🏆 licznik wyników</span><span>📱 na telefon</span></div>
-      <div class="row">
-        <a class="play" href="kolo-i-krzyzyk.html">▶ Zagraj</a>
-        <a class="newtab" href="kolo-i-krzyzyk.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
-      </div>
-    </article>
-
-    <!-- 3. EPOKA KONFLIKTÓW -->
-    <article class="card" data-game="epoka" data-href="epoka-konfliktow.html" tabindex="0" style="--ac:#4ade80">
+    <article class="card" data-game="skrzydla3d" data-href="games/skrzydla-3d.html" tabindex="0" style="--ac:#5ecbff">
       <span class="key">3</span>
       <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-wings"><span class="cloud" style="top:22px"></span><span class="cloud" style="top:58px;left:120px;animation-delay:-3s"></span><span class="plane">✈️</span><span class="mtn"></span></div></div>
+      <h2>Skrzydła 3D <small>air combat · wersja 2.3</small></h2>
+      <p>Własny silnik 3D na canvasie i cztery tryby: nieskończone fale, sześć misji kampanii, wyścig pierścieni na czas i przetrwanie. Nad nieskończonym terenem spotkasz generatorowane wsie i miasta z domami, ulicami i polami, a morze, lasy i góry zyskały drobne detale. Namierzaj wrogów rakietami i odblokowuj w hangaru pięć samolotów za monety z eliminacji.</p>
+      <div class="tags"><span>✈️ lot 3D v2.3</span><span>🏘️ wsie i miasta</span><span>🖼️ tekstury terenu</span><span>🎖️ 6 misji kampanii</span><span>🌊 fale</span><span>⭕ wyścig na czas</span><span>⏱️ przetrwanie</span><span>🪙 hangar i monety</span><span>🚀 rakiety</span><span>👑 boss</span></div>
+      <div class="row"><a class="play" href="games/skrzydla-3d.html">▶ Zagraj</a><a class="newtab" href="games/skrzydla-3d.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="kulki" data-href="games/kulki-arena.html" tabindex="0" style="--ac:#45e6ff">
+      <span class="key">4</span>
+      <span class="last">▶ ostatnio grane</span>
       <div class="prev">
-        <div class="mini-map"><i></i><i></i><i></i><i></i></div>
+        <div class="mini-arena">
+          <i class="orb" style="left:28px;top:31px;width:23px;height:23px;--c:#ff3b5c"></i>
+          <span class="hp" style="left:40px;top:24px;--fill:68%"></span>
+          <i class="orb" style="left:136px;top:18px;width:19px;height:19px;--c:#3bc9ff"></i>
+          <span class="hp" style="left:146px;top:12px;--fill:91%"></span>
+          <i class="orb" style="left:108px;top:60px;width:16px;height:16px;--c:#ffd93d"></i>
+          <span class="hp" style="left:116px;top:53px;--fill:44%"></span>
+          <i class="orb" style="left:58px;top:63px;width:13px;height:13px;--c:#9b6bff"></i>
+          <span class="hp" style="left:65px;top:57px;--fill:82%"></span>
+          <span class="impact"></span>
+          <span class="spark" style="left:82px;top:37px"></span>
+          <span class="spark" style="left:117px;top:50px;animation-delay:-.7s"></span>
+        </div>
       </div>
-      <h2>Epoka Konfliktów <small>turowa strategia na mapie świata</small></h2>
-      <p>Wciel się w jedno z 190 państw na prawdziwej mapie świata: gospodarka, armie, dyplomacja i podboje — aż zostaniesz mocarstwem.</p>
-      <div class="tags"><span>🗺️ 3933 prowincje</span><span>🌍 190 państw</span><span>🤝 dyplomacja</span><span>💾 zapisy 1–3</span></div>
+      <h2>Kulkowa Arena <small>fizyka · 3 tryby · rekordy</small></h2>
+      <p>Kolorowe kule walczą same — teraz z bronią i unikalnymi efektami: topór kruszy pancerz, miecz powoduje krwawienie, a łuk truje. Kule zbierają rdzenie mocy, wykorzystują boosty na trzech torach i ścigają się o rekordy. Wybierz ARSENAŁ, WYŚCIG albo PĘTA i patrz na chaos.</p>
+      <div class="tags"><span>⚔️ broń i efekty</span><span>✦ rdzenie mocy</span><span>🏁 wyścig</span><span>🗺️ 3 tory</span><span>⛓ pęta</span><span>⚛️ prawdziwa fizyka</span><span>🏆 rekordy kariery</span><span>⚙️ opcje efektów</span></div>
       <div class="row">
-        <a class="play" href="epoka-konfliktow.html">▶ Zagraj</a>
-        <a class="newtab" href="epoka-konfliktow.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+        <a class="play" href="games/kulki-arena.html">▶ Zagraj</a>
+        <a class="newtab" href="games/kulki-arena.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
       </div>
     </article>
-
-    <!-- 4. EMOTES VS MOBS -->
-    <article class="card" data-game="emotes" data-href="emotes-vs-mobs.html" tabindex="0" style="--ac:#ff5d8f">
-      <span class="key">4</span>
+    <article class="card" data-game="mosty" data-href="games/mosty/index.html" tabindex="0" style="--ac:#ffb347">
+      <span class="key">5</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev">
+        <img class="game-icon" src="games/mosty/icon.svg" alt="Mostownia — kratownicowy most nad kanionem" width="94" height="94">
+      </div>
+      <h2>Mostownia <small>symulator inżyniera · fizyka mostów</small></h2>
+      <p>Projektuj mosty z drewna, stali i lin, pilnuj budżetu i przeprowadź pojazd przez kanion. Prawdziwa sprężystość, pękające belki i pięć poziomów.</p>
+      <div class="tags"><span>🌉 5 poziomów</span><span>⚙️ fizyka 360 Hz</span><span>🚗 4 pojazdy</span><span>⭐ ocena 1–3</span><span>💾 zapis projektu</span></div>
+      <div class="row">
+        <a class="play" href="games/mosty/index.html">▶ Zagraj</a>
+        <a class="newtab" href="games/mosty/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+      </div>
+    </article>
+    <article class="card" data-game="front1943" data-href="games/czolgi-ww2/index.html" tabindex="0" style="--ac:#d9b25c">
+      <span class="key">6</span>
+      <div class="prev"><div class="scene scene-front"><span class="tank">🛢️</span><span class="plane">✈️</span><span class="boom">💥</span></div></div>
+      <h2>Front 1943 <small>czołgi i skrzydła · v2</small></h2>
+      <p>Drużynowa bitwa 3D w czasach II wojny światowej. Zdobywaj punkty A/B/C i wyczerpuj bilety czerwonych albo graj w bitwie zniszczenia. Wybierz jeden z 9 pojazdów, przełączaj AP/HE, stawiaj dym, naprawiaj uszkodzone moduły i odblokowuj nowe maszyny za XP. Dzień, zmrok, noc i mgła; cienie, ślady gąsienic, kokpit i podgląd 3D w hangarze.</p>
+      <div class="tags"><span>🎯 2 tryby</span><span>🛢️ 4 czołgi</span><span>✈️ 5 samolotów WWII</span><span>🌙 4 pogody</span><span>💥 przebicia i rykoszety</span><span>🔥 pożary i wraki</span><span>💨 dym i naprawa</span><span>🏅 XP i rangi</span><span>🔵 vs 🔴 AI</span></div>
+      <div class="row"><a class="play" href="games/czolgi-ww2/index.html">▶ Zagraj</a><a class="newtab" href="games/czolgi-ww2/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="pustka" data-href="games/pustka/index.html" tabindex="0" style="--ac:#a98bff">
+      <span class="key">7</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-void"><span class="moon"></span><span class="eyes"><i></i><i></i></span><span class="hero">🗡️</span><span class="ground"></span></div></div>
+      <h2>PUSTKA <small>mroczna platformówka 2D</small></h2>
+      <p>Inspirowana Hollow Knight mroczna kraina: podwójny skok, odbicie od ściany, pazur z kombo trzech uderzeń, ciężki cios, zaklęcia i pogo. Odpoczynek przy ławce zapisuje postęp.</p>
+      <div class="tags"><span>🗡️ combi i pogo</span><span>✦ zaklęcia</span><span>💾 zapis gry</span><span>🎵 muzyka w kodzie</span></div>
+      <div class="row"><a class="play" href="games/pustka/index.html">▶ Zagraj</a><a class="newtab" href="games/pustka/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="glebie" data-href="games/podziemia/index.html" tabindex="0" style="--ac:#5eead4">
+      <span class="key">8</span>
+      <div class="prev"><div class="scene scene-depths"><span class="arch"></span><span class="sword">⚔️</span><span class="flame">🔥</span><span class="anvil">🔨</span></div></div>
+      <h2>GŁĘBIE 2.1 <small>idle dungeon · runy, umiejętności i kuźnia</small></h2>
+      <p>Czteroosobowa drużyna walczy sama, a Ty dokładasz ciosy i furie. Z wrogów spadają surowce, z których w kuźni wykujesz 18 rodzajów mieczy, toporów, kusz i zbroi — każdy z własnym efektem: ogień, trucizna, krytyk, leczenie, ogłuszenie czy łańcuch. Doskonal sprzęt do +10, kupuj 20 ulepszeń, pokonuj elity i bossów, zbieraj 21 osiągnięć i 7 zleceń, a potem odradzaj się za dusze i przebudzaj za esencje. Progres działa też podczas nieobecności.</p>
+      <div class="tags"><span>⚔️ auto-walka</span><span>🔷 6 gniazd run</span><span>✦ 4 umiejętności</span><span>⚡ kombo</span><span>⏩ czas do 8×</span><span>🔨 18 przepisów</span><span>🔥 efekty broni</span><span>🏛️ świątynia dusz</span><span>⭐ elity i bossowie</span><span>🏆 25 osiągnięć</span><span>📜 9 zleceń</span><span>💾 zapis i kopia</span></div>
+      <div class="row"><a class="play" href="games/podziemia/index.html">▶ Zagraj</a><a class="newtab" href="games/podziemia/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="emotes" data-href="games/emotes-vs-mobs.html" tabindex="0" style="--ac:#ff5d8f">
+      <span class="key">9</span>
       <span class="last">▶ ostatnio grane</span>
       <div class="prev">
         <div class="mini-td">
@@ -397,65 +795,39 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;text-a
       <p>Moby idą pasami z prawej wprost do Twojego domu. Sadz emote’y na trawie, klikaj monety 💰, ulepszaj drużynę i nie pozwól, żeby ktokolwiek dotarł do domu — kosiarki ratują tylko raz! Tryb zwykły z tablicą wyników albo <b>sandbox</b> z nieskończonym złotem.</p>
       <div class="tags"><span>😠 10 typów emote’ów</span><span>🧪 sandbox ∞ złoto</span><span>🏆 tablica wyników</span><span>🎨 własne ikony SVG</span><span>🚜 5 kosiarek</span><span>👾 fale + bossy</span></div>
       <div class="row">
-        <a class="play" href="emotes-vs-mobs.html">▶ Zagraj</a>
-        <a class="newtab" href="emotes-vs-mobs.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+        <a class="play" href="games/emotes-vs-mobs.html">▶ Zagraj</a>
+        <a class="newtab" href="games/emotes-vs-mobs.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
       </div>
     </article>
-
-    <!-- 5. NIGHT SHIFT: THE FORGOTTEN -->
-    <article class="card" data-game="nightshift" data-href="night-shift-the-forgotten.html" tabindex="0" style="--ac:#a78bfa">
-      <span class="key">5</span>
+    <article class="card" data-game="krypta" data-href="games/neon-krypta.html" tabindex="0" style="--ac:#a98bff">
+      <span class="key">A</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-crypt"><span class="portal"></span><span class="skull">💀</span></div></div>
+      <h2>Neon Krypta <small>roguelike 2D · 12 pięter · 13 map</small></h2>
+      <p>Ogromny top-down roguelike: trzynaście różnych map — zalana komnata, kuźnia z lawą, labirynt, reaktor, katedra, jaskinia z kwasem, lodowa komnata, ciemny zakąt, rozpad, wir i ogród leczący. Elity i czterej bossowie na własnych arenach, każdy z trzema fazami, telegrafowanymi szarżami, laserami, minami i deszczem pocisków. Dziewięć broni: blaster, rozpryskiwacz, szyna, minigun, RPG, granatnik z odbijającym się pociskiem, salwa trzech rakiet, szrapnel wybuchający odłamkami oraz tesla skacząca po wrogach. Każdy wybuch rani całą grupę potworów w promieniu. Do tego artefakty, awanse, kombo, dash i muzyka w kodzie.</p>
+      <div class="tags"><span>🌀 12 pięter / 13 map</span><span>👾 elity i 5 typów wrogów</span><span>💀 4 bossów × 3 fazy</span><span>🔫 9 broni</span><span>💥 RPG / granaty / szrapnel AoE</span><span>🔥 minigun i salwa</span><span>⚡ tesla</span><span>✦ artefakty i ulepszenia</span><span>🌊 woda / lawa / kwas / lód / wiatr</span><span>🗺️ minimapa</span><span>🎵 muzyka w kodzie</span></div>
+      <div class="row"><a class="play" href="games/neon-krypta.html">▶ Zagraj</a><a class="newtab" href="games/neon-krypta.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="doom93" data-href="games/doom-93.html" tabindex="0" style="--ac:#e8b73c">
+      <span class="key">B</span>
       <span class="last">▶ ostatnio grane</span>
       <div class="prev">
-        <div class="mini-cam">
-          <i></i><i class="on"></i><i></i><i></i>
-          <i class="on"></i><i></i><i></i><i class="on"></i>
-          <i></i><i></i><i class="on"></i><i></i>
-          <span class="rec"></span>
-          <span class="scan"></span>
-          <span class="eyes"><b></b><b></b></span>
+        <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 65%,#3a1a10 0%,#080504 72%);color:#e8b73c;font-family:monospace">
+          <span style="font-size:26px;font-weight:900;letter-spacing:3px;text-shadow:3px 3px 0 #6b1f10">HELLGATE</span>
+          <span style="font-size:11px;letter-spacing:5px;color:#d4612e">’93</span>
+          <span style="display:flex;gap:6px;margin-top:6px"><i style="width:12px;height:12px;background:#9e2c1c;border:2px solid #e8b73c"></i><i style="width:12px;height:12px;background:#c48b84;border:2px solid #e8b73c"></i><i style="width:12px;height:12px;background:#5d6b3a;border:2px solid #e8b73c"></i></span>
         </div>
       </div>
-      <h2>Night Shift: The Forgotten <small>horror · ochrona nocna</small></h2>
-      <p>Nocna zmiana w zamkniętym centrum rozrywki „Kalejdoskop”. Pilnuj dwunastu kamer, zamykaj drzwi i oszczędzaj energię, bo po budynku chodzą animatroniki-maskotki, a każda z nich zabija inaczej. Od 12:00 AM do 6:00 AM — sześć nocy, szósta to Koszmar.</p>
-      <div class="tags"><span>🎥 12 kamer</span><span>🧸 7 przeciwników</span><span>⚡ energia</span><span>📞 telefon z głosem</span><span>🌙 6 nocy</span><span>🔊 dźwięk w kodzie</span></div>
+      <h2>Hellgate ’93 <small>DOOM 1 · raycasting FPS</small></h2>
+      <p>Klasyczna strzelanka z widokiem pierwszoosobowym: 3 epizody, 8 broni (w tym BFG 9000), 7 rodzajów potworów z bossem Hell Lord, teleporty, kombo, automapa, kolorowe światła i muzyka. Obracaj widok myszką, strzelaj i znajdź wyjście z piekła.</p>
+      <div class="tags"><span>🔫 8 broni</span><span>👹 boss + 6 wrogów</span><span>🗺️ 3 epizody</span><span>🌀 teleporty</span><span>🔥 kombo</span><span>⚙️ opcje</span></div>
       <div class="row">
-        <a class="play" href="night-shift-the-forgotten.html">▶ Zagraj</a>
-        <a class="newtab" href="night-shift-the-forgotten.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+        <a class="play" href="games/doom-93.html">▶ Zagraj</a>
+        <a class="newtab" href="games/doom-93.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
       </div>
     </article>
-
-    <!-- 6. KULKOWA ARENA -->
-    <article class="card" data-game="kulki" data-href="kulki-arena.html" tabindex="0" style="--ac:#45e6ff">
-      <span class="key">6</span>
-      <span class="last">▶ ostatnio grane</span>
-      <div class="prev">
-        <div class="mini-arena">
-          <i class="orb" style="left:28px;top:31px;width:23px;height:23px;--c:#ff3b5c"></i>
-          <span class="hp" style="left:40px;top:24px;--fill:68%"></span>
-          <i class="orb" style="left:136px;top:18px;width:19px;height:19px;--c:#3bc9ff"></i>
-          <span class="hp" style="left:146px;top:12px;--fill:91%"></span>
-          <i class="orb" style="left:108px;top:60px;width:16px;height:16px;--c:#ffd93d"></i>
-          <span class="hp" style="left:116px;top:53px;--fill:44%"></span>
-          <i class="orb" style="left:58px;top:63px;width:13px;height:13px;--c:#9b6bff"></i>
-          <span class="hp" style="left:65px;top:57px;--fill:82%"></span>
-          <span class="impact"></span>
-          <span class="spark" style="left:82px;top:37px"></span>
-          <span class="spark" style="left:117px;top:50px;animation-delay:-.7s"></span>
-        </div>
-      </div>
-      <h2>Kulkowa Arena <small>fizyka · 3 tryby · rekordy</small></h2>
-      <p>Kolorowe kule walczą same — teraz z bronią i unikalnymi efektami: topór kruszy pancerz, miecz powoduje krwawienie, a łuk truje. Kule zbierają rdzenie mocy, wykorzystują boosty na trzech torach i ścigają się o rekordy. Wybierz ARSENAŁ, WYŚCIG albo PĘTA i patrz na chaos.</p>
-      <div class="tags"><span>⚔️ broń i efekty</span><span>✦ rdzenie mocy</span><span>🏁 wyścig</span><span>🗺️ 3 tory</span><span>⛓ pęta</span><span>⚛️ prawdziwa fizyka</span><span>🏆 rekordy kariery</span><span>⚙️ opcje efektów</span></div>
-      <div class="row">
-        <a class="play" href="kulki-arena.html">▶ Zagraj</a>
-        <a class="newtab" href="kulki-arena.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
-      </div>
-    </article>
-
-    <!-- 7. SZACHY -->
-    <article class="card" data-game="szachy" data-href="szachy/index.html" tabindex="0" style="--ac:#9ad46a">
-      <span class="key">7</span>
+    <article class="card" data-game="szachy" data-href="games/szachy/index.html" tabindex="0" style="--ac:#9ad46a">
+      <span class="key">C</span>
       <span class="last">▶ ostatnio grane</span>
       <div class="prev">
         <div class="chess-prev">
@@ -469,52 +841,233 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;text-a
       <p>Pełne zasady: bicie w przelocie, roszada, promocja i szach mat. Sześć poziomów trudności — od spokojnego nowicjusza po mistrza, który nie wybacza błędów.</p>
       <div class="tags"><span>♟ 6 poziomów AI</span><span>♜ pełne zasady</span><span>💡 podpowiedzi</span><span>↩️ cofanie ruchów</span></div>
       <div class="row">
-        <a class="play" href="szachy/index.html">▶ Zagraj</a>
-        <a class="newtab" href="szachy/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+        <a class="play" href="games/szachy/index.html">▶ Zagraj</a>
+        <a class="newtab" href="games/szachy/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
       </div>
     </article>
-
-    <!-- 8. MOSTOWNIA -->
-    <article class="card" data-game="mosty" data-href="mosty/index.html" tabindex="0" style="--ac:#ffb347">
-      <span class="key">8</span>
+    <article class="card" data-game="odysseja" data-href="games/neon-odysseja.html" tabindex="0" style="--ac:#ff77c4">
+      <span class="key">D</span>
       <span class="last">▶ ostatnio grane</span>
-      <div class="prev">
-        <img class="game-icon" src="mosty/icon.svg" alt="Mostownia — kratownicowy most nad kanionem" width="94" height="94">
-      </div>
-      <h2>Mostownia <small>symulator inżyniera · fizyka mostów</small></h2>
-      <p>Projektuj mosty z drewna, stali i lin, pilnuj budżetu i przeprowadź pojazd przez kanion. Prawdziwa sprężystość, pękające belki i pięć poziomów.</p>
-      <div class="tags"><span>🌉 5 poziomów</span><span>⚙️ fizyka 360 Hz</span><span>🚗 4 pojazdy</span><span>⭐ ocena 1–3</span><span>💾 zapis projektu</span></div>
-      <div class="row">
-        <a class="play" href="mosty/index.html">▶ Zagraj</a>
-        <a class="newtab" href="mosty/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
-      </div>
+      <div class="prev"><div class="scene scene-odyssey"><span class="plat"></span><span class="plat2"></span><span class="hero">🦘</span><span class="crown">👑</span><span class="bolt">⚡</span></div></div>
+      <h2>Neon Odysseja <small>duża platformówka · 8 światów</small></h2>
+      <p>Wyrusz przez osiem poziomów: las, jaskinię, lodowisko, kuźnię, pustynię, niebo, sektor cyber i tron mroku. Podwójny skok, dash, miecz, strzały, dwa bossowie, sklep z ulepszeniami i zapis postępu.</p>
+      <div class="tags"><span>🗡️ 8 poziomów</span><span>🦘 skok i dash</span><span>👾 4 typy wrogów</span><span>👑 2 bossów</span><span>🛒 sklep i ulepszenia</span><span>💾 zapis gry</span><span>🎵 muzyka w kodzie</span></div>
+      <div class="row"><a class="play" href="games/neon-odysseja.html">▶ Zagraj</a><a class="newtab" href="games/neon-odysseja.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
     </article>
-
-    <!-- 9. NIGHT WATCH: 360° -->
-    <article class="card" data-game="nw360" data-href="night-watch-360.html" tabindex="0" style="--ac:#7dff9b">
-      <span class="key">9</span>
+    <article class="card" data-game="sektor07" data-href="games/sektor-07.html" tabindex="0" style="--ac:#ff3b5c">
+      <span class="key">E</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-sector"><span class="foe" style="left:34px;top:24px">👾</span><span class="foe" style="right:40px;top:34px;animation-delay:-.7s">👾</span><span class="cross"></span><span class="box">🎁</span></div></div>
+      <h2>Sektor 07 <small>duża gra akcji · 10 fal</small></h2>
+      <p>Wielka strzelanka top-down: 5 broni, 6 typów wrogów, dwa bossowie, 20+ ulepszeń wybieranych po każdym poziomie, kombo, unik, tarcza i skrzynie-niespodzianki z losowym efektem.</p>
+      <div class="tags"><span>🔫 5 broni</span><span>👾 6 typów wrogów</span><span>👑 2 bossów</span><span>⚡ 20+ ulepszeń</span><span>🎁 niespodzianki</span><span>📱 dotyk</span><span>💾 rekord</span><span>🎵 dźwięk w kodzie</span></div>
+      <div class="row"><a class="play" href="games/sektor-07.html">▶ Zagraj</a><a class="newtab" href="games/sektor-07.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="neonStrike" data-href="games/neon-strike.html" tabindex="0" style="--ac:#ff3b5c">
+  <span class="key">F</span>
+  <span class="last">▶ ostatnio grane</span>
+  <div class="prev"><div class="mini-simple" style="background:radial-gradient(220px 110px at 50% 74%,rgba(255,59,92,.26),transparent 72%),#0a0d1c"><i>🔫</i><i>👾</i><i>⚡</i><i>💥</i></div></div>
+  <h2>Neon Strike <small>wielka gra akcji</small></h2>
+  <p>Neonowa strzelanka z wieloma poziomami, wrogami i efektami. Walcz, zbieraj ulepszenia i przetrwaj kolejne fale.</p>
+  <div class="tags"><span>🔫 akcja</span><span>👾 wrogowie</span><span>⚡ neon</span><span>🎯 poziomy</span></div>
+  <div class="row"><a class="play" href="games/neon-strike.html">▶ Zagraj</a><a class="newtab" href="games/neon-strike.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+</article>
+    <article class="card" data-game="stacja" data-href="games/ostatnia-stacja.html" tabindex="0" style="--ac:#8fbfa2">
+      <span class="key">G</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-station"><span class="tunnel"></span><span class="rails"></span><span class="beam"></span><span class="eye">👁️</span></div></div>
+      <h2>Ostatnia Stacja <small>horror 3D · first-person</small></h2>
+      <p>Mroczny peron podziemnej stacji. Znajdź trzy bezpieczniki i otwórz bramę, ale pamiętaj: istota zastyga tylko wtedy, gdy patrzysz prosto na nią. Latarka, ciemność, przestrzenny dźwięk i czysty raycasting — wszystko w jednym pliku.</p>
+      <div class="tags"><span>🔦 latarka</span><span>👁️ zastyga wzrokiem</span><span>🎧 dźwięk 3D</span><span>🧱 tekstury w kodzie</span><span>🚪 jedna noc</span></div>
+      <div class="row"><a class="play" href="games/ostatnia-stacja.html">▶ Zagraj</a><a class="newtab" href="games/ostatnia-stacja.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="rycerz" data-href="games/rycerz-swiatla.html" tabindex="0" style="--ac:#5ef2ff">
+      <span class="key">H</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-knight"><span class="shield">✦</span><span class="sword">⚔️</span><span class="spark" style="left:38px;top:20px">✨</span><span class="spark" style="right:36px;bottom:20px;animation-delay:-.8s">✨</span></div></div>
+      <h2>Rycerz Świata <small>edycja rozszerzona · platformówka</small></h2>
+      <p>Pięć poziomów, skok podwójny, miecz, dash i kombo. Zbieraj monety, wydawaj je na ulepszenia między poziomami i walcz z bossami. Rekordy zapisują się w przeglądarce.</p>
+      <div class="tags"><span>⚔️ 5 poziomów</span><span>🛒 ulepszenia</span><span>💥 combo</span><span>🏆 rekordy</span></div>
+      <div class="row"><a class="play" href="games/rycerz-swiatla.html">▶ Zagraj</a><a class="newtab" href="games/rycerz-swiatla.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="wyscig" data-href="games/wyscig.html" tabindex="0" style="--ac:#ff5a3c">
+  <span class="key">I</span>
+  <span class="last">▶ ostatnio grane</span>
+  <div class="prev"><div class="mini-simple" style="background:radial-gradient(220px 110px at 50% 74%,rgba(255,90,60,.26),transparent 72%),#0a0d1c"><i>🏁</i><i>🚗</i><i>🏜️</i></div></div>
+  <h2>Pustynny Wyścig <small>kampania · szybki wyścig</small></h2>
+  <p>Przejedź pustynne trasy w trybie kampanii albo wybierz szybki wyścig. Steruj samochodem, omijaj przeszkody i walcz o najlepszy czas.</p>
+  <div class="tags"><span>🏁 wyścigi</span><span>🏜️ pustynia</span><span>🏆 kampania</span></div>
+  <div class="row"><a class="play" href="games/wyscig.html">▶ Zagraj</a><a class="newtab" href="games/wyscig.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+</article>
+    <article class="card" data-game="survivors" data-href="games/neon-survivors.html" tabindex="0" style="--ac:#45e6ff">
+      <span class="key">J</span>
+      <div class="prev"><div class="scene scene-survivors"><span class="foe" style="left:48px;top:32px"></span><span class="foe" style="left:84px;top:62px;animation-delay:-.5s"></span><span class="foe" style="right:60px;top:30px;animation-delay:-1s"></span><span class="foe" style="right:46px;bottom:26px;animation-delay:-1.5s"></span><span class="gem" style="left:62px;top:70px"></span><span class="gem" style="right:70px;top:60px"></span><span class="hero"></span></div></div>
+      <h2>Neon Survivors <small>przetrwaj hordę</small></h2>
+      <p>Automatyczna broń, rosnące fale potworów i awanse co poziom. Zbieraj kryształy, odblokowuj cztery bronie, wybieraj ulepszenia i przetrwaj jak najdłużej. Boss co 2 minuty.</p>
+      <div class="tags"><span>👾 hordy wrogów</span><span>✦ 4 bronie</span><span>⬆️ awanse</span><span>💀 bossowie</span><span>🏆 rekord</span></div>
+      <div class="row"><a class="play" href="games/neon-survivors.html">▶ Zagraj</a><a class="newtab" href="games/neon-survivors.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="wojnaSwiatow" data-href="games/wojna-swiatow/index.html" tabindex="0" style="--ac:#d9b25c">
+  <span class="key">K</span>
+  <span class="last">▶ ostatnio grane</span>
+  <div class="prev"><div class="mini-simple" style="background:radial-gradient(220px 110px at 50% 74%,rgba(217,178,92,.26),transparent 72%),#0a0d1c"><i>🌍</i><i>🎖️</i><i>🤝</i></div></div>
+  <h2>Wojna Świata <small>symulator kampanii · edycja rozszerzona</small></h2>
+  <p>Własna wersja symulatora kampanii: wybierz państwo, rekrutuj oddziały, przygotowuj ataki i prowadź wojnę z dniem po dniu.</p>
+  <div class="tags"><span>🌍 państwa</span><span>🎖️ rekrutacja</span><span>⚔️ ataki</span><span>📅 kampania</span></div>
+  <div class="row"><a class="play" href="games/wojna-swiatow/index.html">▶ Zagraj</a><a class="newtab" href="games/wojna-swiatow/index.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+</article>
+    <article class="card" data-game="breakout" data-href="games/neon-breakout.html" tabindex="0" style="--ac:#5ef2ff">
+      <span class="key">L</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-breakout"><div class="br"><i style="--c:#ff5d8f"></i><i style="--c:#ffb02e"></i><i style="--c:#4ade80"></i><i style="--c:#45e6ff"></i><i style="--c:#a78bfa"></i><i style="--c:#ff5d8f"></i><i style="--c:#ffb02e"></i><i style="--c:#4ade80"></i></div><i class="ball"></i><span class="pad"></span></div></div>
+      <h2>Neon Breakout <small>arkanoid 2D · 8 poziomów</small></h2>
+      <p>Odbij piłkę łapką i zniszcz wszystkie klocki na ośmiu planszach. Zbieraj power-upy: trzy piłki, laser, przebicie, barierę i spowolnienie. Kombo podbija wynik, złote klocki zawsze dają bonus.</p>
+      <div class="tags"><span>🧱 8 plansz</span><span>⚡ 7 power-upów</span><span>×3 multiball</span><span>↟ laser</span><span>🔥 kombo</span><span>💾 rekord</span><span>🔊 dźwięk w kodzie</span></div>
+      <div class="row"><a class="play" href="games/neon-breakout.html">▶ Zagraj</a><a class="newtab" href="games/neon-breakout.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="kotbiurko" data-href="games/kot-vs-biurko.html" tabindex="0" style="--ac:#ffb340">
+      <span class="key">M</span>
+      <div class="prev"><div class="scene scene-cat"><span class="cat">🐱</span><span class="cup">☕</span><span class="box">📦</span><span class="boom">💥</span><span class="desk"></span></div></div>
+      <h2>Kot vs Biurko <small>dewastacja w 60 sekund</small></h2>
+      <p>Właściciel poszedł po kawę, a ty jako kot zrzucasz wszystko z blatu. Łapka, fizyka zderzeń, reakcje łańcuchowe, kombo i rosnąca czujność — zrób bałagan, ale nie obudź go za wcześnie.</p>
+      <div class="tags"><span>🐾 klik i zrzucaj</span><span>💥 fizyka i chain reaction</span><span>🔥 kombo x5</span><span>⚖️ ciężkie przedmioty</span><span>😾 czujność właściciela</span><span>📱 dotyk</span><span>💾 rekord</span><span>🔊 dźwięk w kodzie</span></div>
+      <div class="row"><a class="play" href="games/kot-vs-biurko.html">▶ Zagraj</a><a class="newtab" href="games/kot-vs-biurko.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="stack" data-href="games/neon-stack.html" tabindex="0" style="--ac:#5ef2ff">
+      <span class="key">N</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-stack"><span></span><span></span><i style="--c:#5ef2ff"></i><i style="--c:#5ef2ff"></i><span></span><span></span><span></span><span></span><i style="--c:#5ef2ff"></i><i style="--c:#5ef2ff"></i><span></span><span></span><span></span><i style="--c:#a78bfa"></i><i style="--c:#a78bfa"></i><span></span><i style="--c:#ffd23f"></i><i style="--c:#ffd23f"></i><span></span><i style="--c:#a78bfa"></i><span></span><span></span><i style="--c:#ffd23f"></i><i style="--c:#ffd23f"></i><i style="--c:#ff8a3d"></i><i style="--c:#ff8a3d"></i><i style="--c:#ff8a3d"></i><span></span><i style="--c:#5eead4"></i><i style="--c:#5eead4"></i></div></div>
+      <h2>Neon Stack <small>klasyk 2D · układanie klocków</small></h2>
+      <p>Układaj siedem typów klocków i czyść pełne rzędy. Prawdziwa tabela losowa 7-bag, cień padania, miejsce na odłożenie sztuki (hold), podgląd kolejki, kombo i rosnący poziom trudności. Rekord zapisuje się w przeglądarce.</p>
+      <div class="tags"><span>🧱 7-bag randomizer</span><span>👻 cień klocka</span><span>🔄 hold i kolejka</span><span>🔥 kombo i quady</span><span>⚡ rosnąca prędkość</span><span>📱 sterowanie dotykowe</span><span>💾 rekord</span><span>🔊 dźwięk w kodzie</span></div>
+      <div class="row"><a class="play" href="games/neon-stack.html">▶ Zagraj</a><a class="newtab" href="games/neon-stack.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="restauracja" data-href="games/restauracja.html" tabindex="0" style="--ac:#ffd166">
+  <span class="key">O</span>
+  <span class="last">▶ ostatnio grane</span>
+  <div class="prev"><div class="mini-simple" style="background:radial-gradient(220px 110px at 50% 74%,rgba(255,209,102,.26),transparent 72%),#0a0d1c"><i>🍽️</i><i>🧾</i><i>🍳</i></div></div>
+  <h2>Restauracja pod Złotą Łyżką <small>symulator lokalu</small></h2>
+  <p>Przyjmuj zamówienia, gotuj w kuchni i podawaj dania klientom. Klikaj zlecenia, pilnuj kolejki i zamknij dzień z jak najlepszym wynikiem.</p>
+  <div class="tags"><span>🍽️ gotowanie</span><span>🧾 zamówienia</span><span>💰 dzienny wynik</span></div>
+  <div class="row"><a class="play" href="games/restauracja.html">▶ Zagraj</a><a class="newtab" href="games/restauracja.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+</article>
+    <article class="card" data-game="gravityflip" data-href="games/gravity-flip.html" tabindex="0" style="--ac:#ff5bbd">
+      <span class="key">P</span>
+      <div class="prev"><div class="scene scene-gravity"><span class="ring"></span><span class="arrow">↻</span><span class="diamond"></span></div></div>
+      <h2>Gravity Flip <small>grawitacyjny chaos</small></h2>
+      <p>Obracaj grawitację w cztery strony i zbieraj orby w 60 sekund. Łącz kombo do x8, omijaj kolce i ustaw rekord na jednej z czterech aren. Gra jednym klawiszem.</p>
+      <div class="tags"><span>↻ obrót grawitacji</span><span>✦ kombo x8</span><span>◈ 4 areny</span><span>▲ kolce</span><span>🏆 rekordy</span></div>
+      <div class="row"><a class="play" href="games/gravity-flip.html">▶ Zagraj</a><a class="newtab" href="games/gravity-flip.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="strzelanka" data-href="games/strzelanka.html" tabindex="0" style="--ac:#45e6ff">
+  <span class="key">Q</span>
+  <span class="last">▶ ostatnio grane</span>
+  <div class="prev"><div class="mini-simple" style="background:radial-gradient(220px 110px at 50% 74%,rgba(69,230,255,.26),transparent 72%),#0a0d1c"><i>🚀</i><i>👾</i><i>⭐</i></div></div>
+  <h2>Galaktyczny Obrońca <small>strzelanka · fale wrogów</small></h2>
+  <p>Statki wroga nadciągają falami z głębi kosmosu. Strzelaj, zbieraj punkty i wytrzymaj jak najdłużej.</p>
+  <div class="tags"><span>🚀 strzelanka</span><span>👾 fale</span><span>🏆 wynik</span></div>
+  <div class="row"><a class="play" href="games/strzelanka.html">▶ Zagraj</a><a class="newtab" href="games/strzelanka.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+</article>
+    <article class="card" data-game="neonrun" data-href="games/neon-run.html" tabindex="0" style="--ac:#45e6ff">
+      <span class="key">R</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-run"><span class="sun"></span><span class="city"></span><span class="runner">🏃</span><span class="lines"></span></div></div>
+      <h2>Neon Run <small>endless runner</small></h2>
+      <p>Biegnij przez neonowe miasto, zbieraj punkty i utrzymaj combo. Trzy życia, rosnąca prędkość i wynik zapisywany jako najlepszy.</p>
+      <div class="tags"><span>🏃 bieg</span><span>🔥 combo</span><span>❤️ 3 życia</span><span>🏆 najlepszy wynik</span></div>
+      <div class="row"><a class="play" href="games/neon-run.html">▶ Zagraj</a><a class="newtab" href="games/neon-run.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="cosmic" data-href="games/gra.html" tabindex="0" style="--ac:#4da3ff">
+  <span class="key">S</span>
+  <span class="last">▶ ostatnio grane</span>
+  <div class="prev"><div class="mini-simple" style="background:radial-gradient(220px 110px at 50% 74%,rgba(77,163,255,.26),transparent 72%),#0a0d1c"><i>🌌</i><i>🔫</i><i>✨</i></div></div>
+  <h2>Cosmic Defender <small>klasyczna strzelanka</small></h2>
+  <p>Obrona kosmicznej bazy przed nadlatującymi wrogami. Proste sterowanie i rosnąca trudność.</p>
+  <div class="tags"><span>🌌 kosmos</span><span>🔫 strzelanie</span><span>🏆 wynik</span></div>
+  <div class="row"><a class="play" href="games/gra.html">▶ Zagraj</a><a class="newtab" href="games/gra.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+</article>
+    <article class="card" data-game="kolo" data-href="games/kolo-i-krzyzyk.html" tabindex="0" style="--ac:#4da3ff">
+      <span class="key">T</span>
       <span class="last">▶ ostatnio grane</span>
       <div class="prev">
-        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 55%,#202a22 0%,#050706 68%);color:#7dff9b;font-size:22px">
-          <span style="opacity:.35">◀</span>
-          <span style="display:flex;gap:8px"><i style="width:9px;height:12px;border-radius:50%;background:#7dff9b;box-shadow:0 0 10px #7dff9b"></i><i style="width:9px;height:12px;border-radius:50%;background:#7dff9b;box-shadow:0 0 10px #7dff9b"></i></span>
-          <span style="opacity:.35">▶</span>
+        <div class="board">
+          <i class="x win">✕</i><i class="o">◯</i><i class="x">✕</i>
+          <i class="o">◯</i><i class="x win">✕</i><i></i>
+          <i></i><i class="o">◯</i><i class="x win">✕</i>
         </div>
       </div>
-      <h2>Night Watch: 360° <small>FNAF 1 · obracana kamera</small></h2>
-      <p>Styl FNAF 1 w widoku pierwszoosobowym: animowane metalowe drzwi, okno, wentylacja i nowy układ restauracji — scena, jadalnia, kuchnia, sala gier. Zostań w biurze albo wstań i przejdź się po lokalu. Obracaj widok myszką, zamykaj drzwi, oszczędzaj energię i przetrwaj do świtu.</p>
-      <div class="tags"><span>👀 obracana kamera</span><span>🚪 animowane drzwi</span><span>🗺️ nowa mapa</span><span>🚶 chodzenie opcjonalne</span><span>🔦 latarka</span><span>🎭 maska</span><span>⚡ energia</span></div>
+      <h2>Kółko i krzyżyk <small>ty kontra bot AI</small></h2>
+      <p>Klasyk w pięciu poziomach trudności — od Łatwego do Niemożliwego. Licznik wyników, podpowiedzi i animacje ruchów.</p>
+      <div class="tags"><span>🤖 5 poziomów AI</span><span>🏆 licznik wyników</span><span>📱 na telefon</span></div>
       <div class="row">
-        <a class="play" href="night-watch-360.html">▶ Zagraj</a>
-        <a class="newtab" href="night-watch-360.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
+        <a class="play" href="games/kolo-i-krzyzyk.html">▶ Zagraj</a>
+        <a class="newtab" href="games/kolo-i-krzyzyk.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a>
       </div>
     </article>
+    <article class="card" data-game="2048" data-href="games/neon-2048.html" tabindex="0" style="--ac:#4ade80">
+      <span class="key">U</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-2048"><i class="t2">2</i><i class="t4">4</i><i class="t8">8</i><i class="t16">16</i><i class="t32">32</i><i class="t64">64</i><i></i><i class="t128">128</i><i></i><i class="t2">2</i><i class="t4">4</i><i></i><i class="t8">8</i><i></i><i></i><i class="t2">2</i></div></div>
+      <h2>2048 Neon <small>łączenie kafli · rekordy</small></h2>
+      <p>Przesuwaj kafelki strzałkami, WASD albo palcem i łącz równe liczby, aż dojdziesz do 2048. Możesz cofnąć ruch; rekord zapisuje się w przeglądarce.</p>
+      <div class="tags"><span>🔢 2048</span><span>↩ cofanie ruchu</span><span>🏆 rekord</span><span>📱 dotyk</span></div>
+      <div class="row"><a class="play" href="games/neon-2048.html">▶ Zagraj</a><a class="newtab" href="games/neon-2048.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="saper" data-href="games/saper-neon.html" tabindex="0" style="--ac:#ff6b6b">
+      <span class="key">V</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-saper"><i class="open">1</i><i></i><i></i><i class="flag">🚩</i><i></i><i></i><i class="open">1</i><i class="open">2</i><i></i><i></i><i></i><i></i><i class="mine">💣</i><i class="open">1</i><i></i><i class="open">1</i><i class="open">1</i><i class="open">1</i><i></i><i></i></div></div>
+      <h2>Saper Neon <small>three difficulty levels</small></h2>
+      <p>Odkrywaj pola i omijaj miny. Lewy przycisk odkrywa, prawy lub dłuższe przytrzymanie stawia flagę. Łatwy, średni i trudny — z licznikiem czasu.</p>
+      <div class="tags"><span>💣 3 poziomy</span><span>🚩 flagi</span><span>⏱ czas</span></div>
+      <div class="row"><a class="play" href="games/saper-neon.html">▶ Zagraj</a><a class="newtab" href="games/saper-neon.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="connect4" data-href="games/cztery-w-rzedzie.html" tabindex="0" style="--ac:#ffb02e">
+      <span class="key">W</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-c4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i><i class="y"></i><i class="r"></i><i class="y"></i><i></i><i></i><i></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i><i class="r"></i><i class="y"></i></div></div>
+      <h2>Cztery w rzędzie <small>klasyk · ty kontra komputer</small></h2>
+      <p>Wrzuć cztery krążki w jedną linię — poziomo, pionowo albo po przekątnej. Kliknij kolumnę i spróbuj pokonać komputera. Licznik wygranych, porażek i remisów.</p>
+      <div class="tags"><span>🔴 plansza 7×6</span><span>🤖 AI</span><span>🏆 statystyki</span></div>
+      <div class="row"><a class="play" href="games/cztery-w-rzedzie.html">▶ Zagraj</a><a class="newtab" href="games/cztery-w-rzedzie.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="snake" data-href="games/snake-neon.html" tabindex="0" style="--ac:#9ad46a">
+      <span class="key">X</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-snake"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="food"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i><i class="s"></i><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i class="head"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <h2>Snake Neon <small>klasyk w neonowej odsłonie</small></h2>
+      <p>Zjadaj jabłka i nie wpadnij na własny ogon. Steruj strzałkami, WASD albo przesuwaniem palca; `P` wstrzymuje grę. Wynik i rekord na górze ekranu.</p>
+      <div class="tags"><span>🐍 klasyk</span><span>📱 dotyk</span><span>⏸ pauza</span><span>🏆 rekord</span></div>
+      <div class="row"><a class="play" href="games/snake-neon.html">▶ Zagraj</a><a class="newtab" href="games/snake-neon.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="simon" data-href="games/simon-neon.html" tabindex="0" style="--ac:#a78bfa">
+      <span class="key">Y</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-simon"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div></div>
+      <h2>Simon Neon <small>powtórz sekwencję</small></h2>
+      <p>Zapamiętaj kolejność zapalających się kolorów i powtórz ją. Z każdą rundą sekwencja rośnie o jeden krok — jak długo wytrzymasz?</p>
+      <div class="tags"><span>🧠 pamięć</span><span>🎨 4 kolory</span><span>🏆 rekord rund</span></div>
+      <div class="row"><a class="play" href="games/simon-neon.html">▶ Zagraj</a><a class="newtab" href="games/simon-neon.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+    <article class="card" data-game="memory" data-href="games/memory-neon.html" tabindex="0" style="--ac:#4da3ff">
+      <span class="key">Z</span>
+      <span class="last">▶ ostatnio grane</span>
+      <div class="prev"><div class="scene scene-memory"><i class="back">?</i><i>✨</i><i>✨</i><i class="back">?</i></div></div>
+      <h2>Memory Neon <small>znajdź 8 par kart</small></h2>
+      <p>Odkrywaj karty i dopasuj osiem par w jak najmniejszej liczbie ruchów. Liczy się też czas — neonowa wersja klasycznego memory.</p>
+      <div class="tags"><span>🃏 8 par</span><span>⏱ licznik czasu</span><span>💠 neon</span></div>
+      <div class="row"><a class="play" href="games/memory-neon.html">▶ Zagraj</a><a class="newtab" href="games/memory-neon.html" target="_blank" rel="noopener" title="Otwórz w nowej karcie">↗ nowa karta</a></div>
+    </article>
+
+
+
+
 
   </section>
 
   <footer>
-    <span>Wskazówka: naciśnij <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd>, żeby uruchomić grę. W grze wróć do tego menu przyciskiem „wstecz” w przeglądarce.</span>
-    <span>Pliki: <code>skrzynki/</code> · <code>kolo-i-krzyzyk.html</code> · <code>epoka-konfliktow.html</code> · <code>emotes-vs-mobs.html</code> · <code>night-shift-the-forgotten.html</code> · <code>night-watch-360.html</code> · <code>kulki-arena.html</code> · <code>szachy/</code> · <code>mosty/</code></span>
+    <span>Wskazówka: naciśnij <kbd>1</kbd>–<kbd>9</kbd> albo <kbd>A</kbd>–<kbd>Z</kbd>, żeby uruchomić grę. W grze wróć do tego menu przyciskiem „wstecz” w przeglądarce lub przyciskiem „← MENU”.</span>
+    <span>Pliki: <code>games/epoka-konfliktow.html</code> · <code>games/skrzynki/skrzynki.html</code> · <code>games/skrzydla-3d.html</code> · <code>games/kulki-arena.html</code> · <code>games/mosty/index.html</code> · <code>games/czolgi-ww2/index.html</code> · <code>games/pustka/index.html</code> · <code>games/podziemia/index.html</code> · <code>games/emotes-vs-mobs.html</code> · <code>games/neon-krypta.html</code> · <code>games/doom-93.html</code> · <code>games/szachy/index.html</code> · <code>games/neon-odysseja.html</code> · <code>games/sektor-07.html</code> · <code>games/neon-strike.html</code> · <code>games/ostatnia-stacja.html</code> · <code>games/rycerz-swiatla.html</code> · <code>games/wyscig.html</code> · <code>games/neon-survivors.html</code> · <code>games/wojna-swiatow/index.html</code> · <code>games/neon-breakout.html</code> · <code>games/kot-vs-biurko.html</code> · <code>games/neon-stack.html</code> · <code>games/restauracja.html</code> · <code>games/gravity-flip.html</code> · <code>games/strzelanka.html</code> · <code>games/neon-run.html</code> · <code>games/gra.html</code> · <code>games/kolo-i-krzyzyk.html</code> · <code>games/neon-2048.html</code> · <code>games/saper-neon.html</code> · <code>games/cztery-w-rzedzie.html</code> · <code>games/snake-neon.html</code> · <code>games/simon-neon.html</code> · <code>games/memory-neon.html</code></span>
   </footer>
 </main>
 
@@ -535,10 +1088,11 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;text-a
     });
   });
 
-  /* klawisze 1–9 */
+  /* klawisze 1–9 oraz A–R */
   document.addEventListener("keydown", function(e){
     if(e.ctrlKey || e.altKey || e.metaKey) return;
-    var n = parseInt(e.key, 10);
+    var letter = "abcdefghijklmnopqrstuvwxyz".indexOf(e.key.toLowerCase());
+    var n = letter >= 0 ? 10 + letter : parseInt(e.key, 10);
     if(n >= 1 && n <= cards.length) go(cards[n-1]);
   });
 

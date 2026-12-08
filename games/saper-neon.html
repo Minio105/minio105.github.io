@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SAPER NEON</title>
+<style>
+  :root { --bg:#070a18; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:18px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 15% 10%,rgba(80,60,190,.2),transparent 45%),radial-gradient(circle at 85% 90%,rgba(0,190,210,.13),transparent 45%),var(--bg);
+    color:#e9f3ff; font-family:'Segoe UI',Roboto,Arial,sans-serif; user-select:none; -webkit-user-select:none; }
+  h1 { margin:0; font-size:clamp(28px,7vw,42px); letter-spacing:.14em; font-weight:900;
+    background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .top { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin:12px 0; }
+  .stat { background:rgba(18,26,58,.8); border:1px solid rgba(120,200,255,.2); border-radius:10px; padding:7px 12px;
+    font-size:10px; letter-spacing:.12em; color:#8fb6d9; text-align:center; min-width:70px; }
+  .stat b { display:block; color:#fff; font-size:18px; letter-spacing:0; margin-top:1px; font-variant-numeric:tabular-nums; }
+  button { font:inherit; cursor:pointer; color:#bcd8f2; letter-spacing:.08em; font-size:11px; font-weight:800;
+    background:rgba(18,26,58,.8); border:1px solid rgba(120,200,255,.2); border-radius:9px; padding:9px 13px; }
+  button:hover { color:#fff; border-color:rgba(120,200,255,.55); }
+  button.active { color:#061022; background:linear-gradient(90deg,#5ef2ff,#a98bff); border-color:transparent; }
+  .levels { display:flex; gap:6px; margin-bottom:4px; }
+  .board { display:grid; gap:2px; padding:8px; border-radius:14px; background:rgba(10,16,38,.85);
+    border:1px solid rgba(130,200,255,.2); box-shadow:0 22px 60px rgba(0,0,0,.5); }
+  .cell { aspect-ratio:1; width:100%; border-radius:4px; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(10px,3vw,17px); font-weight:800; cursor:pointer; background:linear-gradient(145deg,#1c2b5e,#121d40);
+    border:1px solid rgba(140,200,255,.12); color:#fff; transition:background .12s; }
+  .cell:hover:not(.open) { background:#263c7a; }
+  .cell.open { background:rgba(12,18,40,.85); border-color:rgba(140,200,255,.07); cursor:default; }
+  .cell.mine { background:rgba(255,90,110,.35); }
+  .cell.flag { color:#ffd76a; }
+  .cell.n1{color:#5ef2ff}.cell.n2{color:#8cff8a}.cell.n3{color:#ffd76a}.cell.n4{color:#ff9f6a}
+  .cell.n5{color:#ff6ad5}.cell.n6{color:#b98cff}.cell.n7{color:#fff}.cell.n8{color:#9fb6d0}
+  .overlay { position:fixed; inset:0; z-index:5; display:none; align-items:center; justify-content:center; padding:20px;
+    background:rgba(5,8,22,.86); backdrop-filter:blur(5px); }
+  .overlay.show { display:flex; }
+  .panel { width:min(380px,100%); text-align:center; background:linear-gradient(160deg,#141d42,#0a1028);
+    border:1px solid rgba(130,200,255,.25); border-radius:22px; padding:28px 22px; box-shadow:0 24px 70px rgba(0,0,0,.6); }
+  .panel h2 { margin:0 0 8px; font-size:34px; background:linear-gradient(90deg,#5ef2ff,#a98bff,#ff77c4);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .panel p { color:#a6c1de; font-size:14px; line-height:1.6; margin:0 0 10px; }
+  .panel button { border:0; padding:13px 26px; color:#061022; font-size:13px; background:linear-gradient(90deg,#5ef2ff,#a98bff); }
+  .foot { margin-top:10px; font-size:11px; color:#6e89a8; }
+</style>
+</head>
+<body>
+<h1>SAPER</h1>
+<div class="levels">
+  <button data-lvl="0" class="active">ŁATWY</button>
+  <button data-lvl="1">ŚREDNI</button>
+  <button data-lvl="2">TRUDNY</button>
+</div>
+<div class="top">
+  <div class="stat">MINY<b id="mines">10</b></div>
+  <div class="stat">CZAS<b id="time">0s</b></div>
+  <button id="restart">NOWY</button>
+</div>
+<div class="board" id="board"></div>
+<div class="foot">Lewy przycisk: odkryj · Prawy / długie przytrzymanie: flaga</div>
+<div class="overlay show" id="overlay"><div class="panel" id="panel"></div></div>
+<script>
+(() => {
+  'use strict';
+  const LV = [{r:9,c:9,m:10},{r:16,c:16,m:40},{r:16,c:30,m:99}];
+  const board=document.getElementById('board'), minesEl=document.getElementById('mines'), timeEl=document.getElementById('time');
+  const overlay=document.getElementById('overlay'), panel=document.getElementById('panel');
+  let lvl=0, rows, cols, totalMines, grid, cells, started, ended, flags, revealed, timer=null, secs=0;
+
+  function build() {
+    ({r:rows,c:cols,m:totalMines}=LV[lvl]);
+    board.style.width = lvl===2 ? 'min(96vw,760px)' : 'min(94vw,420px)';
+    board.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+    board.innerHTML=''; grid=[]; cells=[]; started=false; ended=false; flags=0; revealed=0; secs=0;
+    clearInterval(timer); timeEl.textContent='0s'; minesEl.textContent=totalMines;
+    for(let r=0;r<rows;r++){
+      grid[r]=[]; cells[r]=[];
+      for(let c=0;c<cols;c++){
+        grid[r][c]={mine:false,n:0,open:false,flag:false};
+        const el=document.createElement('div'); el.className='cell';
+        el.addEventListener('click',()=>open(r,c));
+        el.addEventListener('contextmenu',e=>{e.preventDefault();flag(r,c);});
+        let hold=null;
+        el.addEventListener('pointerdown',()=>{hold=setTimeout(()=>flag(r,c),420);});
+        el.addEventListener('pointerup',()=>clearTimeout(hold));
+        el.addEventListener('pointerleave',()=>clearTimeout(hold));
+        board.appendChild(el); cells[r][c]=el;
+      }
+    }
+    overlay.classList.remove('show');
+  }
+  function placeMines(sr,sc) {
+    let placed=0;
+    while(placed<totalMines){
+      const r=Math.floor(Math.random()*rows), c=Math.floor(Math.random()*cols);
+      if(grid[r][c].mine || (Math.abs(r-sr)<=1 && Math.abs(c-sc)<=1)) continue;
+      grid[r][c].mine=true; placed++;
+    }
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      let n=0;
+      for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+        const nr=r+dr,nc=c+dc;
+        if((dr||dc)&&nr>=0&&nr<rows&&nc>=0&&nc<cols&&grid[nr][nc].mine)n++;
+      }
+      grid[r][c].n=n;
+    }
+    started=true;
+    timer=setInterval(()=>{ if(!ended){secs++;timeEl.textContent=secs+'s';} },1000);
+  }
+  function draw(r,c){
+    const t=grid[r][c], el=cells[r][c];
+    if(t.flag){ el.classList.add('flag'); el.textContent='🚩'; return; }
+    el.classList.remove('flag'); el.textContent='';
+    if(!t.open) return;
+    el.classList.add('open');
+    if(t.mine){ el.classList.add('mine'); el.textContent='💥'; return; }
+    if(t.n){ el.classList.add('n'+t.n); el.textContent=t.n; }
+  }
+  function open(r,c){
+    if(ended) return;
+    const t=grid[r][c];
+    if(t.open||t.flag) return;
+    if(!started) placeMines(r,c);
+    if(t.mine){ lose(r,c); return; }
+    flood(r,c);
+    checkWin();
+  }
+  function flood(r,c){
+    const stack=[[r,c]];
+    while(stack.length){
+      const [cr,cc]=stack.pop(); const t=grid[cr][cc];
+      if(t.open||t.flag||t.mine) continue;
+      t.open=true; revealed++; draw(cr,cc);
+      if(t.n===0){
+        for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+          const nr=cr+dr,nc=cc+dc;
+          if(nr>=0&&nr<rows&&nc>=0&&nc<cols&&!grid[nr][nc].open) stack.push([nr,nc]);
+        }
+      }
+    }
+  }
+  function flag(r,c){
+    if(ended||!started||grid[r][c].open)return;
+    const t=grid[r][c]; t.flag=!t.flag; flags+=t.flag?1:-1;
+    minesEl.textContent=totalMines-flags; draw(r,c); checkWin();
+  }
+  function checkWin(){
+    if(revealed===rows*cols-totalMines){
+      ended=true; clearInterval(timer);
+      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(grid[r][c].mine&&!grid[r][c].flag){grid[r][c].flag=true;draw(r,c);}
+      panel.innerHTML=`<h2>WYGRANA!</h2><p>Rozminowane w <b>${secs}s</b> · poziom: <b>${['łatwy','średni','trudny'][lvl]}</b></p><button data-go="1">JESZCZE RAZ</button>`;
+      overlay.classList.add('show');
+    }
+  }
+  function lose(r,c){
+    ended=true; clearInterval(timer);
+    for(let rr=0;rr<rows;rr++)for(let cc=0;cc<cols;cc++)if(grid[rr][cc].mine){grid[rr][cc].open=true;draw(rr,cc);}
+    cells[r][c].textContent='💥';
+    panel.innerHTML=`<h2>BUM!</h2><p>Trafiałeś na minę. Odkryto <b>${revealed}</b> pól w <b>${secs}s</b>.</p><button data-go="1">SPRÓBUJ PONOWNIE</button>`;
+    overlay.classList.add('show');
+  }
+  panel.addEventListener('click',e=>{if(e.target.closest('[data-go]'))build();});
+  document.getElementById('restart').addEventListener('click',build);
+  document.querySelectorAll('[data-lvl]').forEach(b=>b.addEventListener('click',()=>{
+    lvl=+b.dataset.lvl;
+    document.querySelectorAll('[data-lvl]').forEach(x=>x.classList.toggle('active',x===b));
+    build();
+  }));
+  panel.innerHTML=`<h2>SAPER</h2><p>Odkryj wszystkie pola bez min.<br>Liczba na polu mówi, ile min jest obok.<br>Prawy przycisk stawia flagę 🚩.</p><button data-go="1">ROZPOCZNIJ</button>`;
+  build(); overlay.classList.add('show');
+})();
+</script>
+</body>
+</html>

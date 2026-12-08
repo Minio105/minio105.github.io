@@ -1,0 +1,21 @@
+# Systemy i edytory
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Logi i cache
+*.log
+__pycache__/
+*.pyc
+.gradle/
+build/
+dist/
+node_modules/
+
+# Kopie zapasowe
+*.bak
+*.tmp
+~$*

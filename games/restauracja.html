@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restauracja pod Złotą Łyżką — symulator</title>
+<style>
+  :root{--gold:#f4c76a;--cream:#fff2d8;--red:#e06060;--green:#7ad48a;--panel:#2a1d1a;}
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;background:#0d0a0c;color:var(--cream);
+    font-family:"Courier New",Courier,monospace;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  #wrap{position:relative;width:800px;height:600px;flex:none;box-shadow:0 0 0 3px #5b3b28,0 0 60px #000;background:#000;}
+  canvas{display:block;width:800px;height:600px;}
+  .overlay{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:20px;background:rgba(12,8,10,.88);}
+  .overlay.show{display:flex;}
+  .panel{background:linear-gradient(180deg,#3a2822,#241815);border:3px solid #8a6136;border-radius:8px;
+    padding:22px 30px;width:100%;max-width:620px;box-shadow:inset 0 0 0 2px #120b09,0 10px 35px #000;}
+  h1{font-size:32px;color:var(--gold);margin:0 0 4px;text-shadow:2px 2px 0 #000;letter-spacing:1px;}
+  h2{font-size:24px;color:var(--gold);margin:0 0 10px;}
+  p{font-size:14px;line-height:1.5;margin:7px 0;}
+  .small{font-size:12px;opacity:.8;}
+  button{font-family:inherit;font-size:13px;font-weight:bold;color:#2a170c;
+    background:linear-gradient(180deg,#f9da95,#d59b45);border:2px solid #70491d;border-radius:4px;
+    padding:8px 14px;margin:4px;cursor:pointer;box-shadow:0 3px 0 #70491d;transition:transform .08s,filter .08s;}
+  button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);}
+  button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #70491d;}
+  button:disabled{filter:grayscale(.7) brightness(.6);cursor:not-allowed;}
+  button.alt{background:linear-gradient(180deg,#b9a4d8,#6f58a0);color:#fff;border-color:#3d2d5e;box-shadow:0 3px 0 #3d2d5e;}
+  .btnrow{display:flex;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+  #hud{position:absolute;top:0;left:0;right:0;z-index:5;display:none;justify-content:space-between;
+    align-items:flex-start;padding:8px 12px;pointer-events:none;font-size:13px;text-shadow:0 2px 3px #000;}
+  #hud.show{display:flex;}
+  .hb{background:rgba(24,14,12,.82);border:1px solid #7a5533;border-radius:4px;padding:5px 10px;}
+  .hb b{color:var(--gold);}
+  .bar{height:8px;width:170px;background:#1a1010;border:1px solid #6a4a2c;border-radius:3px;overflow:hidden;margin-top:4px;}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9772f,#7ad48a);}
+  #shop{position:absolute;left:0;right:0;bottom:0;z-index:5;display:none;justify-content:center;
+    flex-wrap:wrap;gap:4px;padding:5px 8px;background:rgba(20,12,10,.9);border-top:2px solid #7a5533;}
+  #shop.show{display:flex;}
+  #shop button{min-width:118px;font-size:11px;padding:5px 7px;margin:1px;}
+  #toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:12;display:none;
+    background:rgba(24,14,12,.95);border:2px solid var(--gold);border-radius:4px;padding:6px 14px;
+    font-size:13px;color:var(--gold);pointer-events:none;text-align:center;max-width:90%;}
+  #toast.show{display:block;}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;max-width:330px;margin:12px auto;text-align:left;font-size:14px;}
+  .keys{display:inline-block;background:#1a1010;border:1px solid #7a5533;border-radius:3px;padding:1px 6px;color:var(--gold);}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="hb">
+      Dzień <b id="hDay">1</b> &nbsp;|&nbsp; Czas: <b id="hTime">75s</b> &nbsp;|&nbsp;
+      Zysk: <b id="hEarn">0</b> / <b id="hGoal">190</b>
+      <div class="bar"><i id="hBar" style="width:0%"></i></div>
+    </div>
+    <div class="hb" style="text-align:right">
+      💰 <b id="hMoney">120</b> zł &nbsp;|&nbsp; ⭐ <b id="hRep">50</b>% &nbsp;|&nbsp;
+      Obsłużono: <b id="hServed">0</b> &nbsp;|&nbsp; Stracono: <b id="hLost">0</b>
+    </div>
+  </div>
+
+  <div id="shop">
+    <button id="uTable">🪑 Stół (250)</button>
+    <button id="uStove">🔥 Kuchenka (200)</button>
+    <button id="uMarket">📣 Marketing (180)</button>
+    <button id="uCook">👨‍🍳 Szef kuchni (350)</button>
+    <button id="uWaiter">🍽️ Kelner (450)</button>
+    <button id="uMenu">📖 Nowe danie (260)</button>
+    <button id="bSound" class="alt">🔊 ON</button>
+    <button id="bPause" class="alt">Pauza</button>
+  </div>
+  <div id="toast"></div>
+
+  <div class="overlay show" id="menu">
+    <div class="panel">
+      <h1>RESTAURACJA POD ZŁOTĄ ŁYŻKĄ</h1>
+      <p class="small">symulator lokalu · wersja 1.0</p>
+      <p>Masz 75 sekund na obsłużenie gości i osiągnięcie dziennego zysku.<br>
+      Klikaj zamówienia w kuchni, by rozpocząć gotowanie, a potem — by podać danie.<br>
+      Sprzątaj stoły, rozbudowuj lokal i zatrudniaj personel.</p>
+      <div class="btnrow"><button id="bStart">Otwórz restaurację</button><button id="bHelp" class="alt">Jak grać</button></div>
+      <p class="small" style="margin-top:12px">Wszystko obsługujesz myszką lub dotykiem.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="pause">
+    <div class="panel">
+      <h2>Pauza</h2>
+      <p class="small">Kuchnia czeka na twoją decyzję.</p>
+      <div class="btnrow"><button id="bResume">Wróć do pracy</button><button id="bSoundP" class="alt">🔊 Dźwięk</button></div>
+      <div class="btnrow"><button id="bQuit" class="alt">Do menu</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="summary">
+    <div class="panel">
+      <h2 id="sumTitle">Podsumowanie dnia</h2>
+      <p id="sumText"></p>
+      <div class="stats">
+        <span>Zysk: <b id="sEarn">0</b></span><span>Cel: <b id="sGoal">0</b></span>
+        <span>Obsłużono: <b id="sServed">0</b></span><span>Stracono: <b id="sLost">0</b></span>
+        <span>Reputacja: <b id="sRep">50</b>%</span><span>Konto: <b id="sMoney">0</b> zł</span>
+      </div>
+      <div class="btnrow"><button id="bNext">Następny dzień</button><button id="bRetry" class="alt">Powtórz dzień</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="help">
+    <div class="panel">
+      <h2>Jak grać</h2>
+      <div class="stats" style="max-width:460px">
+        <span>Nowy gość</span><span>sam siada przy wolnym stole</span>
+        <span>Żółty bilet</span><span>kliknij → zaczyna się gotowanie</span>
+        <span>Zielony bilet</span><span>kliknij → podajesz danie</span>
+        <span>Brudny stół</span><span>kliknij, by go posprzątać</span>
+        <span>Typy dań</span><span>zupa, kotlet, pizza, tort</span>
+      </div>
+      <p class="small">Im dłużej gość czeka, tym mniejszy napiwek. Utracenie gościa obniża reputację.<br>
+      Szef kuchni gotuje automatycznie, kelner podaje dania automatycznie.</p>
+      <div class="btnrow"><button id="bHelpClose">Rozumiem</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=800,H=600;canvas.width=W;canvas.height=H;
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(x,y,x2,y2)=>Math.hypot(x-x2,y-y2);
+
+const DISHES=[
+  {name:'Zupa dnia',price:16,cost:4,cook:2.4,color:'#e8b24a'},
+  {name:'Kotlet',price:28,cost:8,cook:3.6,color:'#d98a5a'},
+  {name:'Pizza',price:42,cost:12,cook:5.0,color:'#e0674a'},
+  {name:'Tort',price:60,cost:18,cook:6.5,color:'#d98ac0'}
+];
+const POS=[{x:115,y:165},{x:305,y:165},{x:495,y:165},{x:685,y:165},
+           {x:115,y:325},{x:305,y:325},{x:495,y:325},{x:685,y:325}];
+const COLORS=['#e88f8f','#8fc7e8','#a6dd93','#e5c078','#c7a0e8','#8ad4c4'];
+
+let state='menu';
+let game,tables,customers,particles,regions=[];
+let toastTimer=null;
+const BEST_KEY='restauracja_best_day';
+let soundOn=true,audioCtx=null,bgmTimer=null,noteIdx=0;
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900);}
+function goal(){return 90+game.day*45;}
+function newGame(){
+  game={day:1,money:120,rep:50,time:75,earn:0,served:0,lost:0,
+    upgrades:{tables:4,stove:0,market:0,cook:0,waiter:0,menu:2},
+    spawn:3.5,cooking:null,tick:0};
+  tables=POS.map((p,i)=>({id:i,x:p.x,y:p.y,dirty:false,customer:null}));
+  customers=[];particles=[];regions=[];
+  state='play';hideAll();$('hud').classList.add('show');$('shop').classList.add('show');
+  updateShop();updateHUD();toast('Dzień 1 — otwieramy lokal!');
+}
+function hideAll(){['menu','pause','summary','help'].forEach(id=>$(id).classList.remove('show'));
+  $('hud').classList.remove('show');$('shop').classList.remove('show');$('toast').classList.remove('show');}
+function updateHUD(){
+  if(!game)return;
+  $('hDay').textContent=game.day;
+  $('hTime').textContent=Math.ceil(Math.max(0,game.time))+'s';
+  $('hEarn').textContent=Math.round(game.earn);
+  $('hGoal').textContent=goal();
+  $('hBar').style.width=clamp(100*game.earn/goal(),0,100)+'%';
+  $('hMoney').textContent=Math.round(game.money);
+  $('hRep').textContent=Math.round(game.rep);
+  $('hServed').textContent=game.served;
+  $('hLost').textContent=game.lost;
+}
+function updateShop(){
+  const u=game.upgrades;
+  $('uTable').textContent='🪑 Stół ×'+u.tables+' (250)';
+  $('uStove').textContent='🔥 Kuchenka '+u.stove+'/3 (200)';
+  $('uMarket').textContent='📣 Marketing '+u.market+'/3 (180)';
+  $('uCook').textContent=u.cook?'👨‍🍳 Szef ✓':'👨‍🍳 Szef (350)';
+  $('uWaiter').textContent=u.waiter?'🍽️ Kelner ✓':'🍽️ Kelner (450)';
+  $('uMenu').textContent='📖 Dania '+u.menu+'/4 (260)';
+  $('uTable').disabled=u.tables>=8||game.money<250;
+  $('uStove').disabled=u.stove>=3||game.money<200;
+  $('uMarket').disabled=u.market>=3||game.money<180;
+  $('uCook').disabled=u.cook||game.money<350;
+  $('uWaiter').disabled=u.waiter||game.money<450;
+  $('uMenu').disabled=u.menu>=4||game.money<260;
+}
+
+/* ---------- dźwięk ---------- */
+const TONES=[262,330,392,330,294,247,220,247];
+function initAudio(){
+  if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();
+    if(audioCtx&&!bgmTimer)bgmTimer=setInterval(()=>{
+      if(!soundOn||!audioCtx||audioCtx.state!=='running'||state!=='play')return;
+      tone(TONES[noteIdx++%TONES.length]*.5,.18,.01,'triangle');
+    },340);
+  }
+  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+}
+function tone(f,d,v=.05,type='square',slide){
+  if(!soundOn||!audioCtx)return;
+  try{const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,audioCtx.currentTime);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),audioCtx.currentTime+d);
+    g.gain.setValueAtTime(v,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+d);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);
+  }catch(e){}
+}
+function sfx(n){
+  if(n==='click')tone(620,.05,.03);
+  else if(n==='cook'){[330,440].forEach((f,i)=>setTimeout(()=>tone(f,.1,.04),i*70));}
+  else if(n==='serve'){[523,659].forEach((f,i)=>setTimeout(()=>tone(f,.1,.04),i*60));}
+  else if(n==='coin'){[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.1,.04),i*55));}
+  else if(n==='bad')tone(180,.3,.06,'sawtooth',80);
+  else if(n==='buy'){[440,554,659].forEach((f,i)=>setTimeout(()=>tone(f,.12,.045),i*60));}
+}
+function toggleSound(){soundOn=!soundOn;$('bSound').textContent=soundOn?'🔊 ON':'🔇 OFF';
+  $('bSoundP').textContent=soundOn?'🔊 Dźwięk ON':'🔇 Dźwięk OFF';}
+
+/* ---------- mechanika ---------- */
+function spawnCustomer(){
+  const free=tables.filter(t=>!t.dirty&&!t.customer);
+  if(!free.length)return;
+  const t=free[rnd(0,free.length-1)];
+  const c={table:t.id,state:'walking',x:400,y:585,
+    tx:t.x,ty:t.y+46,color:COLORS[rnd(0,COLORS.length-1)],
+    orderT:1.6,dish:null,patience:20,cook:'none',progress:0,eatT:3};
+  t.customer=c;customers.push(c);
+}
+function pay(c){
+  const d=c.dish;
+  const ratio=clamp(c.patience/c.maxPatience,0,1);
+  const tip=Math.round(d.price*.14*ratio*(1+game.upgrades.market*.15));
+  const total=d.price+tip;
+  game.money+=total;game.earn+=total-d.cost;game.served++;
+  game.rep=clamp(game.rep+1.2,0,100);
+  for(let i=0;i<9;i++)particles.push({x:c.x,y:c.y,vx:rnd(-70,70),vy:rnd(-110,-20),
+    life:.8,max:.8,color:'#f4c76a',size:rnd(3,6)});
+  sfx('coin');updateHUD();updateShop();
+}
+function loseCustomer(c){
+  game.lost++;game.rep=clamp(game.rep-4,0,100);
+  sfx('bad');toast('Gość odszedł niezadowolony!');updateHUD();
+}
+function startCook(c){
+  if(c.cook!=='none'||game.cooking!==null)return false;
+  game.cooking=c.table;c.cook='cooking';c.progress=0;
+  sfx('cook');return true;
+}
+function serve(c){
+  if(c.cook!=='ready')return false;
+  c.cook='none';c.state='eating';c.eatT=3;
+  sfx('serve');return true;
+}
+function cleanTable(t){t.dirty=false;sfx('click');toast('Stół sprzątnięty');}
+function clickTicket(c){
+  if(state!=='play')return;
+  if(c.cook==='none'){
+    if(game.cooking!==null){toast('Kuchenka jest zajęta!');return;}
+    startCook(c);
+  }else if(c.cook==='ready')serve(c);
+}
+function update(dt){
+  if(state!=='play')return;
+  game.time-=dt;
+  game.spawn-=dt;
+  if(game.spawn<=0){
+    const base=Math.max(2.5,5.6-game.day*.25-game.upgrades.market*.65);
+    game.spawn=base*(1.25-game.rep/200)*(.85+Math.random()*.35);
+    spawnCustomer();
+  }
+  // gotowanie
+  for(const c of customers){
+    if(c.cook==='cooking'){
+      const speed=1+game.upgrades.stove*.28;
+      c.progress+=dt*c.dish.cook/speed;
+      if(c.progress>=1){c.progress=1;c.cook='ready';if(game.cooking===c.table)game.cooking=null;
+        tone(880,.12,.04);}
+    }
+  }
+  // automaty
+  if(game.upgrades.cook){
+    for(const c of customers) if(c.state==='ordered'&&c.cook==='none'&&game.cooking===null){startCook(c);break;}
+  }
+  if(game.upgrades.waiter){
+    for(const c of customers) if(c.cook==='ready'){serve(c);break;}
+  }
+  // klienci
+  for(let i=customers.length-1;i>=0;i--){
+    const c=customers[i],t=tables[c.table];
+    if(c.state==='walking'){
+      const d=dist(c.x,c.y,c.tx,c.ty);
+      if(d>4){c.x+=(c.tx-c.x)/d*150*dt;c.y+=(c.ty-c.y)/d*150*dt;}
+      else {c.state='awaiting';c.orderT=1.2+Math.random()*1.4;}
+    } else if(c.state==='awaiting'){
+      c.orderT-=dt;
+      if(c.orderT<=0){
+        const pool=Math.min(game.upgrades.menu,DISHES.length);
+        c.dish=DISHES[rnd(0,pool-1)];
+        game.money-=c.dish.cost;
+        c.maxPatience=20+game.rep*.12+game.upgrades.market*2;
+        c.patience=c.maxPatience;
+        c.state='ordered';
+        updateHUD();updateShop();
+      }
+    } else if(c.state==='ordered'){
+      c.patience-=dt;
+      if(c.patience<=0){loseCustomer(c);c.state='leaving';t.dirty=true;t.customer=null;}
+    } else if(c.state==='eating'){
+      c.eatT-=dt;
+      if(c.eatT<=0){pay(c);c.state='leaving';t.dirty=true;t.customer=null;}
+    } else if(c.state==='leaving'){
+      c.y+=170*dt;c.x+=(400-c.x)*dt*1.2;
+      if(c.y>630){customers.splice(i,1);}
+    }
+  }
+  // cząstki
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.life-=dt;
+    if(p.life<=0){particles.splice(i,1);continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt;
+  }
+  updateHUD();
+  if((game.tick+=dt)>1.2){game.tick=0;updateShop();}
+  if(game.time<=0)endDay();
+}
+function endDay(){
+  state='summary';
+  const ok=game.earn>=goal();
+  const best=+(localStorage.getItem(BEST_KEY)||0);
+  if(ok&&game.day>best){try{localStorage.setItem(BEST_KEY,String(game.day));}catch(e){}}
+  $('sumTitle').textContent=ok?'Dzień zakończony sukcesem!':'Cel nieosiągnięty';
+  $('sumText').textContent=ok
+    ? 'Świetna robota! Goście są zadowoleni, a kasa się zgadza. Czas na kolejny dzień.'
+    : 'Dziś nie zarobiłeś wystarczająco. Możesz powtórzyć dzień z zachowanym koncem i ulepszeniami.';
+  $('sEarn').textContent=Math.round(game.earn);$('sGoal').textContent=goal();
+  $('sServed').textContent=game.served;$('sLost').textContent=game.lost;
+  $('sRep').textContent=Math.round(game.rep);$('sMoney').textContent=Math.round(game.money);
+  $('bNext').disabled=!ok;
+  hideAll();$('summary').classList.add('show');
+  if(ok)sfx('coin');else sfx('bad');
+}
+function nextDay(){
+  game.day++;game.time=75;game.earn=0;game.served=0;game.lost=0;
+  game.spawn=3;game.cooking=null;customers=[];particles=[];
+  tables.forEach(t=>{t.dirty=false;t.customer=null;});
+  state='play';hideAll();$('hud').classList.add('show');$('shop').classList.add('show');
+  updateHUD();updateShop();toast('Dzień '+game.day+' — otwieramy!');
+}
+function retryDay(){
+  game.time=75;game.earn=0;game.served=0;game.lost=0;
+  game.spawn=3;game.cooking=null;customers=[];particles=[];
+  tables.forEach(t=>{t.dirty=false;t.customer=null;});
+  state='play';hideAll();$('hud').classList.add('show');$('shop').classList.add('show');
+  updateHUD();updateShop();toast('Powtórka dnia '+game.day);
+}
+
+/* ---------- rysowanie ---------- */
+function drawFloor(){
+  ctx.fillStyle='#4a3327';ctx.fillRect(0,0,W,600);
+  ctx.fillStyle='#54402f';
+  for(let y=0;y<440;y+=44)for(let x=0;x<W;x+=44){
+    if(((x/44)+(y/44))%2===0)ctx.fillRect(x,y,44,44);
+  }
+  // okna
+  for(let i=0;i<4;i++){
+    const x=70+i*190;
+    ctx.fillStyle='#1b2c3d';ctx.fillRect(x,8,110,58);
+    ctx.fillStyle='#6fa8c4';ctx.fillRect(x+5,13,100,48);
+    ctx.fillStyle='#d8eaf2';ctx.fillRect(x+8,16,44,18);
+    ctx.fillStyle='#3b2a20';ctx.fillRect(x+53,8,4,58);ctx.fillRect(x,34,110,4);
+  }
+  // ściany
+  ctx.fillStyle='#6b4a33';ctx.fillRect(0,0,W,6);
+}
+function drawTable(t){
+  ctx.fillStyle='rgba(0,0,0,.25)';
+  ctx.beginPath();ctx.ellipse(t.x+4,t.y+12,42,18,0,0,7);ctx.fill();
+  if(t.dirty){
+    ctx.fillStyle='#8b6a4a';ctx.beginPath();ctx.arc(t.x,t.y,34,0,7);ctx.fill();
+    ctx.fillStyle='#c8b48e';ctx.fillRect(t.x-16,t.y-4,12,10);ctx.fillRect(t.x+5,t.y+2,13,8);
+    ctx.fillStyle='#f4c76a';ctx.font='bold 12px monospace';ctx.textAlign='center';
+    ctx.fillText('KLIKNIJ — SPRZĄTNIJ',t.x,t.y+52);
+  } else {
+    ctx.fillStyle='#7d5238';ctx.beginPath();ctx.arc(t.x,t.y,36,0,7);ctx.fill();
+    ctx.fillStyle='#e8d6b4';ctx.beginPath();ctx.arc(t.x,t.y,28,0,7);ctx.fill();
+    ctx.fillStyle='#fff7e6';ctx.beginPath();ctx.arc(t.x-8,t.y-8,7,0,7);ctx.fill();
+    ctx.fillStyle='#c96a4a';ctx.fillRect(t.x-4,t.y-4,8,8);
+  }
+  // krzesła
+  ctx.fillStyle='#5d3e2b';
+  ctx.fillRect(t.x-10,t.y+44,20,12);ctx.fillRect(t.x-10,t.y-56,20,12);
+  ctx.fillRect(t.x-52,t.y-6,12,20);ctx.fillRect(t.x+40,t.y-6,12,20);
+}
+function drawCustomer(c){
+  const x=c.x,y=c.y;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+15,12,5,0,0,7);ctx.fill();
+  ctx.fillStyle=c.color;
+  ctx.fillRect(x-9,y-6,18,20);
+  ctx.fillStyle='#f2c9a0';ctx.beginPath();ctx.arc(x,y-13,8,0,7);ctx.fill();
+  ctx.fillStyle='#3a251c';ctx.beginPath();ctx.arc(x,y-15,8,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#20141a';ctx.fillRect(x-4,y-13,2,2);ctx.fillRect(x+2,y-13,2,2);
+  if(c.state==='ordered'){
+    const p=clamp(c.patience/c.maxPatience,0,1);
+    ctx.fillStyle='#20141a';ctx.fillRect(x-16,y-30,32,5);
+    ctx.fillStyle=p>.5?'#7ad48a':p>.25?'#f4c76a':'#e06060';
+    ctx.fillRect(x-16,y-30,32*p,5);
+    if(c.cook==='cooking'){ctx.fillStyle='#f4c76a';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText('👨‍🍳',x+18,y-18);}
+    if(c.cook==='ready'){ctx.fillStyle='#7ad48a';ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText('✓',x+18,y-18);}
+  }
+}
+function drawKitchen(){
+  ctx.fillStyle='#2b1d18';ctx.fillRect(0,440,W,160);
+  ctx.fillStyle='#3d2a20';ctx.fillRect(0,440,W,8);
+  ctx.fillStyle='#1b120e';ctx.fillRect(0,448,W,6);
+  // kuchenka
+  ctx.fillStyle='#4a4a52';ctx.fillRect(16,462,96,64);
+  ctx.fillStyle='#26262c';ctx.fillRect(24,470,80,48);
+  for(let i=0;i<3;i++){ctx.fillStyle=game.cooking!==null?'#ff8b3d':'#5b5b64';
+    ctx.beginPath();ctx.arc(42+i*24,494,8,0,7);ctx.fill();}
+  ctx.fillStyle='#c9b7a0';ctx.font='11px monospace';ctx.textAlign='left';ctx.fillText('KUCHENKA',16,540);
+  // bilety
+  regions=[];
+  const tickets=customers.filter(c=>c.state==='ordered'||c.cook==='ready');
+  const shown=tickets.slice(0,5);
+  shown.forEach((c,i)=>{
+    const x=136+i*126,y=460,w=118,h=76;
+    const ready=c.cook==='ready', cooking=c.cook==='cooking';
+    ctx.fillStyle=ready?'#294c34':cooking?'#5a4322':'#e8d9b8';
+    ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle=ready?'#7ad48a':'#8a6136';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle=ready?'#dfffe4':'#3a2415';ctx.font='bold 11px monospace';ctx.textAlign='center';
+    ctx.fillText('STÓŁ '+(c.table+1),x+w/2,y+17);
+    ctx.fillText(c.dish.name,x+w/2,y+33);
+    ctx.fillStyle=ready?'#8ff0a5':cooking?'#f0c070':'#8a6136';
+    ctx.font='10px monospace';
+    ctx.fillText(ready?'GOTOWE — PODAJ':cooking?'GOTOWANIE...':'KLIKNIJ — GOTUJ',x+w/2,y+49);
+    const p=ready?1:cooking?c.progress:0;
+    ctx.fillStyle='#00000055';ctx.fillRect(x+8,y+57,w-16,8);
+    ctx.fillStyle=ready?'#7ad48a':'#f4c76a';ctx.fillRect(x+8,y+57,(w-16)*p,8);
+    regions.push({type:'ticket',c,x,y,w,h});
+  });
+  if(tickets.length>5){
+    ctx.fillStyle='#f4c76a';ctx.font='12px monospace';ctx.textAlign='left';ctx.fillText('+'+(tickets.length-5),774,500);
+  }
+  tables.forEach(t=>regions.push({type:'table',t,x:t.x-40,y:t.y-40,r:46}));
+}
+function render(){
+  ctx.clearRect(0,0,W,H);
+  drawFloor();
+  if(state==='menu'||state==='summary'){ctx.fillStyle='rgba(10,6,8,.35)';ctx.fillRect(0,0,W,H);}
+  if(!tables)return;
+  tables.forEach(drawTable);
+  customers.forEach(drawCustomer);
+  particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;
+    ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);});
+  ctx.globalAlpha=1;
+  drawKitchen();
+  if(state==='play'||state==='pause'){
+    ctx.fillStyle='#f4c76a';ctx.font='bold 13px monospace';ctx.textAlign='center';
+    ctx.fillText('KLIKAJ W BILETY I BRUDNE STOŁY',W/2,592);
+  }
+}
+let last=performance.now();
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;update(dt);render();requestAnimationFrame(loop);}
+
+/* ---------- wejście ---------- */
+canvas.addEventListener('pointerdown',e=>{
+  initAudio();if(state!=='play')return;
+  const r=canvas.getBoundingClientRect();
+  const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  // bilety (od góry, żeby nie kliknąć stołu pod spodem)
+  for(const reg of regions){
+    if(reg.type==='ticket'&&x>=reg.x&&x<=reg.x+reg.w&&y>=reg.y&&y<=reg.y+reg.h){
+      clickTicket(reg.c);return;
+    }
+  }
+  for(const reg of regions){
+    if(reg.type==='table'&&reg.t.dirty&&dist(x,y,reg.x+40,reg.y+40)<reg.r){cleanTable(reg.t);return;}
+  }
+});
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();initAudio();
+  if(k==='m'){toggleSound();return;}
+  if(k==='escape'||k==='p'){
+    if(state==='play'){state='pause';$('pause').classList.add('show');}
+    else if(state==='pause'){state='play';$('pause').classList.remove('show');}
+  }
+});
+
+$('bStart').onclick=()=>{initAudio();sfx('click');newGame();};
+$('bHelp').onclick=()=>{initAudio();sfx('click');$('help').classList.add('show');};
+$('bHelpClose').onclick=()=>$('help').classList.remove('show');
+$('bSound').onclick=toggleSound;$('bSoundP').onclick=toggleSound;
+$('bPause').onclick=()=>{if(state==='play'){state='pause';$('pause').classList.add('show');}
+  else if(state==='pause'){state='play';$('pause').classList.remove('show');}};
+$('bResume').onclick=()=>{state='play';$('pause').classList.remove('show');};
+$('bQuit').onclick=()=>{state='menu';hideAll();$('menu').classList.add('show');};
+$('bNext').onclick=()=>{sfx('click');nextDay();};
+$('bRetry').onclick=()=>{sfx('click');retryDay();};
+
+$('uTable').onclick=()=>{if(game.money>=250&&game.upgrades.tables<8){
+  game.money-=250;game.upgrades.tables++;sfx('buy');toast('Dokupiono stół!');updateHUD();updateShop();}};
+$('uStove').onclick=()=>{if(game.money>=200&&game.upgrades.stove<3){
+  game.money-=200;game.upgrades.stove++;sfx('buy');toast('Kuchenka szybsza!');updateHUD();updateShop();}};
+$('uMarket').onclick=()=>{if(game.money>=180&&game.upgrades.market<3){
+  game.money-=180;game.upgrades.market++;sfx('buy');toast('Więcej gości i napiwków!');updateHUD();updateShop();}};
+$('uCook').onclick=()=>{if(game.money>=350&&!game.upgrades.cook){
+  game.money-=350;game.upgrades.cook=1;sfx('buy');toast('Szef kuchni zatrudniony!');updateHUD();updateShop();}};
+$('uWaiter').onclick=()=>{if(game.money>=450&&!game.upgrades.waiter){
+  game.money-=450;game.upgrades.waiter=1;sfx('buy');toast('Kelner zatrudniony!');updateHUD();updateShop();}};
+$('uMenu').onclick=()=>{if(game.money>=260&&game.upgrades.menu<4){
+  game.money-=260;game.upgrades.menu++;sfx('buy');toast('Nowe danie w menu!');updateHUD();updateShop();}};
+
+requestAnimationFrame(loop);
+console.log('Restauracja pod Złotą Łyżką — gotowa.');
+</script>
+</body>
+</html>

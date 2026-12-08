@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a12">
+<meta name="description" content="GŁĘBIE 2.2 — idle dungeon z kuźnią, runami, umiejętnościami bohaterów, kombo, przyspieszeniem i świątynią dusz.">
+<title>GŁĘBIE 2.2 — Idle Dungeon</title>
+<style>
+:root{
+  --bg:#080c0b;--stone:#0d1412;--panel:#101a17;--panel2:#14211d;--panel3:#1a2a24;
+  --line:#233a34;--line2:#31564c;--text:#dce8e2;--dim:#8fa79e;--dim2:#61766e;
+  --teal:#5eead4;--teal2:#2dd4bf;--bone:#e8e0cc;--gold:#e8b96a;--red:#ff6b6b;
+  --green:#7ce6a4;--blue:#6cb8ff;--violet:#b99cff;--orange:#ff9f43;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Trebuchet MS","Segoe UI",Tahoma,sans-serif}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;letter-spacing:.08em;text-transform:uppercase}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0a100e}
+::-webkit-scrollbar-thumb{background:#29443b;border:2px solid #0a100e}
+::-webkit-scrollbar-thumb:hover{background:#3c6b5b}
+
+/* ===== TŁO: kamienny loch ===== */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(900px 520px at 50% -8%,rgba(45,212,191,.13),transparent 70%),
+             radial-gradient(760px 520px at 88% 92%,rgba(86,145,110,.09),transparent 72%),#080c0b}
+#bg::before{content:"";position:absolute;inset:0;opacity:.16;
+  background:repeating-linear-gradient(0deg,transparent 0 57px,#3a564b 57px 59px),
+             repeating-linear-gradient(90deg,transparent 0 117px,#3a564b 117px 119px);
+  mask-image:linear-gradient(180deg,#000,transparent 88%)}
+#bg .grid{position:absolute;inset:-20%;opacity:.10;transform:rotate(22deg);
+  background-image:linear-gradient(#5eead4 1px,transparent 1px),linear-gradient(90deg,#5eead4 1px,transparent 1px);
+  background-size:80px 80px;mask-image:radial-gradient(80% 60% at 50% 40%,#000,transparent 75%)}
+#bg .orb{position:absolute;border-radius:50%;filter:blur(85px);opacity:.19;animation:float 15s ease-in-out infinite alternate}
+#bg .o1{width:360px;height:360px;background:#2dd4bf;left:-110px;top:10%}
+#bg .o2{width:300px;height:300px;background:#7b5cc4;right:-80px;top:40%;animation-delay:-5s}
+#bg .o3{width:400px;height:400px;background:#4e8f6a;left:35%;bottom:-210px;animation-delay:-9s}
+@keyframes float{from{transform:translate3d(0,0,0)}to{transform:translate3d(26px,-30px,0)}}
+#bg .vig{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,transparent 42%,rgba(0,0,0,.68) 100%),linear-gradient(180deg,rgba(4,8,7,.35),transparent 20%)}
+#app{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:0 18px 50px}
+
+/* ===== GÓRA ===== */
+.topbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:16px 2px 13px;
+  border-bottom:2px solid var(--line);box-shadow:0 2px 0 #060a09,0 10px 30px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:11px;font:800 22px Georgia,serif;letter-spacing:.16em;color:var(--bone);flex:0 0 auto}
+.brand .mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--teal);
+  background:linear-gradient(145deg,#1a3830,#0c1714);color:var(--teal);font-size:20px;
+  box-shadow:inset 0 0 14px rgba(94,234,212,.16),0 0 16px rgba(94,234,212,.12)}
+.brand small{display:block;font:700 8.5px/1.4 "Trebuchet MS",sans-serif;letter-spacing:.34em;color:var(--dim)}
+.res{display:flex;gap:6px;flex-wrap:wrap;min-width:0;flex:1 1 340px}
+.pill{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line);
+  border-left:2px solid var(--teal);background:rgba(13,22,19,.9);font-size:13px;position:relative}
+.pill::after{content:"";position:absolute;right:3px;bottom:3px;width:4px;height:4px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.pill span{color:var(--dim);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
+.pill b{color:var(--bone);font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.pill.s b{color:var(--violet)}.pill.e b{color:var(--teal)}.pill.f b{color:#fff}
+.spacer{flex:1}.tiny{font-size:11px;color:var(--dim2);letter-spacing:.04em}
+.save-flag{font-size:10.5px;color:var(--dim2);opacity:.5;transition:.25s;letter-spacing:.08em;text-transform:uppercase}
+.save-flag.on{opacity:1;color:var(--green)}
+.tb{background:#111d19;border:1px solid var(--line);color:var(--dim);padding:7px 10px;font-size:11.5px;
+  font-weight:800;letter-spacing:.08em;text-transform:uppercase;transition:.15s}
+.tb:hover{border-color:var(--teal);color:var(--teal);background:#162a23;transform:translateY(-1px)}
+.menu-link{color:var(--dim);font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:7px 9px;border:1px solid var(--line)}
+.menu-link:hover{color:var(--teal);border-color:var(--teal)}
+
+/* ===== BOCZNE MENU ===== */
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
+.layout>main{min-width:0}
+.sidebar{position:sticky;top:14px}
+.nav-cap{display:flex;align-items:center;gap:9px;padding:2px 6px 12px;margin-bottom:10px;
+  border-bottom:1px solid var(--line);font:800 10px Georgia,serif;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--dim2)}
+.nav-cap i{font-style:normal;color:var(--teal);font-size:14px}
+.tabs{display:flex;flex-direction:column;gap:3px;padding:9px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(19,32,28,.96),rgba(9,15,13,.97));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 34px rgba(0,0,0,.32)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:11px 11px;
+  border:1px solid transparent;border-left:2px solid transparent;background:transparent;
+  color:var(--dim);font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  text-align:left;white-space:nowrap;transition:.16s}
+.tab .ti{font-size:17px;width:22px;text-align:center;filter:grayscale(.45);transition:.16s}
+.tab:hover{color:var(--text);background:rgba(94,234,212,.06);border-color:var(--line)}
+.tab.active{color:var(--teal);background:linear-gradient(90deg,rgba(94,234,212,.14),rgba(94,234,212,.015));
+  border-color:var(--line2);border-left-color:var(--teal);
+  box-shadow:inset 14px 0 22px -16px rgba(94,234,212,.55)}
+.tab.active .ti{filter:none;transform:scale(1.08)}
+.tab.active::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:2px;
+  background:var(--teal);box-shadow:0 0 12px var(--teal)}
+.tab[data-view="heroes"]{margin-top:12px}
+.tab[data-view="heroes"]::after{content:"";position:absolute;top:-8px;left:8px;right:8px;height:1px;background:var(--line)}
+.tab .cnt{margin-left:auto;background:#22352e;color:#b9ccc4;padding:2px 6px;font-size:9.5px;font-variant-numeric:tabular-nums}
+.tab.active .cnt{background:rgba(94,234,212,.18);color:var(--teal)}
+.nav-foot{margin-top:12px;padding:10px 8px 0;border-top:1px solid var(--line);
+  font-size:10px;line-height:1.85;color:var(--dim2);letter-spacing:.02em}
+.nav-foot b{color:var(--teal)}
+.nav-foot .rune-mark{display:block;margin-top:8px;color:var(--line2);font-size:16px;letter-spacing:.3em}
+
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+.view.active,.temple-panel{padding:16px 20px 22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(16,27,24,.82),rgba(8,13,12,.88));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 16px 40px rgba(0,0,0,.22)}
+.view.active>.sec:first-child,.temple-panel>.sec:first-child{margin-top:0}
+.temple-panel{margin-top:14px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec{display:flex;align-items:center;gap:10px;margin:10px 0 15px;font:800 15px Georgia,serif;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--bone)}
+.sec .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.sec .muted{font:500 11.5px "Trebuchet MS",sans-serif;color:var(--dim);letter-spacing:.02em;text-transform:none}
+.note{border:1px solid var(--line);border-left:3px solid var(--teal);background:rgba(14,24,20,.85);
+  padding:12px 15px;color:var(--dim);font-size:12.5px;line-height:1.65;margin-bottom:14px;letter-spacing:.01em}
+.note b{color:var(--bone)}
+
+/* ===== PRZYCISKI ===== */
+.btn{border:1px solid var(--line2);background:linear-gradient(180deg,#1a2a24,#101a17);color:var(--text);
+  padding:9px 14px;font-weight:800;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:.15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--teal);color:var(--teal);background:#1a3029}
+.btn:disabled{opacity:.32;cursor:not-allowed;box-shadow:none}
+.btn.primary{background:linear-gradient(180deg,#2dd4bf,#138476);color:#06120f;border-color:#5eead4;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 18px rgba(45,212,191,.15)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1);color:#06120f}
+.btn.gold{border-color:#8a6b36;color:var(--gold);background:#1c1a12}
+.btn.green{border-color:#3d7d59;color:#a5f0c2;background:#102018}
+.btn.violet{border-color:#6a5498;color:#d3bcff;background:#191428}
+.btn.cyan{border-color:#356f74;color:#9ceef0;background:#0e1e21}
+.btn.ghost{background:transparent;color:var(--dim);border-color:var(--line)}
+.btn.small{padding:7px 10px;font-size:10.5px}.btn.wide{width:100%}
+
+/* ===== ARENA ===== */
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:15px;align-items:start}
+.dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.floorbox{display:flex;align-items:center;gap:11px;padding:8px 14px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,#15251f,#0d1613);box-shadow:inset 2px 0 0 var(--teal)}
+.floorbox span{font-size:9.5px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase;font-weight:800}
+.floorbox b{font:800 27px Georgia,serif;color:var(--bone);line-height:1}
+.wavebox{flex:1;min-width:180px}.wavebox .wl{display:flex;justify-content:space-between;font-size:11px;
+  color:var(--dim);margin-bottom:5px;letter-spacing:.08em;text-transform:uppercase}
+.wavebox .wl b{color:var(--bone)}
+.bar{height:9px;border-radius:0;background:#070d0b;border:1px solid var(--line);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:0;transition:width .22s linear;
+  background:repeating-linear-gradient(90deg,#2dd4bf 0 10px,#25b8a6 10px 12px)}
+.threat{font-size:11px;color:var(--dim);padding:7px 11px;border:1px dashed var(--line2);
+  background:rgba(10,18,15,.7);letter-spacing:.06em}
+.threat.boss{color:#ff9da6;border-color:#8a3442;background:rgba(120,30,45,.14)}
+.threat.elite{color:var(--teal);border-color:var(--teal);background:rgba(45,212,191,.08)}
+.arena{position:relative;min-height:430px;border:1px solid var(--line2);overflow:hidden;
+  background:radial-gradient(320px 240px at 50% 20%,rgba(45,212,191,.11),transparent 72%),
+    repeating-linear-gradient(0deg,transparent 0 55px,rgba(58,86,75,.09) 55px 57px),
+    linear-gradient(180deg,#101c18,#080d0b 78%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.7),inset 0 0 0 1px rgba(94,234,212,.05)}
+.arena::before{content:"";position:absolute;inset:8px;border:1px solid rgba(94,234,212,.08);pointer-events:none}
+.arena.shake{animation:shk .32s ease}
+@keyframes shk{0%,100%{transform:none}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}
+.arena .arch{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:300px;height:300px;
+  border:1px dashed rgba(94,234,212,.22);border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 16px rgba(94,234,212,.025),inset 0 0 60px rgba(45,212,191,.06);
+  animation:spin 90s linear infinite}
+.arena .arch::before,.arena .arch::after{content:"✦";position:absolute;color:rgba(94,234,212,.45);font-size:13px}
+.arena .arch::before{left:18px;top:120px}.arena .arch::after{right:18px;top:120px;animation:flick 2.2s infinite alternate}
+@keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
+@keyframes flick{from{opacity:.4}to{opacity:1}}
+.arena .floorline{position:absolute;left:5%;right:5%;bottom:150px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(94,234,212,.3),transparent)}
+.enemy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:24px 16px 12px;text-align:center}
+.enemy .art{font-size:76px;line-height:1;filter:drop-shadow(0 12px 22px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(94,234,212,.18));
+  animation:ebob 3s ease-in-out infinite;transition:.08s}
+.enemy .art.hit{transform:scale(1.14) translateX(4px);filter:brightness(1.7) drop-shadow(0 0 20px #fff)}
+@keyframes ebob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.enemy h3{margin:8px 0 3px;font:800 19px Georgia,serif;letter-spacing:.1em;color:var(--bone)}
+.enemy .bossname{color:#ff9da6;letter-spacing:.14em}.enemy .elitename{color:var(--teal);letter-spacing:.14em}
+.enemy .etags{font-size:11px;color:var(--dim);margin-bottom:8px;letter-spacing:.06em}
+.enemy .hp{width:min(400px,80%);position:relative}
+.enemy .hp .bar{height:14px;border-color:#6a2b36}
+.enemy .hp i{background:repeating-linear-gradient(90deg,#c02f43 0 12px,#962335 12px 14px)}
+.enemy .hp .txt{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-weight:800;
+  text-shadow:0 1px 3px #000;letter-spacing:.06em}
+.tag{display:inline-block;margin-bottom:7px;padding:4px 10px;border-radius:0;font-size:9.5px;font-weight:900;
+  letter-spacing:.2em;text-transform:uppercase}
+.tag.boss{background:#3a121b;color:#ffb0b8;border:1px solid #8f3444}
+.tag.elite{background:#0e2823;color:var(--teal);border:1px solid var(--teal)}
+.status{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:7px;min-height:20px}
+.status span{font-size:10px;padding:2px 7px;border:1px solid var(--line2);background:#101c18;color:var(--dim);letter-spacing:.05em}
+.party{position:relative;z-index:2;display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:10px 12px 4px}
+.chip{width:122px;padding:8px;border:1px solid var(--line);border-top:2px solid var(--line2);
+  background:rgba(11,19,16,.92);text-align:left}
+.chip.dead{opacity:.45;filter:grayscale(1)}
+.chip .cn{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em}
+.chip .cn i{font-style:normal;font-size:15px}.chip .cn small{margin-left:auto;color:var(--dim2);font-size:9.5px}
+.chip .bar{height:6px;margin-top:6px}.chip .bar i{background:repeating-linear-gradient(90deg,#3fae78 0 8px,#2f9162 8px 10px)}
+.chip.dead .bar i{background:#7b3540}.chip .hpnum{font-size:9.5px;color:var(--dim2);margin-top:3px;text-align:right}
+.controls{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;padding:14px 12px 20px}
+.hitbtn{padding:13px 27px;border:1px solid var(--teal);background:linear-gradient(180deg,#153a31,#0b1c17);
+  color:var(--teal);font:900 16px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:inset 0 0 20px rgba(94,234,212,.09),0 6px 22px rgba(0,0,0,.45);transition:.1s}
+.hitbtn:hover{filter:brightness(1.2);box-shadow:inset 0 0 26px rgba(94,234,212,.18),0 0 20px rgba(94,234,212,.12)}
+.hitbtn:active{transform:translateY(2px) scale(.98)}
+.hitbtn small{display:block;font:700 9.5px "Trebuchet MS",sans-serif;color:var(--dim);letter-spacing:.1em;margin-top:3px}
+.fury{width:205px}.fury .fl{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);
+  margin-bottom:5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.fury .bar{height:10px;border-color:#58437e}.fury .bar i{background:repeating-linear-gradient(90deg,#a855f7 0 10px,#8b46d4 10px 12px)}
+.fury .bar.full i{background:repeating-linear-gradient(90deg,#ffb347 0 10px,#e08a28 10px 12px);box-shadow:0 0 14px rgba(255,160,60,.4)}
+.float-layer,.banner-layer{position:absolute;inset:0;z-index:5;pointer-events:none}
+.fnum{position:absolute;font-weight:900;font-size:19px;color:var(--teal);text-shadow:0 2px 5px #000;animation:numup .92s ease-out forwards}
+.fnum.crit{color:#fff0a8;font-size:26px;text-shadow:0 0 12px #ffb02e,0 2px 4px #000}
+.fnum.hurt{color:#ff8590;font-size:17px}.fnum.heal{color:#8ef0b6;font-size:16px}.fnum.dot{color:#ff9f43;font-size:15px}
+@keyframes numup{0%{opacity:0;transform:translateY(6px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.12)}100%{opacity:0;transform:translateY(-48px) scale(1)}}
+.banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:900 29px Georgia,serif;
+  letter-spacing:.22em;color:var(--teal);text-shadow:0 0 26px rgba(94,234,212,.5),0 3px 6px #000;
+  animation:bnr 1.3s ease-out forwards;white-space:nowrap;text-transform:uppercase}
+.banner.bad{color:#ff8491;text-shadow:0 0 24px rgba(255,60,80,.6),0 3px 6px #000}
+@keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+
+/* ===== PANEL BOCZNY ===== */
+.side{display:flex;flex-direction:column;gap:14px}
+.box{border:1px solid var(--line);border-top:2px solid var(--line2);background:rgba(12,20,17,.9);padding:14px}
+.box h4{margin:0 0 11px;font:800 11px Georgia,serif;letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(58,68,101,.4);font-size:12px}
+.kv:last-child{border:0}.kv span{color:var(--dim)}.kv b{font-variant-numeric:tabular-nums}
+.log{height:220px;overflow:auto;font-size:11.5px;line-height:1.65}
+.log div{padding:3px 0;border-bottom:1px solid rgba(35,58,52,.6);color:#a8bcb3}
+.log div b{color:var(--bone)}.log div.loot{color:#8ee8b2}.log div.boss{color:#ff9da6}
+.log div.good{color:var(--teal)}.log div.craft{color:#9ceef0}
+.log .time{color:var(--dim2);margin-right:5px}
+.dstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dstat{background:#0a1210;border:1px solid var(--line);padding:9px}
+.dstat small{display:block;color:var(--dim2);font-size:9px;text-transform:uppercase;letter-spacing:.14em}
+.dstat b{font-size:16px;color:var(--bone);font-variant-numeric:tabular-nums}
+
+/* ===== KARTY ===== */
+.hgrid,.ugrid,.agrid,.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:13px}
+.hcard,.icard,.ucard,.acard,.qcard,.rcard{border:1px solid var(--line);border-top:2px solid var(--line2);
+  background:linear-gradient(180deg,rgba(20,33,28,.96),rgba(10,17,14,.96));padding:15px;transition:.18s}
+.hcard:hover,.icard:hover,.rcard:hover{border-color:var(--line2);border-top-color:var(--teal);transform:translateY(-2px)}
+.hcard{position:relative;overflow:hidden}
+.hcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--hc)}
+.hc-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.hc-ico{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--hc);
+  background:rgba(255,255,255,.03);font-size:25px;box-shadow:inset 0 0 16px rgba(255,255,255,.04)}
+.hc-top h3{margin:0;font:800 16px Georgia,serif;letter-spacing:.1em}
+.hc-top span{font-size:10px;color:var(--hc);font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hc-desc{font-size:11.5px;color:var(--dim);margin:0 0 10px;min-height:32px;line-height:1.5}
+.hc-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:11.5px;margin-bottom:8px}
+.hc-stats span{color:var(--dim)}.hc-stats b{float:right;color:var(--bone)}
+.hc-hp{display:flex;align-items:center;gap:8px;margin-bottom:10px}.hc-hp .bar{flex:1;height:7px}
+.hc-hp .bar i{background:repeating-linear-gradient(90deg,#3fae78 0 8px,#2f9162 8px 10px)}
+.hc-hp small{font-size:10px;color:var(--dim2);min-width:70px;text-align:right}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 3px;border:1px dashed var(--line2);
+  background:#0a1110;min-height:54px;transition:.15s}
+.slot:hover{border-color:var(--teal);background:#15251f}.slot.filled{border-style:solid;border-color:var(--rc,var(--line2))}
+.slot-ico{font-size:15px}.slot-name{font-size:9.5px;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.filled .slot-name{color:var(--rc,var(--text))}
+.hc-bottom{display:flex;gap:7px;align-items:center}.hc-bottom .btn{flex:1}.hc-lv{font-size:10.5px;color:var(--dim);white-space:nowrap;text-transform:uppercase;letter-spacing:.1em}
+.hcard.locked{opacity:.85}
+.hc-locked{margin:11px 0;padding:10px;border:1px dashed #6a5a35;border-radius:0;color:var(--gold);
+  font-size:12px;text-align:center;background:rgba(232,185,106,.05)}
+.fxrow{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 9px;min-height:18px}
+.fx{font-size:9.5px;padding:2px 6px;border:1px solid var(--line2);background:#111e1a;color:#cbd5ea;letter-spacing:.03em}
+.fx.hot{color:#ffb08b;border-color:#6d412c}.fx.cold{color:#8ee9f5;border-color:#2f6b78}
+.hcard.dead{opacity:.55;filter:grayscale(.7)}
+.gacha-panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-bottom:14px;
+  border:1px solid var(--line);background:linear-gradient(135deg,rgba(28,46,39,.9),rgba(10,17,15,.95));padding:16px}
+.gacha-main h3{margin:0 0 7px;font:800 15px Georgia,serif;letter-spacing:.12em;color:var(--gold)}
+.gacha-main p{margin:0 0 12px;font-size:11.5px;line-height:1.6;color:var(--dim)}
+.gacha-main p b{color:var(--bone)}
+.gacha-meta{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-size:11px;color:var(--dim2);text-transform:uppercase;letter-spacing:.08em}
+.gacha-meta b{color:var(--teal);font-size:13px}
+.gacha-side{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.gacha-odds{border:1px solid var(--line);background:#0c1512;padding:9px 11px;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+.gacha-odds div{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--dim)}
+.gacha-odds b{color:var(--teal)}
+.food-box{border:1px dashed #5c4a24;background:rgba(232,185,106,.05);padding:10px 11px}
+.food-box b{color:var(--gold);font-size:12px}
+.food-box small{display:block;margin:5px 0 9px;font-size:10.5px;line-height:1.5;color:var(--dim)}
+@media(max-width:900px){.gacha-panel{grid-template-columns:1fr}}
+
+/* ===== EKWIPUNEK / KUŹNIA ===== */
+.toolrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:13px}
+.chipbtn{padding:7px 11px;border:1px solid var(--line);background:#101b17;color:var(--dim);
+  font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.chipbtn:hover{color:var(--text);border-color:var(--line2)}
+.chipbtn.on{color:var(--teal);border-color:var(--teal);background:#163029}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:10px}
+.icard{padding:12px;border-left:2px solid var(--rc,var(--line))}
+.ic-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}.ic-ico{font-size:23px}.ic-top div{flex:1;min-width:0}
+.ic-top b{display:block;font:800 13px Georgia,serif;color:var(--rc,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03em}
+.ic-top .rar{font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}.ic-top .pw{font-size:10.5px;color:var(--dim2);font-weight:800}
+.ic-stats{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.ic-stats em{font-style:normal;font-size:10.5px;padding:3px 7px;border:1px solid var(--line);background:#0a1210;color:#cbd5ea}
+.ic-actions{display:flex;gap:6px}.ic-actions .btn{flex:1}
+.r-common{--rc:#9db0a8}.r-uncommon{--rc:#7ce6a4}.r-rare{--rc:#6cb8ff}.r-epic{--rc:#b99cff}.r-legendary{--rc:#ffc46b}
+.empty{padding:30px;text-align:center;border:1px dashed var(--line2);color:var(--dim2);font-size:13px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-bottom:16px}
+.mat{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);background:#101b17;
+  box-shadow:inset 3px 0 0 var(--line2)}
+.mat i{font-style:normal;font-size:19px}.mat div{min-width:0}.mat small{display:block;color:var(--dim2);
+  font-size:9px;text-transform:uppercase;letter-spacing:.14em}.mat b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--bone)}
+.rcard{display:flex;gap:12px;align-items:flex-start;border-left:2px solid var(--ac,var(--line))}
+.rcard .ri{font-size:26px}.rcard .rb{flex:1;min-width:0}.rcard h3{margin:0 0 3px;font:800 13.5px Georgia,serif;letter-spacing:.08em}
+.rcard p{margin:0 0 8px;font-size:11px;color:var(--dim);line-height:1.5}
+.rcost{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.rcost span{font-size:10px;padding:3px 7px;border:1px solid var(--line);background:#0a1210;color:#c7d1e7}
+.rcost span.no{color:#ff9da6;border-color:#7a3540}.rcost span.ok{color:#a5f0c2;border-color:#3d7d59}
+.req{font-size:9.5px;color:var(--dim2);letter-spacing:.1em;text-transform:uppercase}
+.refrow{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);background:#101b17;margin-bottom:7px;flex-wrap:wrap}
+.refrow .rn{flex:1;min-width:150px;font-weight:800;font-size:12px;color:var(--bone)}
+.refrow small{color:var(--dim);font-size:10.5px}
+
+/* ===== ULEPSZENIA / OSIĄGNIĘCIA ===== */
+.ucard{display:flex;gap:12px;align-items:flex-start}.ucard .ui{font-size:26px}.ucard .ub{flex:1;min-width:0}
+.ucard h3{margin:0 0 3px;font:800 14px Georgia,serif;letter-spacing:.1em}
+.ucard p{margin:0 0 8px;font-size:11.5px;color:var(--dim);line-height:1.5}
+.ucard .lv{font-size:10px;color:var(--teal);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.ucard .now{font-size:11px;color:var(--green);margin-top:3px}.ucard .cost{margin-top:9px;width:100%}
+
+/* ===== DRZEWO UMIEJĘTNOŚCI ===== */
+.tree-panel{position:relative;overflow:hidden;padding:20px 18px 26px;border:1px solid var(--line);
+  background:radial-gradient(700px 260px at 50% -10%,rgba(94,234,212,.07),transparent 70%),
+    linear-gradient(180deg,rgba(13,23,20,.96),rgba(8,13,12,.98));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 40px rgba(0,0,0,.25)}
+.tree-core{position:relative;z-index:2;width:max-content;max-width:100%;margin:0 auto 30px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 22px;
+  border:1px solid var(--teal);background:linear-gradient(145deg,#18352d,#0c1714);
+  box-shadow:0 0 26px rgba(94,234,212,.18),inset 0 0 18px rgba(94,234,212,.1)}
+.tree-core b{font-size:22px;line-height:1}
+.tree-core small{font:800 9px Georgia,serif;letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
+.tree-links{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.tree-links path{fill:none;stroke:#29443b;stroke-width:2;transition:stroke .3s,filter .3s}
+.tree-links path.lit{stroke:var(--teal);stroke-width:2.5;filter:drop-shadow(0 0 5px rgba(94,234,212,.65))}
+.tree{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.branch-head{text-align:center;font:800 11px Georgia,serif;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--bone);padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.branch-head span{color:var(--teal);margin-right:5px}
+.tchain{display:flex;flex-direction:column;gap:20px}
+.tnode{position:relative;display:block;width:100%;min-height:118px;text-align:left;padding:11px;
+  border:1px solid var(--line);border-left:3px solid var(--line2);
+  background:linear-gradient(180deg,rgba(18,30,26,.97),rgba(10,16,14,.97));
+  color:var(--dim);transition:.18s}
+.tnode:hover:not(.poor){border-color:var(--teal);transform:translateY(-2px);color:var(--text);
+  box-shadow:0 0 18px rgba(94,234,212,.1)}
+.tnode.poor{cursor:not-allowed}
+.tnode.on{border-left-color:var(--teal);border-color:var(--line2);
+  background:linear-gradient(180deg,rgba(25,48,41,.97),rgba(11,21,18,.97));
+  box-shadow:inset 0 0 20px rgba(94,234,212,.06)}
+.tnode.cap{border-top-color:#5c4a24}
+.tnode.cap.on{border-color:#8a6b36;border-left-color:var(--gold);box-shadow:inset 0 0 22px rgba(232,185,106,.1)}
+.tn-top{display:flex;align-items:center;gap:8px}
+.tn-ico{font-size:20px;width:26px;text-align:center;filter:grayscale(.6)}
+.tnode.on .tn-ico{filter:none;text-shadow:0 0 12px rgba(94,234,212,.5)}
+.tn-name{font:800 12px Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--bone);flex:1;min-width:0}
+.tn-lv{font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--dim2);border:1px solid var(--line);padding:2px 5px}
+.tnode.on .tn-lv{color:var(--teal);border-color:var(--line2)}
+.tn-desc{display:block;margin:7px 0 5px;font-size:10.5px;line-height:1.45;color:var(--dim2)}
+.tn-eff{display:block;font-size:10.5px;font-weight:800;color:var(--green);letter-spacing:.01em}
+.tn-bar{display:block;height:3px;background:#1b3029;margin:8px 0 6px;overflow:hidden}
+.tn-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal2),var(--teal));box-shadow:0 0 8px var(--teal)}
+.tn-cost{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10px;font-weight:800;
+  letter-spacing:.07em;color:var(--gold)}
+.tnode.poor .tn-cost{color:var(--dim2)}
+@media(max-width:1180px){.tree{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.tree{grid-template-columns:1fr}.tree-panel{padding:16px 12px 22px}}
+.acard,.qcard{position:relative}
+.acard.done,.qcard.done{border-color:#3f7d5b;border-top-color:var(--green);background:linear-gradient(180deg,rgba(30,74,50,.35),rgba(10,17,14,.96))}
+.acard h3,.qcard h3{margin:0 0 4px;font:800 13.5px Georgia,serif;letter-spacing:.09em}
+.acard p,.qcard p{margin:0 0 9px;font-size:11.5px;color:var(--dim);line-height:1.5}
+.aprog{height:6px;border-radius:0;background:#070d0b;border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.aprog i{display:block;height:100%;background:repeating-linear-gradient(90deg,#3fae78 0 10px,#2f9162 10px 12px)}
+.arwd{font-size:10.5px;color:var(--gold)}.adone{position:absolute;right:12px;top:12px;color:var(--green);font-size:18px}
+
+/* ===== ODRODZENIE ===== */
+.reb{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px}
+.rbig{padding:22px;border:1px solid #6a5498;border-top:3px solid var(--violet);
+  background:radial-gradient(260px 160px at 50% 0%,rgba(185,156,255,.16),transparent 75%),#121020;text-align:center}
+.rbig.asc{border-color:#356f74;border-top-color:var(--teal);
+  background:radial-gradient(260px 160px at 50% 0%,rgba(94,234,212,.14),transparent 75%),#0e1a1e}
+.rbig .s{font-size:48px;line-height:1}.rbig h3{margin:10px 0 4px;font:800 20px Georgia,serif;letter-spacing:.14em;color:#d3bcff}
+.rbig.asc h3{color:var(--teal)}.rbig .big{font:800 38px Georgia,serif;color:var(--bone);margin:6px 0}
+.rbig p{font-size:12px;color:var(--dim);margin:0 0 15px;line-height:1.6}
+.rlist{padding:14px 18px;font-size:12.5px;line-height:1.9}
+.rlist div{display:flex;gap:9px}.rlist .yes{color:var(--green)}.rlist .no{color:#ff9da6}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.statgrid div{padding:9px;border:1px solid var(--line);background:#0a1210;font-size:11px;color:var(--dim)}
+.statgrid b{display:block;color:var(--bone);font-size:15px;font-variant-numeric:tabular-nums}
+
+/* ===== TOASTY / MODAL ===== */
+#toasts{position:fixed;right:14px;top:14px;z-index:60;display:flex;flex-direction:column;gap:7px;max-width:min(340px,86vw)}
+.toast{padding:10px 13px;border:1px solid var(--line2);border-left:3px solid var(--teal);background:#14221d;
+  box-shadow:0 10px 26px rgba(0,0,0,.5);font-size:12px;font-weight:700;animation:tin .28s ease;line-height:1.4}
+.toast.loot{border-left-color:var(--gold);color:#ffdb92}.toast.epic{border-left-color:var(--violet);color:#e3c2ff}
+.toast.bad{border-left-color:#ff6b6b;color:#ffb0b8}.toast.craft{border-left-color:var(--teal);color:#9ceef0}
+@keyframes tin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+#modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(3,7,6,.82);backdrop-filter:blur(4px)}
+#modal.on{display:flex}
+.mbox{width:min(560px,100%);max-height:86vh;overflow:auto;border:1px solid var(--line2);border-top:3px solid var(--teal);
+  background:linear-gradient(180deg,#17261f,#0c1411);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.75);animation:mup .25s ease}
+@keyframes mup{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.mbox h2{margin:0 0 8px;font:800 21px Georgia,serif;letter-spacing:.14em;color:var(--teal)}
+.mbox p{color:var(--dim);font-size:13px;line-height:1.65;margin:0 0 14px}
+.mbox .mactions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.mbox textarea{width:100%;height:150px;resize:vertical;background:#080f0c;border:1px solid var(--line2);
+  color:#bfe8c0;padding:10px;font:11px Consolas,monospace}
+.mbox .reward{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.mbox .reward div{flex:1;min-width:100px;padding:11px;border:1px solid var(--line);background:#0a1210;text-align:center}
+.mbox .reward b{display:block;font-size:19px;color:var(--bone)}
+.mbox .reward small{font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.14em}
+footer{margin-top:30px;padding-top:16px;border-top:2px solid var(--line);color:var(--dim2);font-size:11px;line-height:1.7}
+kbd{background:#15231e;border:1px solid var(--line2);padding:1px 5px;font:11px Consolas,monospace;color:var(--bone)}
+/* ===== NOWE MECHANIKI 2.1 ===== */
+.combo{font:800 11px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;padding:7px 11px;
+  border:1px solid var(--line2);background:#101d18;color:var(--dim)}
+.combo.hot{color:var(--orange);border-color:#9a6a2c;background:#241a0e;box-shadow:0 0 16px rgba(255,159,67,.12)}
+.skills{position:relative;z-index:3;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:0 12px 8px}
+.skillbtn{position:relative;min-width:120px;padding:7px 10px;border:1px solid var(--line);background:#0e1a16;
+  text-align:left;overflow:hidden;transition:.15s}
+.skillbtn:hover:not(:disabled){border-color:var(--teal)}
+.skillbtn b{display:block;font:800 10.5px Georgia,serif;letter-spacing:.08em;color:var(--bone)}
+.skillbtn small{font-size:9.5px;color:var(--dim2);letter-spacing:.05em}
+.skillbtn .chg{position:absolute;left:0;bottom:0;height:3px;background:var(--teal);transition:width .2s linear}
+.skillbtn.ready{border-color:var(--teal);background:#17322a;box-shadow:0 0 16px rgba(94,234,212,.14)}
+.skillbtn.ready b{color:var(--teal)}
+.potionbar{position:relative;z-index:3;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.pbtn{display:flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--line);background:#0d1815;
+  color:var(--dim);font-size:11px;transition:.15s}
+.pbtn span{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+.pbtn b{font-size:10px;color:var(--gold);font-variant-numeric:tabular-nums}
+.pbtn:hover:not(.empty){border-color:var(--teal);color:var(--text);transform:translateY(-1px)}
+.pbtn.active{border-color:var(--gold);background:#241d10;box-shadow:0 0 14px rgba(232,185,106,.18)}
+.pbtn.active b{color:var(--teal)}
+.pbtn.empty{opacity:.42;cursor:not-allowed}
+.effrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:8px}
+.effchip{position:relative;overflow:hidden;border:1px solid var(--ec,var(--line2));background:rgba(20,33,29,.9);padding:10px 12px}
+.effchip b{font:800 12px Georgia,serif;letter-spacing:.07em;color:var(--ec,var(--bone))}
+.effchip span{float:right;font-size:11px;color:var(--teal);font-variant-numeric:tabular-nums}
+.effchip i{position:absolute;left:0;bottom:0;height:3px;background:var(--ec,var(--teal));box-shadow:0 0 8px var(--ec,var(--teal))}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px}
+.pcard{border:1px solid var(--line);border-top:2px solid var(--pc,var(--line2));background:linear-gradient(180deg,rgba(20,33,28,.96),rgba(10,17,14,.96));padding:12px}
+.pcard .ph{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.pcard .pi{font-size:24px}.pcard h3{margin:0;font:800 13px Georgia,serif;letter-spacing:.08em;color:var(--bone)}
+.pcard .pe{font-size:11px;font-weight:800;color:var(--pc,var(--teal));letter-spacing:.06em}
+.pcard p{margin:5px 0 9px;font-size:10.5px;line-height:1.5;color:var(--dim)}
+.pcard .pmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:10px;color:var(--dim2)}
+.pcard .pmeta b{color:var(--gold)}
+.pcard .btn{width:100%}
+.skillbtn:disabled{opacity:.45;cursor:not-allowed}
+.rslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-bottom:18px}
+.rslot{min-height:76px;padding:10px;border:1px dashed var(--line2);background:#0d1714;transition:.15s}
+.rslot.filled{border-style:solid;border-color:var(--rc,var(--teal));background:#13231d}
+.rslot .rs-n{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2)}
+.rslot .rs-v{font:800 13px Georgia,serif;letter-spacing:.06em;color:var(--rc,var(--bone));margin-top:5px}
+.rslot button{margin-top:7px}
+.rune{border-left-color:var(--rc,var(--teal))}
+.rune .rn-kind{font-size:9.5px;color:var(--rc,var(--teal));letter-spacing:.12em;text-transform:uppercase}
+.node{display:flex;gap:12px;align-items:flex-start}.node .ni{font-size:26px}.node .nb{flex:1;min-width:0}
+.node h3{margin:0 0 4px;font:800 13.5px Georgia,serif;letter-spacing:.1em}.node p{margin:0 0 8px;font-size:11.5px;color:var(--dim)}
+.node .nlv{font-size:10px;color:var(--violet);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:1180px){.layout{grid-template-columns:196px minmax(0,1fr);gap:12px}
+  .tab{font-size:10px;padding:10px 8px;gap:7px}.tab .ti{width:18px;font-size:15px}}
+@media(max-width:860px){.layout{display:block}.sidebar{position:static;margin-bottom:12px}
+  .nav-cap,.nav-foot{display:none}
+  .tabs{flex-direction:row;overflow-x:auto;padding:6px}
+  .tab{width:auto;flex:0 0 auto;margin-top:0!important;padding:9px 11px}
+  .tab[data-view="heroes"]::after,.tab.active::before{display:none}}
+@media(max-width:1050px){.dgrid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.log{height:170px}}
+@media(max-width:640px){#app{padding:0 10px 40px}.brand{font-size:17px}.side{grid-template-columns:1fr}
+  .arena{min-height:400px}.enemy .art{font-size:60px}.chip{width:calc(50% - 5px)}
+  .hitbtn{padding:11px 18px;font-size:14px}.fury{width:100%;max-width:260px}}
+
+</style>
+</head>
+<body>
+<div id="bg"><div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="vig"></div></div>
+<div id="app">
+ <header class="topbar">
+  <div class="brand"><span class="mark">⚔</span><span>GŁĘBIE 2.2<small>IDLE DUNGEON · RUNY I UMIEJĘTNOŚCI</small></span></div>
+  <div class="res">
+   <div class="pill"><span>🪙 złoto</span><b id="topGold">0</b></div>
+   <div class="pill"><span>🍖 pokarm</span><b id="topFood">0</b></div>
+   <div class="pill s"><span>✦ dusze</span><b id="topSouls">0</b></div>
+   <div class="pill e"><span>💠 esencje</span><b id="topEss">0</b></div>
+   <div class="pill f"><span>piętro</span><b id="topFloor">1</b></div>
+   <div class="pill"><span>rekord</span><b id="topBest">1</b></div>
+  </div>
+  <div class="spacer"></div>
+  <span class="save-flag" id="saveFlag">✓ zapisano</span>
+  <button class="tb" id="soundBtn" data-action="sound" title="Dźwięk">🔊 Dźwięk</button>
+  <button class="tb" data-action="backup" title="Kopia zapisu">💾 Kopia</button>
+  <button class="tb" data-action="reset" title="Zacznij od nowa">Reset</button>
+  <a class="menu-link" href="../index.html">← MENU</a>
+ </header>
+
+ <div class="layout">
+ <aside class="sidebar">
+  <div class="nav-cap"><i>◈</i> MENU GŁÓWNE</div>
+  <nav class="tabs" role="tablist" aria-label="Sekcje gry">
+  <button class="tab active" data-view="dungeon" role="tab" aria-selected="true"><span class="ti">🕳️</span><span>Podziemia</span></button>
+  <button class="tab" data-view="heroes" role="tab" aria-selected="false"><span class="ti">🛡️</span><span>Bohaterowie</span></button>
+  <button class="tab" data-view="gear" role="tab" aria-selected="false"><span class="ti">🎒</span><span>Ekwipunek</span><span class="cnt" id="invCount">0</span></button>
+  <button class="tab" data-view="forge" role="tab" aria-selected="false"><span class="ti">🔨</span><span>Kuźnia</span></button>
+  <button class="tab" data-view="upgrades" role="tab" aria-selected="false"><span class="ti">⬆️</span><span>Ulepszenia</span></button>
+  <button class="tab" data-view="ach" role="tab" aria-selected="false"><span class="ti">🏆</span><span>Osiągnięcia</span><span class="cnt" id="achCount">0</span></button>
+  <button class="tab" data-view="quests" role="tab" aria-selected="false"><span class="ti">📜</span><span>Zlecenia</span><span class="cnt" id="questCount">0</span></button>
+  <button class="tab" data-view="rebirth" role="tab" aria-selected="false"><span class="ti">✦</span><span>Odrodzenie</span></button>
+   <button class="tab" data-view="runes" role="tab" aria-selected="false"><span class="ti">🔷</span><span>Runy</span><span class="cnt" id="runeCount">0</span></button>
+   <button class="tab" data-view="potions" role="tab" aria-selected="false"><span class="ti">🧪</span><span>Mikstury</span><span class="cnt" id="potionCount">0</span></button>
+  </nav>
+  <div class="nav-foot">Szybki dostęp: <b>0–9</b><br>Uderzenie: <b>SPACJA</b><br>Furia: <b>F</b> · Umiejętności: <b>Z X C V</b><span class="rune-mark">◇ ◆ ◇</span></div>
+ </aside>
+ <main>
+  <section class="view active" id="view-dungeon">
+   <div class="sec">🕳️ Podziemia <span class="line"></span><span class="muted">Drużyna walczy sama. Klikaj, zbieraj furię i wykorzystuj efekty broni.</span></div>
+   <div class="dgrid"><div>
+    <div class="dhead">
+     <div class="floorbox"><span>piętro</span><b id="floorNum">1</b></div>
+     <div class="wavebox"><div class="wl"><span>Fala <b id="waveNum">1</b> / 10</span><span id="wavePct">10%</span></div><div class="bar"><i id="waveFill" style="width:10%"></i></div></div>
+     <div class="threat" id="threatText">Do bossa: 9 fal</div>
+      <div class="combo" id="comboText">⚡ KOMBO ×1</div>
+      <button class="tb" id="speedBtn" data-action="speed">Czas: 1×</button>
+    </div>
+    <div class="arena" id="arena"><div class="arch"></div><div class="floorline"></div>
+     <div class="enemy">
+      <div class="art" id="enemyArt">💀</div><h3 id="enemyName">Szkielet</h3>
+      <div class="etags"><span id="enemyAtk">⚔ 7</span> · <span id="enemyGold">🪙 6</span> za kill</div>
+      <div class="hp"><div class="bar"><i id="enemyHpFill" style="width:100%"></i></div><div class="txt" id="enemyHpText">30 / 30</div></div>
+      <div class="status" id="enemyStatus"></div>
+     </div>
+     <div class="party" id="partyStrip"></div>
+      <div class="skills" id="skillRow"></div>
+     <div class="controls">
+      <button class="hitbtn" data-action="hit">⚔ UDERZ<small id="hitDamage">+0 obrażeń · SPACJA</small></button>
+      <div class="fury"><div class="fl"><span>FURIA</span><span id="furyText">0 / 100</span></div><div class="bar" id="furyBar"><i id="furyFill" style="width:0%"></i></div>
+       <button class="btn violet wide small" id="specialBtn" data-action="special" disabled style="margin-top:7px">✦ WYŁADOWANIE [F]</button></div>
+      <button class="btn" id="autoBtn" data-action="auto">Auto: ON</button>
+       <button class="btn small" id="autoSkillBtn" data-action="auto-skill">Auto-umie.: OFF</button>
+     </div>
+     <div class="potionbar" id="potionBar"></div>
+      <div class="float-layer" id="floatLayer"></div><div class="banner-layer" id="bannerLayer"></div>
+    </div>
+   </div><aside class="side">
+    <div class="box"><h4>Przegląd</h4><div class="dstats">
+     <div class="dstat"><small>DPS drużyny</small><b id="dpsStat">0</b></div>
+     <div class="dstat"><small>Zabicia</small><b id="killStat">0</b></div>
+     <div class="dstat"><small>Bossowie / elity</small><b id="bossStat">0 / 0</b></div>
+     <div class="dstat"><small>Łącznie złota</small><b id="goldStat">0</b></div>
+    </div></div>
+    <div class="box"><h4>Dziennik walki</h4><div class="log" id="logList"></div></div>
+   </aside></div>
+  </section>
+
+  <section class="view" id="view-heroes">
+   <div class="sec">🛡️ Bohaterowie <span class="line"></span><span class="muted">Losuj bohaterów, karm ich pokarmem i zakładaj wykute bronie.</span></div>
+   <div class="gacha-panel">
+    <div class="gacha-main">
+     <h3>🎲 Losowanie bohatera</h3>
+     <p>Losujesz jednego z czterech bohaterów. <b>Duplikaty są dozwolone</b> — każda kopia ma własny poziom i ekwipunek. Cena rośnie z każdym losowaniem.</p>
+     <div class="gacha-meta"><span>Drużyna: <b id="rosterCount">1</b></span><span>Następne losowanie: <b id="gachaPrice">250 🪙</b></span></div>
+     <button class="btn primary wide" id="drawBtn" data-action="draw">🎲 LOSUJ BOHATERA</button>
+    </div>
+    <div class="gacha-side">
+     <div class="gacha-odds" id="gachaOdds"></div>
+     <div class="food-box"><b>🍖 Pokarm: <span id="foodCount">0</span></b>
+      <small>Wypada z wrogów. Karmienie podnosi poziom wybranego bohatera.</small>
+      <button class="btn small gold" id="buyFoodBtn" data-action="buy-food">Kup 5 🍖</button></div>
+    </div>
+   </div>
+   <div class="note"><b>Efekty broni działają w walce:</b> ogień i trucizna zadają obrażenia w czasie, krytyk i łańcuch zwiększają cios, leczenie i wampiryzm odnawiają HP. Efekty z wszystkich slotów się sumują.</div>
+   <div class="hgrid" id="heroGrid"></div>
+  </section>
+
+  <section class="view" id="view-gear">
+   <div class="sec">🎒 Ekwipunek <span class="line"></span><span class="muted" id="gearHint">Łup i wykute bronie. Automatycznie zakładane na najlepszego bohatera.</span></div>
+   <div class="toolrow"><button class="chipbtn" id="autoEquipBtn" data-action="auto-equip">Auto-zakładanie: ON</button>
+    <button class="chipbtn" id="autoSellBtn" data-action="auto-sell">Auto-sprzedaż śmieci: OFF</button>
+    <button class="btn small ghost" data-action="sell-junk">💰 Sprzedaj śmieci</button><span class="tiny" id="invCountText">0 / 80 przedmiotów</span></div>
+   <div class="toolrow"><span class="tiny">Wyposażenie dla:</span><span id="gearHeroRow" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+   <div class="toolrow"><span class="tiny">Filtr:</span><span id="gearSlotRow" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+   <div class="igrid" id="gearGrid"></div>
+  </section>
+
+  <section class="view" id="view-forge">
+   <div class="sec">🔨 Kuźnia <span class="line"></span><span class="muted">Kuj bronie z surowców. Każda ma własny efekt i rzadkość.</span></div>
+   <div class="note"><b>Surowce</b> wpadają ze zabitych wrogów (żelazo, kości), elit (stal, kryształy) i bossów (krew, żar, kamienie doskonalenia). Ulepszenie <b>Rudarz</b> zwiększa szansę, a <b>Kowal</b> poprawia jakość wykutego sprzętu. Wykutą broń możesz <b>doskonalić</b> na końcu tej strony.</div>
+   <div class="mats" id="matRow"></div>
+   <div class="toolrow"><span class="tiny">Filtr broni:</span><span id="recipeFilterRow" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+   <div class="hgrid" id="recipeGrid"></div>
+   <div class="sec" style="margin-top:26px">⬆️ Doskonalenie <span class="line"></span><span class="muted">Każdy poziom: +12% statystyk i +5% efektów. Wymaga kamieni i żelaza. <button class="btn small ghost" data-action="refine-all" style="margin-left:8px">⬆ Doskonal wszystko</button></span></div>
+   <div class="box" id="refineList"></div>
+  </section>
+
+  <section class="view" id="view-upgrades">
+   <div class="sec">⬆️ Drzewko ulepszeń <span class="line"></span><span class="muted">20 węzłów w czterech ścieżkach. Poziomy trwają do odrodzenia.</span></div>
+   <div class="note">Węzły możesz kupować w <b>dowolnej kolejności</b> — linie pokazują sugerowaną ścieżkę rozwoju, nie blokadę. Podświetlone połączenia oznaczają węzły już odblokowane. Ulepszenia łączą się z efektami broni, surowcami i duszami.</div>
+   <div class="tree-panel" id="treePanel">
+    <svg class="tree-links" id="treeLinks" aria-hidden="true"></svg>
+    <div class="tree-core" id="treeCore"><b>🕳️</b><small>Rdzeń głębi</small></div>
+    <div class="tree" id="upgradeTree"></div>
+   </div>
+  </section>
+
+  <section class="view" id="view-ach">
+   <div class="sec">🏆 Osiągnięcia <span class="line"></span><span class="muted">Nagrody trafiają automatycznie po spełnieniu warunku.</span></div>
+   <div class="agrid" id="achGrid"></div>
+  </section>
+
+  <section class="view" id="view-quests">
+   <div class="sec">📜 Zlecenia <span class="line"></span><span class="muted">Jednorazowe zadania — wykonują się same, nagroda wpływa od razu.</span></div>
+   <div class="qgrid" id="questGrid"></div>
+  </section>
+
+  <section class="view" id="view-runes">
+   <div class="sec">🔷 Runy <span class="line"></span><span class="muted">Wkładasz runy w gniazda dające całej drużynie stałe bonusy.</span></div>
+   <div class="note"><b>Gniazda</b> odblokowują się wraz z piętrem (1, 5, 10, 20, 30, 50). <b>Runy</b> spadają z elit i bossów — można je też przekuć za złoto. Nowa runa automatycznie zastępuje słabszą w tym samym typie, jeśli masz włączone auto-wkładanie.</div>
+   <div class="toolrow"><button class="chipbtn" id="autoRuneBtn" data-action="auto-rune">Auto-wkładanie run: ON</button><span class="tiny" id="runeSlotsInfo">1 / 6 gniazd</span></div>
+   <div class="rslots" id="runeSlots"></div>
+   <div class="sec" style="margin-top:24px">💎 Kamienie runiczne <span class="line"></span><span class="muted" id="runeInvInfo">0 run</span></div>
+   <div class="igrid" id="runeGrid"></div>
+  </section>
+
+  <section class="view" id="view-potions">
+   <div class="sec">🧪 Mikstury <span class="line"></span><span class="muted">Efekty czasowe, które wzmacniają drużynę w walce.</span></div>
+   <div class="note">Mikstury wypadają z wrogów (częściej z elit i bossów) albo kupuje się je za złoto. Efekt działa przez podany czas <b>tylko gdy gra jest uruchomiona</b> — starcie z pauzą lub zamknięcie karty go nie przedłuża. Zużytą miksturę można użyć ponownie po zakupie lub znalezieniu następnej.</div>
+   <div class="sec" style="margin-top:20px">⏳ Aktywne efekty <span class="line"></span></div>
+   <div class="effrow" id="activeEffects"></div>
+   <div class="sec" style="margin-top:20px">🛒 Sklep z miksturami <span class="line"></span><span class="muted">Złoto → mikstura</span></div>
+   <div class="pgrid" id="potionShop"></div>
+   <div class="sec" style="margin-top:20px">🎒 Twoje mikstury <span class="line"></span><span class="muted">Kliknij „Użyj", aby aktywować efekt</span></div>
+   <div class="pgrid" id="potionInv"></div>
+  </section>
+
+  <section class="view" id="view-rebirth">
+   <div class="sec">✦ Odrodzenie i przebudzenie <span class="line"></span><span class="muted">Dwie warstwy trwałego progresu.</span></div>
+   <div class="reb">
+    <div class="rbig"><div class="s">✦</div><h3>Dusze Głębi</h3><div class="big" id="soulsPreview">+0</div>
+     <p id="soulBonus">Każda dusza: +8% obrażeń, +2% złota.</p>
+     <button class="btn violet" id="rebirthBtn" data-action="rebirth">✦ ODRODŹ SIĘ</button></div>
+    <div class="rbig asc"><div class="s">💠</div><h3>Przebudzenie</h3><div class="big" id="essPreview">+0</div>
+     <p id="essBonus">Wymaga 5 odrodzeń i 50 dusz. Esencje dają +25% obrażeń, +5% złota i +3% surowców.</p>
+     <button class="btn cyan" id="ascBtn" data-action="ascend">💠 PRZEBUDŹ SIĘ</button></div>
+    <div class="box rlist"><h4>Co zostaje, co znika</h4>
+     <div><span class="no">✕</span><span>Znika: złoto, poziomy, ulepszenia, ekwipunek</span></div>
+     <div><span class="no">✕</span><span>Znika: piętro, odblokowani bohaterowie, surowce</span></div>
+     <div><span class="yes">✓</span><span>Zostają: dusze, esencje, rekordy i statystyki</span></div>
+     <div><span class="yes">✓</span><span>Zostają: osiągnięcia i zlecenia</span></div>
+     <div class="statgrid" id="rebirthStats"></div>
+    </div>
+   </div>
+  </section>
+   <div class="temple-panel">
+    <div class="sec">🏛️ Świątynia dusz <span class="line"></span><span class="muted">Wydaj dusze na trwałe wielkości. Wydane dusze nie liczą się już do bonusu pasywnego.</span></div>
+    <div class="ugrid" id="templeGrid"></div>
+   </div>
+ </main>
+ </div>
+ <footer><span>Sterowanie: <kbd>SPACJA</kbd> uderzenie · <kbd>F</kbd> furia · <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd> umiejętności · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> zakładki. Zapis co 5 s, progres offline do 8 h.</span><br>Wersja 2.2 — losowanie bohaterów, pokarm, mikstury, drzewko ulepszeń, runy i umiejętności. Wszystko offline.</footer>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="modalBox"></div></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="glebie.save.v2";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function nfmt(n){return Math.floor(n||0).toLocaleString("pl-PL");}
+var SFX=["","k","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td"];
+function fmt(n){
+ n=Math.floor(n||0);if(!isFinite(n))return "∞";
+ var s=Math.abs(n);if(s<1000)return String(n);
+ var i=Math.floor(Math.log10(s)/3);if(i>=SFX.length)return (n/Math.pow(10,i*3)).toFixed(1)+"e"+(i*3);
+ return (n/Math.pow(10,i*3)).toFixed(s<Math.pow(10,i*3)*10?1:0)+SFX[i];
+}
+function rand(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ============ DANE ============ */
+var RAR=[
+ {k:"common",n:"Zwykły",mult:1,w:60,pre:""},
+ {k:"uncommon",n:"Niezwykły",mult:1.6,w:25,pre:"Solidny"},
+ {k:"rare",n:"Rzadki",mult:2.6,w:10,pre:"Mistrzowski"},
+ {k:"epic",n:"Epicki",mult:4.2,w:4,pre:"Przeklęty"},
+ {k:"legendary",n:"Legendarny",mult:7,w:1,pre:"Boski"}
+];
+var SLOTS={weapon:{n:"Broń",i:"⚔️"},armor:{n:"Zbroja",i:"🛡️"},relic:{n:"Amulet",i:"📿"}};
+var SLOT_KEYS=["weapon","armor","relic"];
+var MATS=[
+ {k:"iron",n:"Żelazo",i:"⛏️"},{k:"bone",n:"Kości",i:"🦴"},{k:"steel",n:"Stal",i:"🔩"},
+ {k:"goldOre",n:"Złota ruda",i:"🪨"},{k:"crystal",n:"Kryształ",i:"💎"},
+ {k:"blood",n:"Krew",i:"🩸"},{k:"ember",n:"Żar",i:"🔥"},{k:"stone",n:"Kamień",i:"🔮"}
+];
+var FXMETA={
+ crit:{n:"krytyk",i:"🎯",c:"hot"},lifesteal:{n:"leczenie",i:"🩸",c:"hot"},
+ fire:{n:"ogień",i:"🔥",c:"hot"},bleed:{n:"krwawienie",i:"🩸",c:"hot"},
+ poison:{n:"trucizna",i:"☠️",c:"hot"},stun:{n:"ogłuszenie",i:"💫",c:"cold"},
+ frost:{n:"mróz",i:"❄️",c:"cold"},slow:{n:"spowolnienie",i:"🐌",c:"cold"},
+ chain:{n:"łańcuch",i:"⚡",c:"hot"},execute:{n:"wykończenie",i:"💀",c:"hot"},
+ thorns:{n:"odbicie",i:"🛡️",c:"cold"},fury:{n:"furia",i:"✦",c:"hot"},gold:{n:"złoto",i:"🪙",c:"hot"}
+};
+var HEROES=[
+ {id:"warrior",n:"Wojownik",role:"Obrońca",icon:"🛡️",color:"#ffc45e",baseAtk:9,atkLvl:2.4,baseHp:130,hpLvl:18,interval:1.15,unlock:0,w:40,desc:"Wytrzymały strażnik. Dobrze znosi ciosy bossów."},
+ {id:"ranger",n:"Łucznik",role:"Strzelec",icon:"🏹",color:"#4ade80",baseAtk:14,atkLvl:3.5,baseHp:80,hpLvl:11,interval:.82,unlock:600,w:30,desc:"Szybkie strzały i wysoka szansa na krytyka."},
+ {id:"mage",n:"Mag",role:"Klucznik",icon:"🔮",color:"#c084fc",baseAtk:23,atkLvl:5.2,baseHp:70,hpLvl:9,interval:1.6,unlock:4500,w:20,desc:"Wolny, ale zadaje największe obrażenia."},
+ {id:"cleric",n:"Kapłan",role:"Uzdrowiciel",icon:"✚",color:"#5eead4",baseAtk:7,atkLvl:1.8,baseHp:115,hpLvl:16,interval:1.3,unlock:22000,w:10,desc:"Leczy najbardziej rannego sojusznika przy ataku."}
+];
+var ENEMIES=[
+ {n:"Szkielet",i:"💀",hp:1,atk:1},{n:"Goblin",i:"👺",hp:.8,atk:1.2},
+ {n:"Zombie",i:"🧟",hp:1.45,atk:.9},{n:"Pająk",i:"🕷️",hp:.7,atk:1.4},
+ {n:"Duch",i:"👻",hp:.65,atk:1.55},{n:"Golem",i:"🗿",hp:2.1,atk:1.3},
+ {n:"Szczur",i:"🐀",hp:.55,atk:1.1},{n:"Widmowiec",i:"👻",hp:1.2,atk:1.7},
+ {n:"Kamienny strażnik",i:"🗿",hp:2.6,atk:1.15}
+];
+var BOSSES=[
+ {n:"Strażnik Głębi",i:"👹",hp:1.5,atk:1.4},{n:"Krwawy Książę",i:"😈",hp:1.8,atk:1.6},
+ {n:"Widmowa Królowa",i:"🧙",hp:2,atk:1.8},{n:"Smok Otchłani",i:"🐉",hp:2.4,atk:2},
+ {n:"Kowal Piekła",i:"🔥",hp:2.8,atk:2.2},{n:"Oko Przepaści",i:"👁️",hp:3.2,atk:2.4}
+];
+var UPG=[
+ {id:"damage",n:"Ostrze",i:"⚔️",d:"+10% obrażeń na poziom.",base:100,g:1.6},
+ {id:"hp",n:"Pancerz",i:"🛡️",d:"+12% maks. życia na poziom.",base:120,g:1.6},
+ {id:"gold",n:"Złote dłonie",i:"🪙",d:"+10% złota na poziom.",base:150,g:1.7},
+ {id:"spd",n:"Szybkość",i:"💨",d:"+5% prędkości ataku na poziom.",base:260,g:1.7},
+ {id:"crit",n:"Celność",i:"🎯",d:"+1% szansy krytyka na poziom.",base:380,g:1.75},
+ {id:"luck",n:"Szczęście",i:"🍀",d:"+2% szansy podbicia rzadkości łupu.",base:520,g:1.8},
+ {id:"vamp",n:"Wampiryzm",i:"🩸",d:"+0,8% ataku leczy atakującego.",base:850,g:1.85},
+ {id:"kowal",n:"Kowal",i:"🔨",d:"+3% jakość wykutej broni, +2% rzadkość.",base:900,g:1.75},
+ {id:"rudarz",n:"Rudarz",i:"⛏️",d:"+8% szansy na surowce z wrogów.",base:1100,g:1.7},
+ {id:"furia",n:"Furia",i:"✦",d:"+10% szybkości ładowania furii.",base:1400,g:1.8},
+ {id:"efekty",n:"Moc efektów",i:"⚡",d:"+10% siły wszystkich efektów broni.",base:1900,g:1.85},
+ {id:"obrona",n:"Wytrzymałość",i:"🧱",d:"-4% otrzymywanych obrażeń na poziom.",base:2300,g:1.8},
+ {id:"dusze",n:"Duszyca",i:"✦",d:"+10% dusz przy odrodzeniu.",base:2800,g:1.9},
+ {id:"regen",n:"Regeneracja",i:"💚",d:"+0,5% maks. życia co sekundę.",base:3400,g:1.85},
+ {id:"critdmg",n:"Zabójczy cios",i:"💥",d:"+25% obrażeń krytycznych.",base:4200,g:1.9},
+ {id:"loot",n:"Łowca",i:"🎁",d:"+5% szansy na łup z wrogów.",base:5000,g:1.85},
+ {id:"material",n:"Zapas",i:"📦",d:"+1 surowiec za każdy drop.",base:6000,g:1.8},
+ {id:"boss",n:"Łupca bossów",i:"👑",d:"+20% złota za bossy i elity.",base:8500,g:1.9},
+ {id:"odwaga",n:"Odwaga",i:"🦁",d:"+5% obrażeń, gdy wróg ma <50% HP.",base:11000,g:1.9},
+ {id:"umiejetnosc",n:"Mistrzostwo",i:"🌟",d:"+4% obrażeń i +2% życia na poziom.",base:20000,g:2}
+];
+var TREE=[
+ {n:"Ostrze",i:"⚔️",nodes:["damage","crit","critdmg","odwaga","umiejetnosc"]},
+ {n:"Twierdza",i:"🛡️",nodes:["hp","obrona","regen","vamp","dusze"]},
+ {n:"Skarb",i:"🪙",nodes:["gold","luck","loot","boss","material"]},
+ {n:"Rzemiosło",i:"🔨",nodes:["spd","kowal","rudarz","efekty","furia"]}
+];
+var POTIONS=[
+ {id:"dmg",n:"Mikstura furii",i:"⚔️",d:"×2 obrażenia",dur:60,cost:250,c:"#ff9f43",desc:"Wszystkie uderzenia zadają dwukrotnie więcej obrażeń."},
+ {id:"gold",n:"Mikstura bogactwa",i:"🪙",d:"×2 złoto",dur:60,cost:300,c:"#e8b96a",desc:"Zabici wrogowie dają dwukrotnie więcej złota."},
+ {id:"luck",n:"Mikstura fortuny",i:"🍀",d:"+15% szczęścia",dur:90,cost:350,c:"#7ce6a4",desc:"Zwiększa szansę na łup, rzadkość i surowce."},
+ {id:"spd",n:"Mikstura prędkości",i:"💨",d:"+50% szybkości",dur:60,cost:280,c:"#6cb8ff",desc:"Bohaterowie atakują o 50% szybciej."},
+ {id:"heal",n:"Mikstura życia",i:"💚",d:"+100% regeneracji",dur:45,cost:200,c:"#5eead4",desc:"Natychmiast leczy 50% HP drużyny i podwaja regenerację."},
+ {id:"shield",n:"Mikstura tarczy",i:"🛡️",d:"-30% obrażeń",dur:60,cost:220,c:"#b99cff",desc:"Drużyna otrzymuje o 30% mniej obrażeń."}
+];
+var RECIPES=[
+ {id:"sword1",n:"Miecz stalowy",i:"⚔️",req:1,gold:200,mats:{iron:12},atk:18,desc:"Podstawowy, pewny miecz. Dobry start w kuźni."},
+ {id:"dagger",n:"Sztylet szybkości",i:"🗡️",req:1,gold:260,mats:{iron:8,bone:6},atk:10,spd:.14,desc:"Bardzo szybkie uderzenia."},
+ {id:"axe",n:"Topór bojowy",i:"🪓",req:2,gold:600,mats:{iron:20,steel:6},atk:32,fx:{execute:.25},desc:"+25% obrażeń, gdy wróg ma <30% HP."},
+ {id:"rune",n:"Miecz runiczny",i:"⚔️",req:3,gold:1200,mats:{steel:16,crystal:4},atk:48,fx:{crit:.08},desc:"+8% szansy na krytyka."},
+ {id:"crossbow",n:"Kusza precyzyjna",i:"🏹",req:3,gold:1400,mats:{steel:18,bone:10},atk:40,fx:{crit:.12,chain:.15},desc:"Częste krytyki i 15% szansy na dodatkowy cios."},
+ {id:"fire",n:"Płonący miecz",i:"🔥",req:4,gold:2200,mats:{steel:20,ember:6},atk:58,fx:{fire:.3},desc:"Podpala wroga: 30% ataku przez 4 s."},
+ {id:"hammer",n:"Młot tytana",i:"🔨",req:5,gold:3200,mats:{steel:30,iron:20},atk:75,fx:{stun:.12},desc:"12% szansy ogłuszyć wroga."},
+ {id:"shadow",n:"Klinga cienia",i:"🌑",req:6,gold:5000,mats:{crystal:20,blood:10},atk:95,fx:{lifesteal:.14},desc:"Leczy 14% zadanych obrażeń."},
+ {id:"halberd",n:"Halabarda",i:"⚒️",req:7,gold:7500,mats:{steel:34,bone:18},atk:115,def:12,fx:{thorns:.15},desc:"Dodaje pancerz i odbija 15% obrażeń."},
+ {id:"storm",n:"Berło burzy",i:"⚡",req:8,gold:11000,mats:{crystal:26,ember:12},atk:140,fx:{chain:.3},desc:"30% szansy na dodatkowy cios."},
+ {id:"frost",n:"Miecz mrozu",i:"❄️",req:9,gold:16000,mats:{crystal:24,steel:30},atk:165,fx:{frost:.2,slow:.15},desc:"20% szans zamrozić i spowolnić wroga."},
+ {id:"poison",n:"Zatruty sztylet",i:"☠️",req:10,gold:24000,mats:{blood:24,bone:20},atk:190,fx:{poison:.35},desc:"Truje wroga i osłabia jego atak."},
+ {id:"abyss",n:"Wielki miecz otchłani",i:"🗡️",req:12,gold:60000,mats:{steel:50,blood:30,crystal:20},atk:260,fx:{bleed:.35,execute:.2},desc:"Krwawi i wykańcza osłabionych."},
+ {id:"dawn",n:"Miecz świtu",i:"🌟",req:15,gold:180000,mats:{crystal:50,ember:30,blood:25},atk:380,fx:{crit:.15,lifesteal:.12,fire:.2},desc:"Legendarna klinga z trzema efektami."},
+ {id:"armor1",n:"Napierśnik stalowy",i:"🛡️",req:2,gold:500,mats:{iron:25,steel:5},hp:180,def:14,slot:"armor",desc:"Solidna ochrona dla całej drużyny."},
+ {id:"armor2",n:"Zbroja runiczna",i:"🛡️",req:8,gold:9000,mats:{steel:40,crystal:15},hp:900,def:55,fx:{thorns:.2},slot:"armor",desc:"Pancerz odbijający ciosy."},
+ {id:"amulet1",n:"Amulet krwi",i:"📿",req:5,gold:4000,mats:{blood:15,crystal:8},atk:30,fx:{lifesteal:.1},slot:"relic",desc:"Wampiryczny amulet."},
+ {id:"amulet2",n:"Relikwia ognia",i:"📿",req:12,gold:50000,mats:{ember:25,crystal:25},atk:60,fx:{fire:.25,gold:.1},slot:"relic",desc:"Żar i dodatkowe złoto."}
+];
+function maxCopies(){var m={},r=0;S.unlocked.forEach(function(uid){var t=heroDef(uid).id;m[t]=(m[t]||0)+1;if(m[t]>r)r=m[t];});return r;}
+function maxHeroLevel(){var r=0;S.unlocked.forEach(function(uid){var l=S.heroes[uid]?S.heroes[uid].level:1;if(l>r)r=l;});return r;}
+var ACH=[
+ {id:"k10",n:"Pierwsze starcie",d:"Zabij 10 wrogów",g:10,c:function(){return S.totalKills;},r:{gold:200}},
+ {id:"k100",n:"Rzeźnik",d:"Zabij 100 wrogów",g:100,c:function(){return S.totalKills;},r:{gold:1500}},
+ {id:"k1k",n:"Płatny zabójca",d:"Zabij 1 000 wrogów",g:1000,c:function(){return S.totalKills;},r:{gold:25000}},
+ {id:"k10k",n:"Legionista",d:"Zabij 10 000 wrogów",g:10000,c:function(){return S.totalKills;},r:{souls:5}},
+ {id:"b1",n:"Pierwszy boss",d:"Pokonaj 1 bossa",g:1,c:function(){return S.stats.bossKills;},r:{gold:800}},
+ {id:"b5",n:"Głęboki",d:"Pokonaj 5 bossów",g:5,c:function(){return S.stats.bossKills;},r:{mat:{crystal:10}}},
+ {id:"b25",n:"Czarci pogromca",d:"Pokonaj 25 bossów",g:25,c:function(){return S.stats.bossKills;},r:{souls:10}},
+ {id:"e10",n:"Elitarny",d:"Pokonaj 10 elit",g:10,c:function(){return S.stats.elites;},r:{mat:{steel:30}}},
+ {id:"f5",n:"Schodzenie",d:"Osiągnij piętro 5",g:5,c:function(){return S.bestFloor;},r:{gold:1200}},
+ {id:"f10",n:"Głębie",d:"Osiągnij piętro 10",g:10,c:function(){return S.bestFloor;},r:{gold:12000}},
+ {id:"f20",n:"Bez dna",d:"Osiągnij piętro 20",g:20,c:function(){return S.bestFloor;},r:{souls:8}},
+ {id:"f50",n:"Otchłań",d:"Osiągnij piętro 50",g:50,c:function(){return S.bestFloor;},r:{essence:1}},
+ {id:"c1",n:"Pierwszy kling",d:"Wykuj 1 broń",g:1,c:function(){return S.crafted;},r:{gold:500}},
+ {id:"c10",n:"Kowal",d:"Wykuj 10 broni",g:10,c:function(){return S.crafted;},r:{mat:{stone:5}}},
+ {id:"c50",n:"Mistrz kuźni",d:"Wykuj 50 broni",g:50,c:function(){return S.crafted;},r:{souls:6}},
+ {id:"rf10",n:"Doskonalacz",d:"Doskonal sprzęt 10 razy",g:10,c:function(){return S.refined;},r:{gold:15000}},
+ {id:"lg1",n:"Boski łup",d:"Znajdź legendarny przedmiot",g:1,c:function(){return S.stats.legends;},r:{souls:3}},
+ {id:"g1m",n:"Skarbiec",d:"Zarób 1 000 000 złota",g:1e6,c:function(){return S.totalGold;},r:{souls:4}},
+ {id:"rb1",n:"Nowy początek",d:"Odrodź się 1 raz",g:1,c:function(){return S.rebirths;},r:{mat:{crystal:5}}},
+ {id:"rb5",n:"Wielka pętla",d:"Odrodź się 5 razy",g:5,c:function(){return S.rebirths;},r:{mat:{ember:20}}},
+ {id:"as1",n:"Przebudzony",d:"Przebudź się 1 raz",g:1,c:function(){return S.ascends;},r:{souls:20}},
+ {id:"ru10",n:"Runiczny",d:"Znajdź 10 run",g:10,c:function(){return S.stats.runesFound;},r:{gold:20000,runes:2}},
+ {id:"sk20",n:"Bohaterowie w akcji",d:"Użyj 20 umiejętności",g:20,c:function(){return S.stats.skillsUsed;},r:{gold:30000}},
+ {id:"cm20",n:"Łańcuch zabójstw",d:"Osiągnij kombo ×20",g:20,c:function(){return S.stats.bestCombo;},r:{souls:5}},
+ {id:"sp8",n:"Szybki loch",d:"Odblokuj prędkość 8×",g:40,c:function(){return S.bestFloor;},r:{mat:{stone:10}}},
+ {id:"dr1",n:"Pierwsze losowanie",d:"Losuj 1 bohatera",g:1,c:function(){return S.draws||0;},r:{gold:250}},
+ {id:"dr10",n:"Kompletna ekipa",d:"Losuj 10 bohaterów",g:10,c:function(){return S.draws||0;},r:{souls:3}},
+ {id:"dup2",n:"Bliźniacy",d:"Miej 2 kopie tego samego bohatera",g:2,c:maxCopies,r:{gold:1500}},
+ {id:"dup5",n:"Klony",d:"Miej 5 kopii tego samego bohatera",g:5,c:maxCopies,r:{souls:5}},
+ {id:"hl10",n:"Weteran",d:"Doprowadź bohatera do poziomu 10",g:10,c:maxHeroLevel,r:{mat:{iron:60,stone:5}}},
+ {id:"fd100",n:"Spiżarnia",d:"Zbierz 100 pokarmu",g:100,c:function(){return S.stats.foodFound||0;},r:{gold:4000}},
+ {id:"pu10",n:"Alchemik",d:"Użyj 10 mikstur",g:10,c:function(){return S.stats.potionsUsed||0;},r:{potions:3}}
+];
+var QUESTS=[
+ {id:"q1",n:"Wyłapywanie",d:"Zabij 50 wrogów",g:50,c:function(){return S.totalKills;},r:{gold:600}},
+ {id:"q2",n:"Głowa goblinów",d:"Pokonaj 2 bossy",g:2,c:function(){return S.stats.bossKills;},r:{mat:{crystal:4,stone:1}}},
+ {id:"q3",n:"Zamówienie kuźni",d:"Wykuj 3 bronie",g:3,c:function(){return S.crafted;},r:{gold:1800}},
+ {id:"q4",n:"Schodzenie w dół",d:"Osiągnij piętro 8",g:8,c:function(){return S.bestFloor;},r:{mat:{steel:20}}},
+ {id:"q5",n:"Rzadkość",d:"Znajdź legendarny przedmiot",g:1,c:function(){return S.stats.legends;},r:{mat:{ember:10}}},
+ {id:"q6",n:"Kamień do kamienia",d:"Doskonal broń 5 razy",g:5,c:function(){return S.refined;},r:{souls:2}},
+ {id:"q7",n:"Pętla",d:"Odrodź się 1 raz",g:1,c:function(){return S.rebirths;},r:{gold:5000}},
+ {id:"q8",n:"Runy",d:"Znajdź 3 runy",g:3,c:function(){return S.stats.runesFound;},r:{gold:2500}},
+ {id:"q9",n:"Sztuczki",d:"Użyj 5 umiejętności",g:5,c:function(){return S.stats.skillsUsed;},r:{mat:{crystal:5}}},
+ {id:"q10",n:"Nowa krew",d:"Losuj 3 bohaterów",g:3,c:function(){return S.draws||0;},r:{food:10}},
+ {id:"q11",n:"Podwójny",d:"Miej 2 kopie tego samego bohatera",g:2,c:maxCopies,r:{gold:1200}},
+ {id:"q12",n:"Karmnik",d:"Zbierz 25 pokarmu",g:25,c:function(){return S.stats.foodFound||0;},r:{gold:800}},
+ {id:"q13",n:"Próbki",d:"Użyj 3 mikstur",g:3,c:function(){return S.stats.potionsUsed||0;},r:{food:5}}
+];
+var WNAMES=["Miecz","Topór","Sztylet","Halabarda","Kusza","Berło","Młot"];
+var ANAMES=["Pancerz","Napierśnik","Płaszcz","Kurtka","Zbroja"];
+var RNAMES=["Amulet","Pierścień","Talizman","Relikwia","Oko"];
+
+/* ===== MECHANIKI 2.1 ===== */
+var SPEEDS=[1,2,4,8],SPEED_FLOORS=[1,5,15,40];
+var RUNE_SLOT_FLOORS=[1,5,10,20,30,50];
+var RUNE_TYPES=[
+ {k:"atk",n:"Atak",i:"⚔️",d:"+6% obrażeń"},
+ {k:"hp",n:"Życie",i:"♥",d:"+8% życia"},
+ {k:"crit",n:"Krytyk",i:"🎯",d:"+1,5% krytyka"},
+ {k:"spd",n:"Prędkość",i:"💨",d:"+4% prędkości ataku"},
+ {k:"fire",n:"Ogień",i:"🔥",d:"+8% obrażeń ogniem"},
+ {k:"gold",n:"Złoto",i:"🪙",d:"+6% złota"},
+ {k:"luck",n:"Szczęście",i:"🍀",d:"+2% rzadkości i łupu"},
+ {k:"fury",n:"Furia",i:"✦",d:"+8% ładowania furii"}
+];
+var SKILLS=[
+ {id:"warrior",n:"Tarcza",i:"🛡️",key:"Z",d:"Redukcja obrażeń o 70% przez 8 s."},
+ {id:"ranger",n:"Grad strzał",i:"🏹",key:"X",d:"Natychmiast 8× atak wrogowi."},
+ {id:"mage",n:"Meteor",i:"☄️",key:"C",d:"12× atak i ogień na 6 s."},
+ {id:"cleric",n:"Uzdrowienie",i:"✚",key:"V",d:"Leczy wszystkich o 35% HP."}
+];
+var SOUL_NODES=[
+ {id:"dmg",n:"Większy miecz",i:"⚔️",d:"+5% obrażeń za poziom.",base:5,g:1.5},
+ {id:"hp",n:"Kamienne serce",i:"♥",d:"+8% życia za poziom.",base:5,g:1.5},
+ {id:"gold",n:"Złoty dotyk",i:"🪙",d:"+5% złota za poziom.",base:8,g:1.55},
+ {id:"mat",n:"Żyła rud",i:"⛏️",d:"+6% surowców za poziom.",base:8,g:1.55},
+ {id:"crit",n:"Ostre oko",i:"🎯",d:"+0,5% krytyka za poziom.",base:12,g:1.6},
+ {id:"souls",n:"Duszyca",i:"✦",d:"+6% dusz za poziom.",base:20,g:1.7},
+ {id:"combo",n:"Łańcuch",i:"⚡",d:"+0,5× do maks. kombo za poziom.",base:20,g:1.7}
+];
+
+/* ============ STAN ============ */
+function fresh(){
+ var heroes={"warrior#1":{type:"warrior",level:1,gear:{weapon:null,armor:null,relic:null}}};
+ var up={};UPG.forEach(function(u){up[u.id]=0;});
+ var mat={};MATS.forEach(function(m){mat[m.k]=0;});
+ var node={};SOUL_NODES.forEach(function(n){node[n.id]=0;});
+ var potions={};POTIONS.forEach(function(p){potions[p.id]=0;});
+ return {v:4,gold:0,souls:0,essence:0,totalGold:0,kills:0,totalKills:0,
+  floor:1,wave:1,bestFloor:1,deaths:0,rebirths:0,ascends:0,
+  heroes:heroes,unlocked:["warrior#1"],upgrades:up,inventory:[],nextItem:1,
+  mat:mat,crafted:0,refined:0,ach:{},quest:{},
+  runes:[],runeSlots:[null,null,null,null,null,null],nextRune:1,autoRune:true,
+  combo:0,comboBest:0,comboTime:0,speed:1,
+  skills:{"warrior#1":0},shieldT:0,node:node,
+  draws:0,food:0,potions:potions,effects:{},
+  settings:{auto:true,autoEquip:true,autoSell:false,sound:true,autoSkill:false},
+  stats:{playTime:0,bossKills:0,elites:0,legends:0,bestDps:0,offlineClaims:0,runesFound:0,skillsUsed:0,bestCombo:0,potionsUsed:0,foodFound:0},
+  lastSeen:Date.now()};
+}
+var S=fresh();
+function mergeObj(base,saved){
+ if(!saved||typeof saved!=="object")return base;
+ Object.keys(base).forEach(function(k){
+  if(!(k in saved))return;
+  if(Array.isArray(base[k])){if(Array.isArray(saved[k]))base[k]=saved[k];}
+  else if(base[k]&&typeof base[k]==="object"){
+   if(Array.isArray(base[k]))base[k]=saved[k].slice();
+   else if(Object.keys(base[k]).length===0)base[k]=JSON.parse(JSON.stringify(saved[k]));
+   else base[k]=mergeObj(base[k],saved[k]);
+  }
+  else if(typeof saved[k]===typeof base[k])base[k]=saved[k];
+ });
+ return base;
+}
+function migrate(d){
+ var base=fresh(),merged=mergeObj(base,d);
+ if(merged.v>=4)return merged;
+ var old=merged.heroes||{},uids=[],heroes={},skills={};
+ (merged.unlocked||[]).forEach(function(t){
+  if(!HEROES.some(function(h){return h.id===t;}))return;
+  var n=1;while(heroes[t+"#"+n])n++;
+  var uid=t+"#"+n,h=old[t]||{};
+  heroes[uid]={type:t,level:Math.max(1,h.level||1),gear:h.gear||{weapon:null,armor:null,relic:null}};
+  uids.push(uid);skills[uid]=Math.max(0,(merged.skills&&merged.skills[t])||0);
+ });
+ if(!uids.length){heroes=base.heroes;uids=["warrior#1"];skills={"warrior#1":0};}
+ merged.heroes=heroes;merged.unlocked=uids;merged.skills=skills;
+ merged.draws=Math.max(0,uids.length-1);merged.v=4;
+ return merged;
+}
+function load(){
+ try{var raw=localStorage.getItem(KEY)||localStorage.getItem("glebie.save.v1");if(!raw)return null;var d=JSON.parse(raw);
+  if(!d||typeof d!=="object"||!d.v||d.v>4)return null;return migrate(d);}catch(e){return null;}
+}
+function save(){
+ try{S.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(S));
+  var f=$("#saveFlag");if(f){f.classList.add("on");setTimeout(function(){f.classList.remove("on");},850);}}catch(e){}
+}
+function encodeSave(){try{return btoa(unescape(encodeURIComponent(JSON.stringify(S))));}catch(e){return "";}}
+function decodeSave(t){var d=JSON.parse(decodeURIComponent(escape(atob(t.trim()))));if(!d||!d.v||d.v>4)throw new Error("zły zapis");return migrate(d);}
+function grant(r){
+ if(!r)return;
+ if(r.gold){S.gold+=r.gold;S.totalGold+=r.gold;}
+ if(r.souls)S.souls+=r.souls;
+ if(r.essence)S.essence+=r.essence;
+ if(r.food)S.food=(S.food||0)+r.food;
+ if(r.potions)POTIONS.forEach(function(p){S.potions[p.id]=(S.potions[p.id]||0)+r.potions;});
+ if(r.mat)Object.keys(r.mat).forEach(function(k){S.mat[k]=(S.mat[k]||0)+r.mat[k];});
+ if(r.runes){for(var i=0;i<r.runes;i++){var rn=makeRune(Math.max(1,S.floor));if(S.runes.length<40)S.runes.unshift(rn);}}
+}
+
+/* ============ STATYSTYKI ============ */
+function heroDef(id){var t=String(id||"").split("#")[0];
+ for(var i=0;i<HEROES.length;i++)if(HEROES[i].id===t)return HEROES[i];return HEROES[0];}
+function heroCopy(id){var n=String(id||"").split("#")[1];return n?+n:1;}
+function firstUidOfType(t){for(var i=0;i<S.unlocked.length;i++)if(heroDef(S.unlocked[i]).id===t)return S.unlocked[i];return null;}
+function heroLabel(id){var d=heroDef(id),n=heroCopy(id);return d.n+(S.unlocked.filter(function(x){return heroDef(x).id===d.id;}).length>1?" #"+n:"");}
+function sumGear(h){
+ var o={atk:0,hp:0,def:0,crit:0,spd:0,gold:0};
+ SLOT_KEYS.forEach(function(s){var it=h.gear[s];if(!it)return;["atk","hp","def","crit","spd","gold"].forEach(function(k){o[k]+=it[k]||0;});});
+ return o;
+}
+function heroStats(id){
+ var d=heroDef(id),h=S.heroes[id],g=sumGear(h),u=S.upgrades;
+ var soul=1+S.souls*.08+S.essence*.25,eff={},pow=1+u.efekty*.1;
+ SLOT_KEYS.forEach(function(s){var it=h.gear[s];if(!it||!it.fx)return;
+  Object.keys(it.fx).forEach(function(k){eff[k]=(eff[k]||0)+it.fx[k]*pow;});});
+ ["crit","stun","frost","chain"].forEach(function(k){eff[k]=clamp(eff[k]||0,0,.85);});
+ var rf=runeBonus("fire"),rfr=runeBonus("fury");
+  if(rf)eff.fire=(eff.fire||0)+rf;
+  if(rfr)eff.fury=(eff.fury||0)+rfr;
+  return {atk:(d.baseAtk+d.atkLvl*(h.level-1)+g.atk)*(1+u.damage*.1+u.umiejetnosc*.04+nodeLv("dmg")*.05+runeBonus("atk"))*soul,
+  maxHp:(d.baseHp+d.hpLvl*(h.level-1)+g.hp)*(1+u.hp*.12+u.umiejetnosc*.02+nodeLv("hp")*.08+runeBonus("hp"))*soul,
+  def:g.def,crit:clamp(.05+u.crit*.01+nodeLv("crit")*.005+eff.crit+runeBonus("crit"),0,.92),
+  spd:clamp(g.spd+u.spd*.05+runeBonus("spd"),0,1.6),
+  goldMul:1+u.gold*.1+g.gold+S.souls*.02+(eff.gold||0)+S.essence*.05+nodeLv("gold")*.05+runeBonus("gold"),
+  vamp:u.vamp*.008,interval:d.interval/((1+g.spd+u.spd*.05+(eff.spd||0)+runeBonus("spd"))*(potT("spd")?1.5:1)),
+  eff:eff,heal:d.id==="cleric"};
+}
+function partyAtk(){var a=0;S.unlocked.forEach(function(id){a+=heroStats(id).atk;});return a;}
+function partyDps(){var v=0;S.unlocked.forEach(function(id){var s=heroStats(id);v+=s.atk*(1+s.crit)/s.interval;});return v;}
+function goldBonus(){var b=0;S.unlocked.forEach(function(id){b+=heroStats(id).goldMul-1;});return 1+b/Math.max(1,S.unlocked.length);}
+function partyFury(){var v=0;S.unlocked.forEach(function(id){v+=heroStats(id).eff.fury||0;});return v/Math.max(1,S.unlocked.length);}
+function soulsGain(){var base=Math.pow(S.bestFloor,1.15)/4+Math.sqrt(S.totalKills)/3+S.totalGold/80000;
+ return Math.max(1,Math.floor(base*(1+S.upgrades.dusze*.1+S.essence*.05+nodeLv("souls")*.06)));}
+function essenceGain(){return Math.max(1,Math.floor(Math.sqrt(Math.max(0,S.souls))/4+S.rebirths/3));}
+function upgCost(u){return Math.round(u.base*Math.pow(u.g,S.upgrades[u.id]));}
+function foodCost(id){var lv=(S.heroes[id]&&S.heroes[id].level)||1;return Math.round(6*Math.pow(1.28,lv-1));}
+function foodPrice(){return Math.round(120*Math.pow(1.12,Math.floor((S.food||0)/50)));}
+function gachaCost(){return Math.round(250*Math.pow(1.18,(S.draws||0)));}
+function drawHero(){
+ var c=gachaCost();if(S.gold<c){toast("Za mało złota: potrzeba "+fmt(c)+" 🪙.","bad");return;}
+ var total=HEROES.reduce(function(a,h){return a+(h.w||0);},0),r=Math.random()*total,t=HEROES[0];
+ for(var i=0;i<HEROES.length;i++){r-=(HEROES[i].w||0);if(r<=0){t=HEROES[i];break;}}
+ var n=1;while(S.heroes[t.id+"#"+n])n++;
+ var uid=t.id+"#"+n;
+ S.gold-=c;S.draws=(S.draws||0)+1;
+ S.heroes[uid]={type:t.id,level:1,gear:{weapon:null,armor:null,relic:null}};
+ S.unlocked.push(uid);S.skills[uid]=0;
+ rt.timers[uid]=0;rt.dead[uid]=false;rt.respawn[uid]=0;rt.hp[uid]=heroStats(uid).maxHp;
+ refreshHp();renderTab();renderTop();renderDungeon();checkProgress();
+ toast("🎲 "+heroLabel(uid)+" dołącza do drużyny!","epic");sfx("level");
+}
+function usePotion(id){
+ var p=POTIONS.find(function(x){return x.id===id;});if(!p)return;
+ if((S.potions[id]||0)<=0){toast("Nie masz tej mikstury.","bad");return;}
+ S.potions[id]--;S.effects[id]=Math.max(S.effects[id]||0,p.dur);
+ S.stats.potionsUsed=(S.stats.potionsUsed||0)+1;
+ if(id==="heal")S.unlocked.forEach(function(uid){healHero(uid,heroStats(uid).maxHp*.5);});
+ toast(p.i+" "+p.n+" — efekt aktywny "+p.dur+" s","epic");sfx("level");
+ renderDungeon();renderTop();checkProgress();if(rt.tab==="potions")renderPotions();
+}
+function buyPotion(id){
+ var p=POTIONS.find(function(x){return x.id===id;});if(!p)return;
+ if(S.gold<p.cost){toast("Za mało złota: potrzeba "+fmt(p.cost)+" 🪙.","bad");return;}
+ S.gold-=p.cost;S.potions[id]=(S.potions[id]||0)+1;
+ renderTop();renderDungeon();if(rt.tab==="potions")renderPotions();
+ toast("🧪 Kupiono "+p.n);sfx("click");
+}
+function findHeroSlot(id,slot){var it=S.heroes[id].gear[slot];if(!it)return null;return it;}
+function nodeLv(k){return (S.node&&S.node[k])||0;}
+function runeBonus(k){
+ var v=0;S.runeSlots.forEach(function(id){if(!id)return;var r=S.runes.find(function(x){return x.id===id;});if(r&&r.k===k)v+=r.val;});return v;
+}
+function comboCap(){return 25+nodeLv("combo")*10;}
+function comboMul(){return 1+Math.min(S.combo,comboCap())*.02;}
+function potT(id){return (S.effects&&S.effects[id]||0)>0;}
+function potLuck(){return potT("luck")?.15:0;}
+var RUNE_BASE={atk:.06,hp:.08,crit:.015,spd:.04,fire:.08,gold:.06,luck:.02,fury:.08};
+function makeRune(floor){
+ var t=pick(RUNE_TYPES),r=RAR[rollRarity()];
+ var val=RUNE_BASE[t.k]*(1+floor*.12)*r.mult*rand(.85,1.15);
+ return {id:S.nextRune++,k:t.k,n:(r.pre?r.pre+" ":"")+t.n+" +"+Math.max(1,Math.floor(floor/2)),
+  rkey:r.k,rn:r.n,rarity:r.rarity,val:val,power:Math.round(val*1000*(r.rarity+1))};
+}
+function runeValue(r){return Math.round(90*(r.rarity+1)*(1+S.upgrades.gold*.05));}
+function unlockedSlots(){return RUNE_SLOT_FLOORS.filter(function(f){return S.bestFloor>=f;}).length;}
+function bestRuneSlot(r){
+ var slots=unlockedSlots(),empty=-1,worst=null;
+ for(var i=0;i<slots;i++){
+  var cur=S.runes.find(function(x){return x.id===S.runeSlots[i];});
+  if(!cur){if(empty<0)empty=i;}
+  else if(!worst||cur.power<worst.r.power)worst={i:i,r:cur};
+ }
+ if(empty>=0)return empty;
+ if(worst&&r.power>worst.r.power)return worst.i;
+ return -1;
+}
+function equipRune(id,slot){
+ var r=S.runes.find(function(x){return x.id===id;});if(!r)return;
+ var target=typeof slot==="number"?slot:bestRuneSlot(r);if(target<0)return;
+ S.runeSlots[target]=id;
+ refreshHp();toast("🔷 "+r.n+" → gniazdo "+(target+1),"craft");sfx("craft");
+ renderTab();renderDungeon();save();
+}
+function rerollRune(id){
+ var r=S.runes.find(function(x){return x.id===id;});if(!r)return;
+ var cost=runeValue(r)*2;if(S.gold<cost){toast("Za mało złota na przekucie.","bad");return;}
+ S.gold-=cost;var nr=makeRune(S.floor);nr.id=r.id;
+ S.runes[S.runes.indexOf(r)]=nr;toast("🔷 Przekuto: "+nr.n,"craft");sfx("craft");renderTab();save();
+}
+function nodeCost(n){return Math.round(n.base*Math.pow(n.g,nodeLv(n.id)));}
+
+/* ============ PRZEDMIOTY ============ */
+function itemPower(it){
+ return Math.round((it.atk||0)+(it.hp||0)*.16+(it.def||0)*1.2+(it.crit||0)*100+(it.spd||0)*140+(it.gold||0)*90
+  +((it.fx&&it.fx.crit)||0)*120+((it.fx&&it.fx.lifesteal)||0)*110+((it.fx&&it.fx.fire)||0)*100
+  +((it.fx&&it.fx.chain)||0)*90+((it.fx&&it.fx.execute)||0)*90+((it.fx&&it.fx.stun)||0)*110
+  +((it.fx&&it.fx.thorns)||0)*80+((it.fx&&it.fx.frost)||0)*80+(it.refine||0)*30);
+}
+function itemValue(it){return Math.round(itemPower(it)*1.4*(1+S.upgrades.gold*.06));}
+function rollRarity(){
+ var total=0;RAR.forEach(function(r){total+=r.w;});var x=Math.random()*total,idx=0;
+ for(var i=0;i<RAR.length;i++){x-=RAR[i].w;if(x<=0){idx=i;break;}}
+ var luck=clamp(S.upgrades.luck*.02+potLuck(),0,.65);if(idx<RAR.length-1&&Math.random()<luck)idx++;return idx;
+}
+function makeItem(floor){
+ var ri=rollRarity(),r=RAR[ri],slot=pick(SLOT_KEYS),base=(4+floor*3)*r.mult*rand(.85,1.17);
+ var it={id:S.nextItem++,slot:slot,rkey:r.k,rn:r.n,rarity:ri,name:"",atk:0,hp:0,def:0,crit:0,spd:0,gold:0,power:0,refine:0,crafted:0};
+ var names=slot==="weapon"?WNAMES:slot==="armor"?ANAMES:RNAMES;
+ it.name=(r.pre?r.pre+" ":"")+pick(names)+" +"+Math.max(1,Math.floor(floor/2));
+ if(slot==="weapon"){it.atk=Math.round(base*1.7);if(ri>=3)it.crit=Math.min(.18,(ri-2)*.03);}
+ else if(slot==="armor"){it.hp=Math.round(base*9);it.def=Math.round(base*.9);}
+ else{it.atk=Math.round(base*.7);it.spd=Math.min(.45,base*.006);it.gold=Math.min(.4,base*.005);if(ri>=2)it.crit=.02;}
+ it.power=itemPower(it);return it;
+}
+function statLine(it){
+ var a=[];
+ if(it.atk)a.push("⚔ +"+fmt(it.atk));if(it.hp)a.push("♥ +"+fmt(it.hp));if(it.def)a.push("🛡 +"+fmt(it.def));
+ if(it.crit)a.push("🎯 +"+(it.crit*100).toFixed(1)+"%");if(it.spd)a.push("💨 +"+(it.spd*100).toFixed(1)+"%");
+ if(it.gold)a.push("🪙 +"+(it.gold*100).toFixed(1)+"%");
+ if(it.fx)Object.keys(it.fx).forEach(function(k){var m=FXMETA[k];if(m)a.push(m.i+" "+(it.fx[k]*100).toFixed(0)+"% "+m.n);});
+ return a.map(function(x){return "<em>"+x+"</em>";}).join("");
+}
+function fxRow(eff){
+ if(!eff)return "";
+ return Object.keys(eff).filter(function(k){return FXMETA[k]&&eff[k]>0;}).map(function(k){
+  var m=FXMETA[k];return '<span class="fx '+m.c+'">'+m.i+' '+(eff[k]*100).toFixed(0)+'% '+m.n+'</span>';
+ }).join("");
+}
+function refreshHp(){S.unlocked.forEach(function(id){var m=heroStats(id).maxHp;if(typeof rt.hp[id]!=="number")rt.hp[id]=m;else rt.hp[id]=clamp(rt.hp[id],1,m);});}
+function allItems(){
+ var a=S.inventory.slice();S.unlocked.forEach(function(id){SLOT_KEYS.forEach(function(s){var it=S.heroes[id].gear[s];if(it)a.push(it);});});return a;
+}
+
+/* ============ RUNTIME / WALKA ============ */
+var rt={};
+function initRuntime(){
+ rt={enemy:null,fury:0,hitCd:0,enemyCd:0,timers:{},hp:{},dead:{},respawn:{},log:[],logDirty:true,
+  tab:"dungeon",gearHero:"warrior",gearSlot:"all",gearFilter:"all",recipeFilter:"all",
+  last:0,acc:0,secAcc:0,regenAcc:0,paused:false,modal:null};
+ S.unlocked.forEach(function(id){rt.timers[id]=0;rt.dead[id]=false;rt.respawn[id]=0;rt.hp[id]=heroStats(id).maxHp;});
+ if(S.unlocked.indexOf(rt.gearHero)<0)rt.gearHero=S.unlocked[0]||"warrior";
+ S.combo=0;S.comboTime=0;S.shieldT=0;
+ S.unlocked.forEach(function(id){if(typeof S.skills[id]!=="number")S.skills[id]=0;});
+ spawnEnemy();addLog("Wchodzisz do Głębi. <b>Piętro "+S.floor+"</b> czeka.");
+}
+function addLog(t,c){rt.log.push({t:t,c:c||"",ts:new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})});if(rt.log.length>45)rt.log.shift();rt.logDirty=true;}
+function spawnEnemy(){
+ var boss=S.wave===10,elite=(S.wave===5&&!boss);
+ var t=boss?BOSSES[(S.floor-1)%BOSSES.length]:pick(ENEMIES);
+ var f=Math.pow(1.55,S.floor-1),af=Math.pow(1.42,S.floor-1),gf=Math.pow(1.56,S.floor-1);
+ var hp=Math.round(30*f*(1+(S.wave-1)*.13)*(t.hp||1)*(boss?6:elite?3.2:1));
+ var atk=Math.max(1,Math.round(7*af*(t.atk||1)*(boss?1.7:elite?1.5:1)));
+ var gold=Math.max(1,Math.round(6*gf*(1+(S.wave-1)*.1)*(boss?8:elite?3:1)));
+ rt.enemy={n:elite?"Elitarny "+t.n:t.n,i:t.i,hp:hp,maxHp:hp,atk:atk,gold:gold,
+  boss:boss,elite:elite,stun:0,frostT:0,slowT:0,dots:[],flash:0};
+ rt.enemyCd=0;
+ if(boss){addLog("⚠ <b>Boss "+(S.floor-1)%BOSSES.length+"</b>: "+t.n+"!","boss");banner("BOSS — "+t.n,"bad");sfx("boss");}
+ else if(elite){addLog("⭐ <b>Elita</b>: "+t.n+"!","good");banner("ELITA ⭐");sfx("loot");}
+}
+function damageEnemy(dmg,crit,src,heroId,dot){
+ var e=rt.enemy;if(!e)return;
+ e.hp-=dmg;if(!dot)e.flash=.11;
+ if(!dot)floatNum("−"+fmt(dmg),crit?"crit":"");
+ if(e.hp<=0)killEnemy();
+}
+function addDot(type,dps,dur){
+ if(!rt.enemy)return;
+ var old=rt.enemy.dots.find(function(d){return d.t===type;});
+ if(old){old.dps+=dps;old.time=Math.max(old.time,dur);}
+ else rt.enemy.dots.push({t:type,dps:dps,time:dur,acc:0});
+}
+function healHero(id,amount){
+ if(rt.dead[id])return;var st=heroStats(id);
+ rt.hp[id]=Math.min(st.maxHp,(rt.hp[id]||0)+amount);
+ floatNum("+"+fmt(amount),"hero-"+id,"heal");
+}
+function applyHit(dmg,crit,hid){
+ var e=rt.enemy;if(!e)return;
+ if(potT("dmg"))dmg*=2;
+ var st=heroStats(hid||S.unlocked[0]||"warrior"),ef=st.eff;
+ if(ef.execute&&e.hp/e.maxHp<.3)dmg*=1+ef.execute;
+ if(S.upgrades.odwaga&&e.hp/e.maxHp<.5)dmg*=1+S.upgrades.odwaga*.05;
+ if(ef.chain&&Math.random()<ef.chain)dmg*=1.4;
+ damageEnemy(dmg,crit,"hit",hid);
+ if(!rt.enemy)return;
+ if(ef.lifesteal)healHero(hid,dmg*ef.lifesteal);
+ if(ef.fire)addDot("fire",st.atk*ef.fire,4);
+ if(ef.bleed)addDot("bleed",st.atk*ef.bleed,5);
+ if(ef.poison){addDot("poison",st.atk*ef.poison,6);rt.enemy.slowT=Math.max(rt.enemy.slowT,2);}
+ if(ef.stun&&Math.random()<ef.stun)rt.enemy.stun=Math.max(rt.enemy.stun,1.3);
+ if(ef.frost&&Math.random()<ef.frost)rt.enemy.frostT=Math.max(rt.enemy.frostT,2.5);
+ if(st.vamp)healHero(hid,st.atk*st.vamp);
+}
+function heroHit(id){
+ var st=heroStats(id);if(!rt.enemy)return;
+ var crit=Math.random()<st.crit;
+ applyHit(st.atk*(crit?2+S.upgrades.critdmg*.25:1)*rand(.9,1.1),crit,id);
+ S.skills[id]=Math.min(100,(S.skills[id]||0)+3);
+ if(st.heal)healLowest(st.atk*.9);
+}
+function killEnemy(){
+ var e=rt.enemy;
+ var mult=e.boss||e.elite?1+(S.upgrades.boss||0)*.2:1;
+ var g=Math.round(e.gold*goldBonus()*mult*comboMul()*(potT("gold")?2:1));
+ S.gold+=g;S.totalGold+=g;S.kills++;S.totalKills++;
+ S.combo++;S.comboTime=6;
+ if(S.combo>S.comboBest)S.comboBest=S.combo;
+ if(S.combo>(S.stats.bestCombo||0))S.stats.bestCombo=S.combo;
+ if(e.boss){S.stats.bossKills++;S.floor++;S.wave=1;S.bestFloor=Math.max(S.bestFloor,S.floor);
+  addLog("👑 Pokonano bossa! <b>Piętro "+S.floor+"</b> odblokowane.","good");banner("PIĘTRO "+S.floor);sfx("level");}
+ else if(e.elite){S.stats.elites++;S.wave++;addLog("⭐ Elita poległa · +"+fmt(g)+" 🪙","good");}
+ else{S.wave++;addLog("Zabito <b>"+e.n+"</b> · +"+fmt(g)+" 🪙");}
+ dropMaterials(e);dropRunes(e);rollLoot(e.boss,e.elite);dropFood(e);dropPotion(e);refreshHp();spawnEnemy();renderTop();checkProgress();
+}
+function dropMaterials(e){
+ var chance=(1+S.upgrades.rudarz*.08+S.essence*.03+nodeLv("mat")*.06+potLuck())*comboMul();
+ function roll(k,base){if(Math.random()<chance)S.mat[k]=(S.mat[k]||0)+Math.max(1,Math.round(base+S.upgrades.material));}
+ roll("iron",e.boss?5:e.elite?3:1);roll("bone",1);
+ if(e.boss||e.elite||Math.random()<.12)roll("steel",e.boss?5:e.elite?3:2);
+ if(Math.random()<.08)roll("goldOre",1);
+ if(e.elite){roll("crystal",2);roll("steel",3);}
+ if(e.boss){roll("blood",3);roll("ember",2);S.mat.stone+=1+(Math.random()<.3?1:0);}
+}
+function dropFood(e){
+ var n=e.boss?8+Math.floor(S.floor/2):e.elite?4+Math.floor(S.floor/3):(Math.random()<.55?1+Math.floor(S.floor/6):0);
+ if(n>0){S.food=(S.food||0)+n;S.stats.foodFound=(S.stats.foodFound||0)+n;addLog("🍖 +"+n+" pokarmu","good");}
+}
+function dropPotion(e){
+ var chance=e.boss?.5:e.elite?.18:.03;
+ if(Math.random()>chance)return;
+ var p=pick(POTIONS);S.potions[p.id]=(S.potions[p.id]||0)+1;
+ addLog("🧪 Znaleziono "+p.n,"loot");toast("🧪 "+p.n+" → ekwipunek","loot");
+}
+function dropRunes(e){
+ var n=e.boss?2:e.elite?1:(Math.random()<.025?1:0);
+ for(var i=0;i<n;i++){
+  var r=makeRune(S.floor);S.stats.runesFound++;
+  if(S.runes.length<40)S.runes.unshift(r);
+  else{S.gold+=runeValue(r);S.totalGold+=runeValue(r);}
+  if(S.autoRune){
+   var slot=bestRuneSlot(r);
+   if(slot>=0){S.runeSlots[slot]=r.id;
+    addLog("🔷 <b>"+r.n+"</b> → gniazdo "+(slot+1),"craft");
+    if(r.rarity>=3)toast("🔷 "+r.n+" włożona","epic");
+    continue;}
+  }
+  if(r.rarity>=3)toast("🔷 "+r.n+" znaleziona","epic");
+ }
+}
+function giveItem(it,src){
+ if(S.settings.autoSell&&it.rarity<=1&&src!=="craft"){
+  var v=Math.round(itemValue(it)*.6);S.gold+=v;S.totalGold+=v;
+  addLog("Sprzedano "+it.name+" · +"+fmt(v)+" 🪙");return;
+ }
+ if(S.settings.autoEquip){
+  var best=null;
+  S.unlocked.forEach(function(id){var cur=S.heroes[id].gear[it.slot];
+   if(!cur||it.power>cur.power){if(!best||it.power>best.it.power)best={id:id,it:it};}});
+  if(best){var old=S.heroes[best.id].gear[it.slot];S.heroes[best.id].gear[it.slot]=it;
+   if(old){if(S.inventory.length<80)S.inventory.push(old);else{S.gold+=itemValue(old);S.totalGold+=itemValue(old);}}
+   refreshHp();if(it.rarity>=3||src==="craft"){addLog("✦ <b>"+it.name+"</b> → "+heroLabel(best.id),src==="craft"?"craft":"loot");lootToast(it,true);}
+   else addLog("Wyposażono "+it.name+" u "+heroLabel(best.id),"loot");
+   return;
+  }
+ }
+ if(S.inventory.length>=80){var w=0;for(var i=1;i<S.inventory.length;i++)if(S.inventory[i].power<S.inventory[w].power)w=i;
+  S.gold+=itemValue(S.inventory[w]);S.totalGold+=itemValue(S.inventory[w]);S.inventory.splice(w,1);}
+ S.inventory.unshift(it);
+ if(it.rarity>=3||src==="craft"){addLog("🎁 <b>"+it.name+"</b> → ekwipunek",src==="craft"?"craft":"loot");lootToast(it,false);}
+}
+function lootToast(it,eq){
+ if(it.rarity>=4){S.stats.legends++;sfx("loot");}
+ toast((it.rarity>=4?"🌟 ":"✦ ")+it.name+(eq?" założony":" w ekwipunku"),it.rarity>=4?"epic":it.crafted?"craft":"loot");
+}
+function rollLoot(boss,elite){
+ var chance=boss?1:elite?.6:clamp((.14+S.upgrades.luck*.012+S.upgrades.loot*.05+runeBonus("luck")*.02+S.floor*.0015+potLuck())*comboMul(),0,.95);
+ if(Math.random()>chance)return;giveItem(makeItem(S.floor),"loot");
+}
+function healLowest(amount){
+ var low=null;S.unlocked.forEach(function(id){if(rt.dead[id])return;
+  if(!low||rt.hp[id]/heroStats(id).maxHp<rt.hp[low]/heroStats(low).maxHp)low=id;});
+ if(low){var m=heroStats(low).maxHp;if(rt.hp[low]<m){rt.hp[low]=Math.min(m,rt.hp[low]+amount);floatNum("+"+fmt(amount),"hero-"+low,"heal");}}
+}
+function enemyAttack(){
+ var alive=S.unlocked.filter(function(id){return !rt.dead[id];});if(!alive.length)return;
+ var id=pick(alive),st=heroStats(id),e=rt.enemy;
+ var dmg=e.atk*rand(.85,1.15)*(1-clamp(st.def/(st.def+120),0,.7))*(1-clamp(S.upgrades.obrona*.04,0,.6))*(S.shieldT>0?.3:1)*(potT("shield")?.7:1);
+ if(e.dots.some(function(d){return d.t==="poison";}))dmg*=.7;
+ rt.hp[id]=Math.max(0,(rt.hp[id]||st.maxHp)-dmg);
+ floatNum("−"+fmt(dmg),"hero-"+id,"hurt");
+ if(st.eff.thorns&&rt.enemy)damageEnemy(dmg*st.eff.thorns,false,"thorns",id,true);
+ if(rt.hp[id]<=0){rt.dead[id]=true;rt.respawn[id]=7;
+  addLog("💀 <b>"+heroDef(id).n+"</b> padł. Wróci za 7 s.","bad");
+  if(S.unlocked.every(function(x){return rt.dead[x];}))defeat();}
+}
+function defeat(){
+ S.deaths++;S.wave=1;S.combo=0;S.comboTime=0;var lost=Math.round(S.gold*.2);S.gold-=lost;
+ S.unlocked.forEach(function(id){rt.dead[id]=false;rt.respawn[id]=0;rt.hp[id]=heroStats(id).maxHp*.4;});
+ addLog("☠ <b>Klęska!</b> Fala zresetowana, stracono "+fmt(lost)+" 🪙.","bad");banner("KLESKA","bad");sfx("boss");
+}
+function castSkill(id){
+ if(S.unlocked.indexOf(id)<0||(S.skills[id]||0)<100)return;
+ S.skills[id]=0;S.stats.skillsUsed=(S.stats.skillsUsed||0)+1;
+ var st=heroStats(id),d=heroDef(id),t=d.id,sk=SKILLS.find(function(s){return s.id===t;});
+ if(t==="warrior"){S.shieldT=8;banner("🛡️ TARCZA");}
+ else if(t==="ranger"){applyHit(st.atk*8,true,id);banner("🏹 GRAD STRZAŁ");}
+ else if(t==="mage"){applyHit(st.atk*12,true,id);if(rt.enemy)addDot("fire",st.atk*.6,6);banner("☄️ METEOR");}
+ else if(t==="cleric"){S.unlocked.forEach(function(h){healHero(h,heroStats(h).maxHp*.35);});banner("✚ UZDROWIENIE");}
+ addLog("✦ <b>"+heroLabel(id)+"</b> używa: "+sk.n,"good");
+ sfx("level");toast("✦ "+heroLabel(id)+": "+sk.n,"epic");
+ renderDungeon();
+}
+function tick(dt){
+ S.stats.playTime+=dt;if(rt.hitCd>0)rt.hitCd-=dt;
+ if(S.effects){Object.keys(S.effects).forEach(function(k){
+  S.effects[k]-=dt;if(S.effects[k]<=0){delete S.effects[k];
+   var p=POTIONS.find(function(x){return x.id===k;});if(p)addLog("⏳ "+p.n+" wygasło.");
+   if(rt.tab==="potions")renderPotions();}
+ });}
+ if(S.combo>0){S.comboTime-=dt;if(S.comboTime<=0){S.combo=0;S.comboTime=0;}}
+ if(S.shieldT>0)S.shieldT-=dt;
+ S.unlocked.forEach(function(id){
+  S.skills[id]=Math.min(100,(S.skills[id]||0)+dt*3);
+  if(S.settings.autoSkill&&S.skills[id]>=100)castSkill(id);
+ });
+ var e=rt.enemy;
+ if(e){
+  var dots=e.dots.slice();
+  dots.forEach(function(d){
+   if(!rt.enemy)return;d.time-=dt;d.acc+=dt;
+   while(d.acc>=.5&&rt.enemy){d.acc-=.5;damageEnemy(d.dps*.5,false,"dot",null,true);}
+  });
+  if(rt.enemy)rt.enemy.dots=rt.enemy.dots.filter(function(d){return d.time>0;});
+  if(e.stun>0)e.stun-=dt;if(e.frostT>0)e.frostT-=dt;if(e.slowT>0)e.slowT-=dt;
+ }
+ S.unlocked.forEach(function(id){
+  if(rt.dead[id]){rt.respawn[id]-=dt;if(rt.respawn[id]<=0){rt.dead[id]=false;rt.hp[id]=heroStats(id).maxHp*.55;addLog(heroDef(id).n+" wraca do walki.");}return;}
+  var st=heroStats(id);rt.timers[id]+=dt;
+  while(rt.timers[id]>=st.interval&&rt.enemy){rt.timers[id]-=st.interval;heroHit(id);if(!rt.enemy)break;}
+ });
+ if(!rt.enemy)return;
+ e=rt.enemy;if(e.flash>0)e.flash-=dt;
+ if(e.stun>0)return;
+ var iv=(e.boss?1.05:1.45)*(1+(e.slowT>0?.4:0))*(1+(e.frostT>0?.6:0));
+ rt.enemyCd+=dt;if(rt.enemyCd>=iv){rt.enemyCd=0;enemyAttack();}
+ rt.regenAcc+=dt;
+ if(rt.regenAcc>=1&&(S.upgrades.regen||potT("heal"))){rt.regenAcc=0;
+  healLowest(heroStats(S.unlocked[0]).maxHp*Math.max(1,S.upgrades.regen)*.005*(potT("heal")?2:1));}
+}
+
+/* ============ EFECTY UI ============ */
+function toast(msg,cls){
+ var c=$("#toasts");if(!c)return;var d=document.createElement("div");d.className="toast "+(cls||"");d.textContent=msg;
+ c.appendChild(d);setTimeout(function(){d.style.opacity="0";d.style.transition=".3s";setTimeout(function(){d.remove();},320);},3300);
+ while(c.children.length>6)c.firstChild.remove();
+}
+function floatNum(txt,target,cls){
+ var layer=$("#floatLayer"),arena=$("#arena");if(!layer||!arena)return;
+ var el=document.createElement("div");el.className="fnum "+(cls||"");el.textContent=txt;
+ var x=42+Math.random()*16,y=28+Math.random()*16;
+ if(target.indexOf("hero-")===0){var chip=$('[data-chip="'+target.slice(5)+'"]'),ar=arena.getBoundingClientRect();
+  if(chip){var cr=chip.getBoundingClientRect();x=(cr.left-ar.left+cr.width/2)/ar.width*100;y=(cr.top-ar.top)/ar.height*100;}}
+ el.style.left=x+"%";el.style.top=y+"%";layer.appendChild(el);setTimeout(function(){el.remove();},950);
+}
+function banner(text,cls){
+ var l=$("#bannerLayer");if(!l)return;var d=document.createElement("div");d.className="banner "+(cls||"");d.textContent=text;
+ l.appendChild(d);setTimeout(function(){d.remove();},1350);
+}
+function shake(){var a=$("#arena");if(!a)return;a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");setTimeout(function(){a.classList.remove("shake");},340);}
+var actx=null;
+function sfx(kind){
+ if(!S.settings.sound)return;
+ try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=actx||new AC();
+  if(actx.state==="suspended")actx.resume();
+  var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+  var fr={hit:190,crit:520,loot:740,level:880,boss:130,click:260,special:150,craft:620}[kind]||300;
+  o.type=kind==="boss"?"sawtooth":kind==="loot"||kind==="craft"?"triangle":"square";
+  o.frequency.setValueAtTime(fr,t);
+  if(kind==="crit"||kind==="level")o.frequency.exponentialRampToValueAtTime(fr*1.6,t+.12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==="boss"?.075:.04,t+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t+(kind==="boss"?.5:.16));
+  o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.55);
+ }catch(e){}
+}
+
+/* ============ OSiągnięcia / ZLECENIA ============ */
+function rwdText(r){
+ var a=[];if(r.gold)a.push("🪙 "+fmt(r.gold));if(r.souls)a.push("✦ "+r.souls);if(r.essence)a.push("💠 "+r.essence);
+ if(r.food)a.push("🍖 "+r.food);if(r.potions)a.push("🧪 "+r.potions);
+ if(r.mat)Object.keys(r.mat).forEach(function(k){var m=MATS.find(function(x){return x.k===k;});a.push((m?m.i:"•")+" "+r.mat[k]);});
+ return a.join(" · ");
+}
+function checkProgress(){
+ var changed=false;
+ ACH.forEach(function(a){if(!S.ach[a.id]&&a.c()>=a.g){S.ach[a.id]=1;grant(a.r);toast("🏆 "+a.n+" — "+rwdText(a.r),"epic");sfx("loot");changed=true;}});
+ QUESTS.forEach(function(q){if(!S.quest[q.id]&&q.c()>=q.g){S.quest[q.id]=1;grant(q.r);toast("📜 "+q.n+" — "+rwdText(q.r),"loot");changed=true;}});
+ if(changed){save();if(rt.tab==="ach")renderAch();if(rt.tab==="quests")renderQuests();renderTop();}
+}
+
+/* ============ RENDER ============ */
+function renderTop(){
+ $("#topGold").textContent=fmt(S.gold);$("#topSouls").textContent=fmt(S.souls);
+ $("#topEss").textContent=fmt(S.essence);$("#topFood").textContent=fmt(S.food||0);$("#topFloor").textContent=S.floor;$("#topBest").textContent=S.bestFloor;
+ $("#invCount").textContent=S.inventory.length;
+ $("#runeCount").textContent=S.runes.length;
+ var pt=$("#potionCount");if(pt)pt.textContent=POTIONS.reduce(function(a,p){return a+(S.potions[p.id]||0);},0);
+ $("#achCount").textContent=ACH.filter(function(a){return S.ach[a.id];}).length+"/"+ACH.length;
+ $("#questCount").textContent=QUESTS.filter(function(q){return S.quest[q.id];}).length+"/"+QUESTS.length;
+}
+function renderDungeon(){
+ var e=rt.enemy;if(!e)return;
+ $("#floorNum").textContent=S.floor;$("#waveNum").textContent=S.wave;
+ var pct=Math.round(S.wave/10*100);$("#waveFill").style.width=pct+"%";$("#wavePct").textContent=pct+"%";
+ var th=$("#threatText");
+ if(e.boss){th.textContent="⚠ BOSS — piętro "+(S.floor+1);th.className="threat boss";}
+ else if(e.elite){th.textContent="⭐ ELITA — podwójny łup";th.className="threat elite";}
+ else{th.textContent="Do bossa: "+(10-S.wave)+" fal";th.className="threat";}
+ $("#enemyArt").textContent=e.i;$("#enemyArt").className="art"+(e.flash>0?" hit":"");
+ $("#enemyName").textContent=e.n;$("#enemyName").className=e.boss?"bossname":e.elite?"elitename":"";
+ $("#enemyAtk").textContent="⚔ "+fmt(e.atk);$("#enemyGold").textContent="🪙 "+fmt(e.gold);
+ $("#enemyHpFill").style.width=clamp(e.hp/e.maxHp*100,0,100)+"%";
+ $("#enemyHpText").textContent=fmt(Math.max(0,e.hp))+" / "+fmt(e.maxHp);
+ var st=[];if(e.stun>0)st.push("💫 ogłuszony");if(e.frostT>0)st.push("❄️ zamrożony");
+ if(e.slowT>0)st.push("🐌 spowolniony");
+ e.dots.forEach(function(d){st.push(FXMETA[d.t]?FXMETA[d.t].i+" "+FXMETA[d.t].n:"✦ "+d.t);});
+ $("#enemyStatus").innerHTML=st.map(function(x){return "<span>"+x+"</span>";}).join("");
+ $("#partyStrip").innerHTML=S.unlocked.map(function(id){
+  var d=heroDef(id),h=heroStats(id),hp=rt.hp[id]||0,dead=rt.dead[id];
+  return '<div class="chip'+(dead?" dead":"")+'" data-chip="'+id+'"><div class="cn"><i>'+d.icon+'</i>'+d.n+'<small>'+(dead?Math.ceil(rt.respawn[id])+"s":"LV"+S.heroes[id].level)+'</small></div><div class="bar"><i style="width:'+clamp(hp/h.maxHp*100,0,100)+'%"></i></div><div class="hpnum">'+fmt(hp)+' / '+fmt(h.maxHp)+'</div></div>';
+ }).join("");
+ $("#furyFill").style.width=rt.fury+"%";$("#furyBar").className="bar"+(rt.fury>=100?" full":"");
+ $("#furyText").textContent=Math.floor(rt.fury)+" / 100";$("#specialBtn").disabled=rt.fury<100;
+ $("#hitDamage").textContent="+"+fmt(partyAtk()*.7)+" obrażeń · SPACJA";
+ $("#autoBtn").textContent="Auto: "+(S.settings.auto?"ON":"OFF");$("#autoBtn").className="btn"+(S.settings.auto?" green":"");
+ var asb=$("#autoSkillBtn");if(asb){asb.textContent="Auto-umie.: "+(S.settings.autoSkill?"ON":"OFF");asb.className="btn small"+(S.settings.autoSkill?" violet":"");}
+ $("#dpsStat").textContent=fmt(partyDps());$("#killStat").textContent=fmt(S.kills);
+ $("#bossStat").textContent=S.stats.bossKills+" / "+S.stats.elites;$("#goldStat").textContent=fmt(S.totalGold);
+ var cb=$("#comboText");
+ if(cb){cb.textContent="⚡ KOMBO ×"+S.combo+"  +"+Math.round((comboMul()-1)*100)+"%";cb.className="combo"+(S.combo>=5?" hot":"");}
+ var sb=$("#speedBtn");
+ if(sb){var next=SPEEDS.findIndex(function(v){return v>S.speed&&S.bestFloor>=SPEED_FLOORS[SPEEDS.indexOf(v)];});
+  sb.textContent="Czas: "+S.speed+"×";sb.title=next>=0?"Następne "+SPEEDS[next]+"× od piętra "+SPEED_FLOORS[next]:"Maksymalna prędkość";}
+ var sr=$("#skillRow");
+ if(sr){
+  if(sr.children.length!==SKILLS.length)sr.innerHTML=SKILLS.map(function(k){
+   var uid=firstUidOfType(k.id);
+   return '<button class="skillbtn" data-action="skill" data-id="'+(uid||k.id)+'" '+(uid?"":"disabled")+'><b>'+k.i+' '+k.n+'</b><small></small><i class="chg" style="width:0%"></i></button>';
+  }).join("");
+  SKILLS.forEach(function(k,i){
+   var b=sr.children[i];if(!b)return;
+   var uid=firstUidOfType(k.id),owned=!!uid,ch=owned?(S.skills[uid]||0):0;
+   b.disabled=!owned;b.className="skillbtn"+(ch>=100&&owned?" ready":"");
+   var sm=b.querySelector("small"),bar=b.querySelector(".chg");
+   if(sm)sm.textContent=owned?"["+k.key+"] "+k.d:"🔒 nieodblokowany";
+   if(bar)bar.style.width=ch+"%";
+  });
+ }
+ renderPotionBar();
+ if(rt.logDirty){rt.logDirty=false;
+  $("#logList").innerHTML=rt.log.slice(-8).reverse().map(function(l){return '<div class="'+(l.c||"")+'"><span class="time">'+l.ts+'</span> '+l.t+'</div>';}).join("");}
+}
+function renderHeroes(){
+ var rc=$("#rosterCount");if(rc)rc.textContent=S.unlocked.length;
+ var fc=$("#foodCount");if(fc)fc.textContent=fmt(S.food||0);
+ var gp=$("#gachaPrice");if(gp)gp.textContent=fmt(gachaCost())+" 🪙";
+ var bf=$("#buyFoodBtn");if(bf){bf.textContent="Kup 5 🍖 · "+fmt(foodPrice())+" 🪙";bf.disabled=S.gold<foodPrice();}
+ var db=$("#drawBtn");if(db)db.disabled=S.gold<gachaCost();
+ var od=$("#gachaOdds");if(od)od.innerHTML=HEROES.map(function(h){
+  return '<div><span>'+h.icon+' '+h.n+'</span><b>'+(h.w||0)+'%</b></div>';}).join("");
+ $("#heroGrid").innerHTML=S.unlocked.map(function(uid){
+  var d=heroDef(uid),h=S.heroes[uid],st=heroStats(uid),hp=rt.hp[uid]||0,cost=foodCost(uid),dead=rt.dead[uid];
+  var slots=SLOT_KEYS.map(function(sl){var it=h.gear[sl];
+   return '<button class="slot'+(it?" filled r-"+it.rkey:"")+'" data-action="pickslot" data-hero="'+uid+'" data-slot="'+sl+'" title="'+SLOTS[sl].n+'"><span class="slot-ico">'+SLOTS[sl].i+'</span><span class="slot-name">'+(it?esc(it.name):"puste")+'</span></button>';}).join("");
+  return '<article class="hcard'+(dead?" dead":"")+'" style="--hc:'+d.color+'"><div class="hc-top"><div class="hc-ico">'+d.icon+'</div><div><h3>'+heroLabel(uid)+'</h3><span>'+d.role+(dead?" · 💀":"")+'</span></div></div>'+
+   '<p class="hc-desc">'+d.desc+'</p><div class="hc-stats"><span>Atak <b>'+fmt(st.atk)+'</b></span><span>Życie <b>'+fmt(st.maxHp)+'</b></span><span>Crit <b>'+(st.crit*100).toFixed(1)+'%</b></span><span>Szybkość <b>+'+(st.spd*100).toFixed(0)+'%</b></span></div>'+
+   '<div class="fxrow">'+fxRow(st.eff)+'</div><div class="hc-hp"><div class="bar"><i data-hpbar="'+uid+'" style="width:'+clamp(hp/st.maxHp*100,0,100)+'%"></i></div><small data-hptext="'+uid+'">'+fmt(hp)+' / '+fmt(st.maxHp)+'</small></div>'+
+   '<div class="slots">'+slots+'</div><div class="hc-bottom"><span class="hc-lv">Poziom '+h.level+'</span><button class="btn small primary" data-action="level" data-id="'+uid+'" '+(S.food<cost?"disabled":"")+'>🍖 '+fmt(cost)+'</button></div></article>';
+ }).join("");
+}
+function renderPotionBar(){
+ var bar=$("#potionBar");if(!bar)return;
+ bar.innerHTML=POTIONS.map(function(p){
+  var n=S.potions[p.id]||0,t=S.effects[p.id]||0;
+  return '<button class="pbtn'+(t>0?" active":"")+(n<=0?" empty":"")+'" data-action="use-potion" data-id="'+p.id+'" title="'+esc(p.n)+' — '+esc(p.d)+'">'+p.i+
+   '<span>'+esc(p.d)+'</span><b>'+(t>0?Math.ceil(t)+"s":"×"+n)+'</b></button>';
+ }).join("");
+}
+function renderPotions(){
+ var pc=$("#potionCount");if(pc)pc.textContent=POTIONS.reduce(function(a,p){return a+(S.potions[p.id]||0);},0);
+ var act=$("#activeEffects");if(act){
+  var keys=Object.keys(S.effects).filter(function(k){return S.effects[k]>0;});
+  act.innerHTML=keys.length?keys.map(function(k){
+   var p=POTIONS.find(function(x){return x.id===k;});if(!p)return "";
+   return '<div class="effchip" data-eff="'+k+'" style="--ec:'+p.c+'"><b>'+p.i+' '+p.n+'</b><span>'+Math.ceil(S.effects[k])+' s</span>'+
+    '<i style="width:'+clamp(S.effects[k]/p.dur*100,0,100)+'%"></i></div>';
+  }).join(""):'<div class="empty">Brak aktywnych efektów. Użyj mikstury, aby rozpocząć działanie.</div>';
+ }
+ var shop=$("#potionShop");if(shop)shop.innerHTML=POTIONS.map(function(p){
+  return '<article class="pcard" style="--pc:'+p.c+'"><div class="ph"><span class="pi">'+p.i+'</span><div><h3>'+p.n+'</h3><span class="pe">'+p.d+' · '+p.dur+' s</span></div></div>'+
+   '<p>'+p.desc+'</p><div class="pmeta"><span>Cena</span><b>'+fmt(p.cost)+' 🪙</b></div>'+
+   '<button class="btn small" data-action="buy-potion" data-id="'+p.id+'" '+(S.gold<p.cost?"disabled":"")+'>🛒 Kup miksturę</button></article>';
+ }).join("");
+ var inv=$("#potionInv");if(inv)inv.innerHTML=POTIONS.map(function(p){
+  var n=S.potions[p.id]||0,t=S.effects[p.id]||0;
+  return '<article class="pcard" style="--pc:'+p.c+'"><div class="ph"><span class="pi">'+p.i+'</span><div><h3>'+p.n+'</h3><span class="pe">'+p.d+'</span></div></div>'+
+   '<p>'+(t>0?"Efekt aktywny jeszcze "+Math.ceil(t)+" s":"Gotowa do użycia.")+'</p>'+
+   '<div class="pmeta"><span>Posiadasz</span><b>'+n+' szt.</b></div>'+
+   '<button class="btn small primary" data-action="use-potion" data-id="'+p.id+'" '+(n<=0?"disabled":"")+'>✦ Użyj ('+p.dur+' s)</button></article>';
+ }).join("");
+ renderPotionBar();
+}
+function updateEffectTimers(){
+ var act=$("#activeEffects");if(!act)return;
+ Object.keys(S.effects).forEach(function(k){
+  var el=act.querySelector('[data-eff="'+k+'"]');if(!el)return;
+  var p=POTIONS.find(function(x){return x.id===k;});
+  el.querySelector("span").textContent=Math.ceil(S.effects[k])+" s";
+  var bar=el.querySelector("i");if(bar&&p)bar.style.width=clamp(S.effects[k]/p.dur*100,0,100)+"%";
+ });
+}
+function updateHeroBars(){S.unlocked.forEach(function(id){var st=heroStats(id),hp=rt.hp[id]||0;
+ var b=$('[data-hpbar="'+id+'"]'),t=$('[data-hptext="'+id+'"]');
+ if(b)b.style.width=clamp(hp/st.maxHp*100,0,100)+"%";if(t)t.textContent=fmt(hp)+" / "+fmt(st.maxHp);});}
+function renderGear(){
+ $("#autoEquipBtn").textContent="Auto-zakładanie: "+(S.settings.autoEquip?"ON":"OFF");$("#autoEquipBtn").className="chipbtn"+(S.settings.autoEquip?" on":"");
+ $("#autoSellBtn").textContent="Auto-sprzedaż śmieci: "+(S.settings.autoSell?"ON":"OFF");$("#autoSellBtn").className="chipbtn"+(S.settings.autoSell?" on":"");
+ $("#invCountText").textContent=S.inventory.length+" / 80 przedmiotów";
+ if(S.unlocked.indexOf(rt.gearHero)<0)rt.gearHero=S.unlocked[0];
+ $("#gearHeroRow").innerHTML=S.unlocked.map(function(id){var d=heroDef(id);
+  return '<button class="chipbtn'+(rt.gearHero===id?" on":"")+'" data-action="gearhero" data-id="'+id+'">'+d.icon+' '+heroLabel(id)+'</button>';}).join("");
+ $("#gearSlotRow").innerHTML=[["all","Wszystko"]].concat(SLOT_KEYS.map(function(s){return [s,SLOTS[s].n];})).map(function(x){
+  return '<button class="chipbtn'+(rt.gearSlot===x[0]?" on":"")+'" data-action="gearslot" data-slot="'+x[0]+'">'+x[1]+'</button>';}).join("");
+ var items=S.inventory.filter(function(it){return rt.gearSlot==="all"||it.slot===rt.gearSlot;}).sort(function(a,b){return b.power-a.power;});
+ var hn=heroLabel(rt.gearHero);
+ $("#gearGrid").innerHTML=items.length?items.map(function(it){
+  return '<article class="icard r-'+it.rkey+'"><div class="ic-top"><span class="ic-ico">'+SLOTS[it.slot].i+'</span><div><b>'+esc(it.name)+(it.refine?' <span style="color:#8ee9f5">+' +it.refine+'</span>':'')+'</b><span class="rar">'+it.rn+' · '+SLOTS[it.slot].n+(it.crafted?" · wykute":"")+'</span></div><span class="pw">'+fmt(it.power)+' PW</span></div><div class="ic-stats">'+statLine(it)+'</div><div class="ic-actions"><button class="btn small" data-action="equip" data-item="'+it.id+'">Załóż: '+hn+'</button><button class="btn small ghost" data-action="sell" data-item="'+it.id+'">💰 '+fmt(itemValue(it))+'</button></div></article>';
+ }).join(""):'<div class="empty">Brak przedmiotów w tym filtrze. Zabijaj wrogów lub wykuj broń w kuźni.</div>';
+}
+function renderForge(){
+ $("#matRow").innerHTML=MATS.map(function(m){return '<div class="mat"><i>'+m.i+'</i><div><small>'+m.n+'</small><b>'+nfmt(S.mat[m.k]||0)+'</b></div></div>';}).join("");
+ $("#recipeFilterRow").innerHTML=[["all","Wszystkie"],["weapon","Bronie"],["armor","Zbroje"],["relic","Amulety"]].map(function(x){
+  return '<button class="chipbtn'+(rt.recipeFilter===x[0]?" on":"")+'" data-action="recipefilter" data-filter="'+x[0]+'">'+x[1]+'</button>';}).join("");
+ var rec=RECIPES.filter(function(r){return rt.recipeFilter==="all"||(r.slot||"weapon")===rt.recipeFilter;});
+ $("#recipeGrid").innerHTML=rec.map(function(r){
+  var ok=S.floor>=r.req&&S.gold>=r.gold;
+  var mats=Object.keys(r.mats).map(function(k){var m=MATS.find(function(x){return x.k===k;});var have=S.mat[k]||0,need=r.mats[k];
+   return '<span class="'+(have>=need?"ok":"no")+'">'+(m?m.i:"•")+' '+m.n+' '+nfmt(have)+'/'+nfmt(need)+'</span>';}).join("");
+  var fx=r.fx?'<div class="fxrow">'+fxRow(r.fx)+'</div>':'';
+  return '<article class="rcard" style="--ac:'+(r.req>=12?"#ffc46b":r.req>=6?"#b99cff":"#5eead4")+'"><div class="ri">'+r.i+'</div><div class="rb"><h3>'+r.n+' <span class="req">· piętro '+r.req+'</span></h3><p>'+r.desc+'</p>'+
+   '<div class="ic-stats"><em>⚔ +'+fmt(r.atk||0)+' atk</em>'+(r.hp?'<em>♥ +'+fmt(r.hp)+' hp</em>':'')+(r.def?'<em>🛡 +'+fmt(r.def)+' def</em>':'')+(r.spd?'<em>💨 +'+(r.spd*100).toFixed(0)+'%</em>':'')+'</div>'+fx+
+   '<div class="rcost"><span class="'+(S.gold>=r.gold?"ok":"no")+'">🪙 '+fmt(r.gold)+'</span>'+mats+'</div>'+
+   '<button class="btn small primary wide" data-action="craft" data-id="'+r.id+'" '+(ok?"":"disabled")+'>🔨 WYKUJ</button></div></article>';
+ }).join("");
+ var eq=[];S.unlocked.forEach(function(id){SLOT_KEYS.forEach(function(s){var it=S.heroes[id].gear[s];if(it)eq.push({id:id,slot:s,it:it});});});
+ $("#refineList").innerHTML=eq.length?eq.map(function(x){
+  var it=x.it,cost=refineCost(it),ok=S.gold>=cost.gold&&(S.mat.stone||0)>=cost.stone&&(S.mat.iron||0)>=cost.iron&&(it.refine||0)<10;
+  return '<div class="refrow"><span class="rn">'+SLOTS[x.slot].i+' '+esc(it.name)+(it.refine?' +'+it.refine:'')+'</span><small>'+heroDef(x.id).n+' · '+fmt(it.power)+' PW</small><span class="tiny">🪙 '+fmt(cost.gold)+' · 🔮 '+cost.stone+' · ⛏️ '+cost.iron+'</span><button class="btn small cyan" data-action="refine" data-hero="'+x.id+'" data-slot="'+x.slot+'" '+(ok?"":"disabled")+'>⬆ Doskonal</button></div>';
+ }).join(""):'<div class="empty">Nie masz jeszcze wyposażenia. Wykuj miecz powyżej.</div>';
+}
+function refineCost(it){var n=it.refine||0;return {gold:Math.round((180+it.power*2)*Math.pow(1.7,n)),stone:1+Math.floor(n/2),iron:5+n*4};}
+function renderRunes(){
+ var slots=unlockedSlots();
+ $("#autoRuneBtn").textContent="Auto-wkładanie run: "+(S.autoRune?"ON":"OFF");
+ $("#autoRuneBtn").className="chipbtn"+(S.autoRune?" on":"");
+ $("#runeSlotsInfo").textContent=slots+" / 6 gniazd";
+ $("#runeInvInfo").textContent=S.runes.length+" run";
+ $("#runeSlots").innerHTML=RUNE_SLOT_FLOORS.map(function(f,i){
+  if(i>=slots)return '<div class="rslot"><div class="rs-n">Gniazdo '+(i+1)+'</div><div class="rs-v">🔒 piętro '+f+'</div></div>';
+  var id=S.runeSlots[i],r=id?S.runes.find(function(x){return x.id===id;}):null;
+  if(!r)return '<div class="rslot"><div class="rs-n">Gniazdo '+(i+1)+'</div><div class="rs-v">puste</div><div class="tiny">Włóż runę z poniższej listy</div></div>';
+  var t=RUNE_TYPES.find(function(x){return x.k===r.k;});
+  return '<div class="rslot filled r-'+r.rkey+'"><div class="rs-n">Gniazdo '+(i+1)+' · '+r.rn+'</div><div class="rs-v">'+t.i+' '+(r.val*100).toFixed(1)+'% '+t.n+'</div><button class="btn small ghost" data-action="rune-unequip" data-slot="'+i+'">Wyjmij</button></div>';
+ }).join("");
+ var items=S.runes.filter(function(r){return S.runeSlots.indexOf(r.id)<0;}).sort(function(a,b){return b.power-a.power;});
+ $("#runeGrid").innerHTML=items.length?items.map(function(r){
+  var t=RUNE_TYPES.find(function(x){return x.k===r.k;});
+  return '<article class="icard rune r-'+r.rkey+'"><div class="ic-top"><span class="ic-ico">'+t.i+'</span><div><b>'+esc(r.n)+'</b><span class="rar">'+r.rn+' · '+t.n+'</span></div><span class="pw">'+fmt(r.power)+' PW</span></div><div class="ic-stats"><em class="rn-kind">+'+(r.val*100).toFixed(1)+'% '+t.d+'</em></div><div class="ic-actions"><button class="btn small" data-action="rune-equip" data-id="'+r.id+'">Włóż</button><button class="btn small ghost" data-action="rune-reroll" data-id="'+r.id+'">🔄 '+fmt(runeValue(r)*2)+'</button><button class="btn small ghost" data-action="rune-sell" data-id="'+r.id+'">💰 '+fmt(runeValue(r))+'</button></div></article>';
+ }).join(""):'<div class="empty">Brak run. Wypadają z elit i bossów — możesz też dostać je za osiągnięcia.</div>';
+}
+function renderTemple(){
+ $("#templeGrid").innerHTML=SOUL_NODES.map(function(n){
+  var lv=nodeLv(n.id),cost=nodeCost(n);
+  return '<article class="ucard node"><div class="ni">'+n.i+'</div><div class="nb"><h3>'+n.n+'</h3><p>'+n.d+'</p><div class="nlv">Poziom '+lv+'</div><div class="now">'+nodeDesc(n,lv)+'</div><button class="btn small violet cost" data-action="node" data-id="'+n.id+'" '+(S.souls<cost?"disabled":"")+'>✦ '+fmt(cost)+'</button></div></article>';
+ }).join("");
+}
+function nodeDesc(n,lv){
+ switch(n.id){
+  case "dmg":return "+"+lv*5+"% obrażeń";
+  case "hp":return "+"+lv*8+"% życia";
+  case "gold":return "+"+lv*5+"% złota";
+  case "mat":return "+"+lv*6+"% surowców";
+  case "crit":return "+"+(lv*.5).toFixed(1)+"% krytyka";
+  case "souls":return "+"+lv*6+"% dusz";
+  case "combo":return "maks. kombo ×"+(25+lv*10);
+ }
+ return "";
+}
+function drawTreeLinks(){
+ var panel=$("#treePanel"),svg=$("#treeLinks"),core=$("#treeCore");
+ if(!panel||!svg||!core||!panel.offsetParent)return;
+ var pr=panel.getBoundingClientRect(),w=pr.width,h=pr.height;
+ svg.setAttribute("viewBox","0 0 "+w+" "+h);
+ function pt(el,edge){var r=el.getBoundingClientRect();
+  return {x:r.left-pr.left+r.width/2,y:(edge==="top"?r.top:r.bottom)-pr.top};}
+ function link(a,b){var d=Math.max(18,Math.min(60,(b.y-a.y)*.5));
+  return '<path class="'+(b.lit?"lit":"")+'" d="M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+
+   ' C'+a.x.toFixed(1)+' '+(a.y+d).toFixed(1)+','+b.x.toFixed(1)+' '+(b.y-d).toFixed(1)+','+
+   b.x.toFixed(1)+' '+b.y.toFixed(1)+'"/>';}
+ var out=[];
+ TREE.forEach(function(br){
+  var nodes=br.nodes.map(function(id){return panel.querySelector('.tnode[data-id="'+id+'"]');});
+  if(nodes[0]){var r=pt(nodes[0],"top");r.lit=(S.upgrades[nodes[0].dataset.id]>0);
+   out.push(link(pt(core,"bottom"),r));}
+  for(var i=1;i<nodes.length;i++){
+   if(!nodes[i-1]||!nodes[i])continue;
+   var q=pt(nodes[i],"top");q.lit=(S.upgrades[nodes[i].dataset.id]>0);
+   out.push(link(pt(nodes[i-1],"bottom"),q));
+  }
+ });
+ svg.innerHTML=out.join("");
+}
+function renderUpgrades(){
+ var tree=$("#upgradeTree");if(!tree)return;
+ tree.innerHTML=TREE.map(function(br){
+  return '<div class="branch"><div class="branch-head"><span>'+br.i+'</span>'+br.n+'</div><div class="tchain">'+
+   br.nodes.map(function(id,ti){
+    var u=UPG.find(function(x){return x.id===id;}),lv=S.upgrades[id]||0,cost=upgCost(u),cap=ti===4?" cap":"";
+    var cls="tnode"+(lv>0?" on":"")+cap+(S.gold<cost?" poor":"");
+    return '<button class="'+cls+'" data-action="upgrade" data-id="'+id+'" title="'+esc(u.n)+' — '+esc(u.d)+'">'+
+     '<span class="tn-top"><span class="tn-ico">'+u.i+'</span><span class="tn-name">'+u.n+'</span>'+
+     '<span class="tn-lv">LV '+lv+'</span></span>'+
+     '<span class="tn-desc">'+u.d+'</span>'+
+     '<span class="tn-eff">'+effText(u,lv)+'</span>'+
+     '<span class="tn-bar"><i style="width:'+Math.min(100,lv*10)+'%"></i></span>'+
+     '<span class="tn-cost"><span>⬆ KOLEJNY POZIOM</span><span>'+fmt(cost)+' 🪙</span></span></button>';
+   }).join("")+'</div></div>';
+ }).join("");
+ requestAnimationFrame(drawTreeLinks);
+}
+function effText(u,lv){
+ switch(u.id){
+  case "damage":return "+"+lv*10+"% → +"+(lv+1)*10+"% obrażeń";
+  case "hp":return "+"+lv*12+"% → +"+(lv+1)*12+"% życia";
+  case "gold":return "+"+lv*10+"% → +"+(lv+1)*10+"% złota";
+  case "spd":return "+"+lv*5+"% → +"+(lv+1)*5+"% prędkości";
+  case "crit":return "+"+lv+"% → +"+(lv+1)+"% crita";
+  case "luck":return "+"+lv*2+"% → +"+(lv+1)*2+"% rzadkości";
+  case "vamp":return "+"+(lv*.8).toFixed(1)+"% → +"+((lv+1)*.8).toFixed(1)+"% leczenia";
+  case "kowal":return "+"+lv*3+"% jakości → +"+(lv+1)*3+"%";
+  case "rudarz":return "+"+lv*8+"% dropu → +"+(lv+1)*8+"%";
+  case "furia":return "+"+lv*10+"% furii → +"+(lv+1)*10+"%";
+  case "efekty":return "+"+lv*10+"% efektów → +"+(lv+1)*10+"%";
+  case "obrona":return "-"+lv*4+"% → -"+(lv+1)*4+"% obrażeń";
+  case "dusze":return "+"+lv*10+"% dusz → +"+(lv+1)*10+"%";
+  case "regen":return "+"+(lv*.5).toFixed(1)+"% → +"+((lv+1)*.5).toFixed(1)+"% HP/s";
+  case "critdmg":return "+"+lv*25+"% → +"+(lv+1)*25+"% crit damage";
+  case "loot":return "+"+lv*5+"% → +"+(lv+1)*5+"% łupu";
+  case "material":return "+"+lv+" → +"+(lv+1)+" surowca";
+  case "boss":return "+"+lv*20+"% → +"+(lv+1)*20+"% złota z bossów";
+  case "odwaga":return "+"+lv*5+"% → +"+(lv+1)*5+"% poniżej 50% HP";
+  case "umiejetnosc":return "+"+lv*4+"% dmg / +"+lv*2+"% HP → +"+(lv+1)*4+"% / +"+(lv+1)*2+"%";
+ }
+ return "";
+}
+function progressCard(o,done){
+ var cur=Math.min(o.c(),o.g),pct=clamp(cur/o.g*100,0,100);
+ return '<article class="'+(o.cls||"")+(done?" done":"")+'">'+(done?'<span class="adone">✓</span>':'')+
+  '<h3>'+o.n+'</h3><p>'+o.d+'</p><div class="aprog"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="tiny">'+fmt(cur)+' / '+fmt(o.g)+'</div><div class="arwd">🎁 '+rwdText(o.r)+'</div></article>';
+}
+function renderAch(){$("#achGrid").innerHTML=ACH.map(function(a){return progressCard({n:a.n,d:a.d,g:a.g,c:a.c,r:a.r,cls:"acard"},!!S.ach[a.id]);}).join("");}
+function renderQuests(){$("#questGrid").innerHTML=QUESTS.map(function(q){return progressCard({n:q.n,d:q.d,g:q.g,c:q.c,r:q.r,cls:"qcard"},!!S.quest[q.id]);}).join("");}
+function renderRebirth(){
+ var g=soulsGain(),eg=essenceGain();
+ $("#soulsPreview").textContent="+"+fmt(g);
+ $("#soulBonus").textContent="Po: +"+(S.souls+g)*8+"% obrażeń · +"+(S.souls+g)*2+"% złota";
+ $("#essPreview").textContent="+"+fmt(eg);
+ $("#essBonus").textContent=(S.rebirths>=5&&S.souls>=50?"Gotowe do przebudzenia. ":"Wymaga 5 odrodzeń i 50 dusz. ")+"Esencje: +25% obrażeń, +5% złota, +3% surowców każda.";
+ $("#rebirthBtn").disabled=g<1;
+ $("#ascBtn").disabled=S.rebirths<5||S.souls<50;
+ $("#rebirthStats").innerHTML='<div>Odrodzenia<b>'+S.rebirths+'</b></div><div>Przebudzenia<b>'+S.ascends+'</b></div>'+
+  '<div>Rekord piętra<b>'+S.bestFloor+'</b></div><div>Zabicia<b>'+fmt(S.totalKills)+'</b></div>'+
+  '<div>Dusze<b>'+fmt(S.souls)+'</b></div><div>Esencje<b>'+fmt(S.essence)+'</b></div>'+
+  '<div>Wykute bronie<b>'+fmt(S.crafted)+'</b></div><div>Doskonalenia<b>'+fmt(S.refined)+'</b></div>';
+}
+function renderTab(){
+ if(rt.tab==="heroes")renderHeroes();else if(rt.tab==="gear")renderGear();
+ else if(rt.tab==="forge")renderForge();else if(rt.tab==="upgrades")renderUpgrades();
+ else if(rt.tab==="ach")renderAch();else if(rt.tab==="quests")renderQuests();
+ else if(rt.tab==="rebirth"){renderRebirth();renderTemple();}
+ else if(rt.tab==="runes")renderRunes();else if(rt.tab==="potions")renderPotions();
+}
+function renderAll(){renderTop();renderDungeon();renderTab();}
+
+/* ============ MODAL / AKCJE ============ */
+function openModal(html,name){$("#modalBox").innerHTML=html;$("#modal").classList.add("on");rt.modal=name||"info";}
+function closeModal(){$("#modal").classList.remove("on");rt.modal=null;if(rt.paused)rt.paused=false;}
+function modalHead(t){return '<h2>'+t+'</h2><button class="btn small ghost" data-action="close" style="float:right;margin-top:-38px">✕ Zamknij</button>';}
+function setTab(v){
+ rt.tab=v;$$(".tab").forEach(function(b){var on=b.dataset.view===v;b.classList.toggle("active",on);b.setAttribute("aria-selected",on?"true":"false");});
+ $$(".view").forEach(function(s){s.classList.toggle("active",s.id==="view-"+v);});renderTab();
+}
+function manualHit(){
+ if(rt.hitCd>0)return;rt.hitCd=.28;
+ var hid=pick(S.unlocked)||"warrior",st=heroStats(hid),crit=Math.random()<st.crit;
+ applyHit(partyAtk()*.7*(crit?2+S.upgrades.critdmg*.25:1),crit,hid);
+ rt.fury=clamp(rt.fury+14*(1+S.upgrades.furia*.1+partyFury()),0,100);sfx("click");
+}
+function special(){
+ if(rt.fury<100||!rt.enemy)return;rt.fury=0;rt.enemy.stun=3;
+ applyHit(partyAtk()*4.5,true,pick(S.unlocked)||"warrior");
+ sfx("special");shake();banner("✦ WYŁADOWANIE FURII");addLog("✦ <b>Wyładowanie furii!</b> Wróg ogłuszony na 3 s.","good");
+}
+function equipItem(id){
+ var it=S.inventory.find(function(x){return x.id===id;});if(!it)return;
+ var h=S.heroes[rt.gearHero];if(!h)return;var old=h.gear[it.slot];
+ h.gear[it.slot]=it;S.inventory.splice(S.inventory.indexOf(it),1);if(old)S.inventory.push(old);
+ refreshHp();renderTab();renderDungeon();toast(it.name+" → "+heroDef(rt.gearHero).n,"loot");sfx("loot");
+}
+function sellItem(id){
+ var it=S.inventory.find(function(x){return x.id===id;});if(!it)return;
+ var v=itemValue(it);S.gold+=v;S.totalGold+=v;S.inventory.splice(S.inventory.indexOf(it),1);
+ renderTop();renderTab();toast("Sprzedano "+it.name+" · +"+fmt(v)+" 🪙");
+}
+function craft(id){
+ var r=RECIPES.find(function(x){return x.id===id;});if(!r)return;
+ if(S.floor<r.req||S.gold<r.gold){toast("Za mało złota lub za niskie piętro.","bad");return;}
+ var mat_ok=Object.keys(r.mats).every(function(k){return (S.mat[k]||0)>=r.mats[k];});
+ if(!mat_ok){toast("Nie masz dość surowców.","bad");return;}
+ S.gold-=r.gold;Object.keys(r.mats).forEach(function(k){S.mat[k]-=r.mats[k];});
+ var ri=rollRarity();if(Math.random()<.15+S.upgrades.kowal*.02)ri=Math.min(4,ri+1);
+ var rar=RAR[ri],q=rand(.9,1.15)*(1+S.upgrades.kowal*.03)*(1+ri*.18);
+ var it={id:S.nextItem++,slot:r.slot||"weapon",rkey:rar.k,rn:rar.n,rarity:ri,
+  name:(rar.pre?rar.pre+" ":"")+r.n,atk:Math.round((r.atk||0)*q),hp:Math.round((r.hp||0)*q),
+  def:Math.round((r.def||0)*q),crit:0,spd:r.spd||0,gold:0,fx:{},refine:0,crafted:1,power:0};
+ if(r.fx)Object.keys(r.fx).forEach(function(k){it.fx[k]=r.fx[k]*q;});
+ it.power=itemPower(it);S.crafted++;giveItem(it,"craft");
+ sfx("craft");toast("🔨 Wykuto: "+it.name,"craft");addLog("🔨 <b>Wykuto "+it.name+"</b>","craft");
+ renderTop();renderTab();renderDungeon();save();checkProgress();
+}
+function refine(hero,slot){
+ var it=S.heroes[hero]&&S.heroes[hero].gear[slot];if(!it)return;
+ var n=it.refine||0;if(n>=10)return;var c=refineCost(it);
+ if(S.gold<c.gold||(S.mat.stone||0)<c.stone||(S.mat.iron||0)<c.iron){toast("Za mało złota, kamieni lub żelaza.","bad");return;}
+ S.gold-=c.gold;S.mat.stone-=c.stone;S.mat.iron-=c.iron;
+ it.atk=Math.round(it.atk*1.12);it.hp=Math.round(it.hp*1.12);it.def=Math.round(it.def*1.12);
+ if(it.fx)Object.keys(it.fx).forEach(function(k){it.fx[k]*=1.05;});
+ it.refine=n+1;it.power=itemPower(it);S.refined++;
+ refreshHp();renderForge();renderTop();renderDungeon();sfx("craft");toast("⬆ "+it.name+" → +"+it.refine,"craft");save();checkProgress();
+}
+function doRebirth(){
+ var g=soulsGain();S.souls+=g;S.rebirths++;
+ var keep={souls:S.souls,essence:S.essence,bestFloor:S.bestFloor,totalKills:S.totalKills,
+  stats:S.stats,settings:S.settings,ach:S.ach,quest:S.quest,rebirths:S.rebirths,
+  ascends:S.ascends,crafted:S.crafted,refined:S.refined,lastSeen:Date.now(),
+   runes:S.runes,runeSlots:S.runeSlots,nextRune:S.nextRune,autoRune:S.autoRune,
+   node:S.node,speed:S.speed,comboBest:S.comboBest};
+ S=fresh();Object.keys(keep).forEach(function(k){S[k]=keep[k];});
+ initRuntime();save();renderAll();closeModal();toast("✦ Odrodzenie! +"+fmt(g)+" dusz.","epic");sfx("level");banner("ODRODZENIE");
+}
+function doAscend(){
+ if(S.rebirths<5||S.souls<50)return;var g=essenceGain();
+ S.essence+=g;S.souls=0;S.rebirths=0;S.ascends++;
+ var keep={essence:S.essence,bestFloor:S.bestFloor,totalKills:S.totalKills,stats:S.stats,
+  settings:S.settings,ach:S.ach,quest:S.quest,ascends:S.ascends,crafted:S.crafted,
+  refined:S.refined,rebirths:0,souls:0,lastSeen:Date.now(),
+   runes:S.runes,runeSlots:S.runeSlots,nextRune:S.nextRune,autoRune:S.autoRune,
+   node:S.node,speed:S.speed,comboBest:S.comboBest};
+ S=fresh();Object.keys(keep).forEach(function(k){S[k]=keep[k];});
+ initRuntime();save();renderAll();closeModal();toast("💠 Przebudzenie! +"+fmt(g)+" esencji.","epic");sfx("level");banner("PRZEBUDZENIE");
+}
+/* OFFLINE */
+function offline(){
+ var sec=clamp((Date.now()-S.lastSeen)/1000,0,8*3600);if(sec<90)return null;
+ var dps=partyDps();if(dps<=0)return null;
+ var hp=30*Math.pow(1.55,S.floor-1)*(1+(S.wave-1)*.13);
+ var kills=clamp(Math.floor(dps*sec*.26/Math.max(1,hp)),0,1e9);if(kills<1)return null;
+ var g=Math.round(kills*6*Math.pow(1.56,S.floor-1)*.8*goldBonus());
+ var items=Math.min(20,Math.floor(kills*.11));
+ var mats={iron:Math.floor(kills*.6),bone:Math.floor(kills*.3),steel:Math.floor(kills*.05),
+  crystal:Math.floor(kills*.008),blood:Math.floor(kills*.004),ember:Math.floor(kills*.003),stone:Math.floor(kills*.0005)};
+ Object.keys(mats).forEach(function(k){S.mat[k]=(S.mat[k]||0)+mats[k];});
+ S.gold+=g;S.totalGold+=g;S.kills+=kills;S.totalKills+=kills;S.stats.offlineClaims++;
+ for(var i=0;i<items;i++){
+  var it=makeItem(S.floor);
+  if(S.settings.autoEquip){var best=null;S.unlocked.forEach(function(id){var cur=S.heroes[id].gear[it.slot];
+   if(!cur||it.power>cur.power){if(!best||it.power>best.it.power)best={id:id,it:it};}});
+   if(best){var old=S.heroes[best.id].gear[it.slot];S.heroes[best.id].gear[it.slot]=it;
+    if(old&&S.inventory.length<80)S.inventory.push(old);continue;}}
+  if(S.inventory.length<80)S.inventory.push(it);
+ }
+ refreshHp();return {sec:sec,kills:kills,gold:g,items:items,mats:mats};
+}
+function showOffline(r){
+ var h=Math.floor(r.sec/3600),m=Math.floor(r.sec%3600/60),time=(h?h+" godz. ":"")+m+" min";rt.paused=true;
+ openModal(modalHead("🏕️ Powrót do Głębi")+'<p>Drużyna walczyła bez Ciebie przez <b>'+time+'</b> (maks. 8 godzin).</p>'+
+  '<div class="reward"><div><b>'+fmt(r.gold)+'</b><small>złota</small></div><div><b>'+fmt(r.kills)+'</b><small>wrogów</small></div><div><b>'+r.items+'</b><small>przedmiotów</small></div><div><b>'+fmt(r.mats.iron)+'</b><small>żelaza</small></div></div>'+
+  '<p>Piętro i fala nie zmieniają się podczas nieobecności. Surowce też zostały zebrane.</p>'+
+  '<div class="mactions"><button class="btn primary" data-action="close">Odbierz i ruszaj dalej</button></div>','offline');
+}
+document.addEventListener("click",function(ev){
+ var tabEl=ev.target.closest(".tab");if(tabEl){setTab(tabEl.dataset.view);return;}
+ var el=ev.target.closest("[data-action]");if(!el)return;
+ var a=el.dataset.action,id=el.dataset.id;
+ if(a==="close"){closeModal();return;}
+ if(a==="hit"){manualHit();return;}if(a==="special"){special();return;}
+ if(a==="auto"){S.settings.auto=!S.settings.auto;renderDungeon();return;}
+ if(a==="sound"){S.settings.sound=!S.settings.sound;el.textContent=S.settings.sound?"🔊 Dźwięk":"🔇 Cicho";if(S.settings.sound)sfx("click");return;}
+ if(a==="backup"){
+  openModal(modalHead("💾 Kopia zapisu")+'<p>Skopiuj kod, żeby zachować postęp lub wklej inny i wczytaj. Uwaga: wczytanie nadpisuje obecny zapis.</p><textarea id="saveCode" spellcheck="false">'+esc(encodeSave())+'</textarea><div class="mactions"><button class="btn primary" data-action="copy-save">📋 Kopiuj</button><button class="btn green" data-action="load-save">📥 Wczytaj kod</button><button class="btn ghost" data-action="close">Anuluj</button></div>','backup');return;}
+ if(a==="copy-save"){var ta=$("#saveCode");ta.select();try{document.execCommand("copy");toast("Kod skopiowany.");}catch(e){toast("Zaznacz i skopiuj ręcznie.");}return;}
+ if(a==="load-save"){try{S=decodeSave($("#saveCode").value);initRuntime();save();renderAll();closeModal();toast("Zapis wczytany.");}catch(e){toast("Nie udało się wczytać kodu.","bad");}return;}
+ if(a==="reset"){
+  openModal(modalHead("Reset gry")+'<p>Usunie <b>cały postęp</b>: złoto, sprzęt, surowce, dusze, esencje, osiągnięcia i rekordy.</p><div class="mactions"><button class="btn" data-action="confirm-reset" data-armed="0" style="border-color:#8a3442;background:#2b161c;color:#ffb0b8">Tak, usuń wszystko</button><button class="btn ghost" data-action="close">Anuluj</button></div>','reset');return;}
+ if(a==="confirm-reset"){
+  if(el.dataset.armed==="0"){el.dataset.armed="1";el.textContent="Kliknij ponownie, aby potwierdzić";return;}
+  try{localStorage.removeItem(KEY);}catch(e){}S=fresh();initRuntime();save();renderAll();closeModal();toast("Nowa gra — powodzenia.");return;}
+ if(a==="upgrade"){var u=UPG.find(function(x){return x.id===id;});if(!u)return;var c=upgCost(u);
+  if(S.gold<c){toast("Za mało złota: potrzeba "+fmt(c)+" 🪙.","bad");return;}
+  S.gold-=c;S.upgrades[u.id]++;refreshHp();renderTab();renderTop();renderDungeon();toast(u.n+" → poziom "+S.upgrades[u.id]);sfx("level");return;}
+ if(a==="level"){var c=foodCost(id);if((S.food||0)<c){toast("Za mało pokarmu: potrzeba "+fmt(c)+" 🍖.","bad");return;}
+  S.food-=c;S.heroes[id].level++;
+  refreshHp();renderHeroes();renderTop();renderDungeon();checkProgress();toast(heroLabel(id)+" → poziom "+S.heroes[id].level);sfx("level");return;}
+ if(a==="draw"){drawHero();return;}
+ if(a==="buy-food"){var pc=foodPrice();if(S.gold<pc){toast("Za mało złota: potrzeba "+fmt(pc)+" 🪙.","bad");return;}
+  S.gold-=pc;S.food=(S.food||0)+5;S.stats.foodFound=(S.stats.foodFound||0)+5;
+  renderHeroes();renderTop();checkProgress();toast("Kupiono 5 🍖 pokarmu.");sfx("click");return;}
+ if(a==="buy-potion"){buyPotion(id);return;}
+ if(a==="use-potion"){usePotion(id);return;}
+ if(a==="auto-equip"){S.settings.autoEquip=!S.settings.autoEquip;renderGear();return;}
+ if(a==="auto-sell"){S.settings.autoSell=!S.settings.autoSell;renderGear();return;}
+ if(a==="sell-junk"){var junk=S.inventory.filter(function(it){return it.rarity<=1;});if(!junk.length){toast("Nie ma śmieci do sprzedania.");return;}
+  var sum=0;junk.forEach(function(it){sum+=itemValue(it);});S.gold+=sum;S.totalGold+=sum;
+  S.inventory=S.inventory.filter(function(it){return it.rarity>1;});renderTop();renderGear();toast("Sprzedano "+junk.length+" · +"+fmt(sum)+" 🪙");return;}
+ if(a==="gearhero"){rt.gearHero=id;renderGear();return;}
+ if(a==="gearslot"){rt.gearSlot=el.dataset.slot;renderGear();return;}
+ if(a==="recipefilter"){rt.recipeFilter=el.dataset.filter;renderForge();return;}
+ if(a==="equip"){equipItem(+el.dataset.item);return;}
+ if(a==="sell"){sellItem(+el.dataset.item);return;}
+ if(a==="pickslot"){rt.gearHero=el.dataset.hero;rt.gearSlot=el.dataset.slot;setTab("gear");return;}
+ if(a==="craft"){craft(id);return;}
+ if(a==="refine"){refine(el.dataset.hero,el.dataset.slot);return;}
+ if(a==="refine-all"){
+  var done=0;S.unlocked.forEach(function(hid){SLOT_KEYS.forEach(function(sl){
+   var it=S.heroes[hid].gear[sl];if(!it||(it.refine||0)>=10)return;
+   var c=refineCost(it);
+   if(S.gold>=c.gold&&(S.mat.stone||0)>=c.stone&&(S.mat.iron||0)>=c.iron){
+    S.gold-=c.gold;S.mat.stone-=c.stone;S.mat.iron-=c.iron;
+    it.atk=Math.round(it.atk*1.12);it.hp=Math.round(it.hp*1.12);it.def=Math.round(it.def*1.12);
+    if(it.fx)Object.keys(it.fx).forEach(function(k){it.fx[k]*=1.05;});
+    it.refine=(it.refine||0)+1;it.power=itemPower(it);S.refined++;done++;
+   }
+  });});
+  refreshHp();renderTab();renderTop();renderDungeon();save();
+  toast(done?"⬆ Doskonalono "+done+" przedmiotów":"Brak surowców na doskonalenie",done?"craft":"bad");return;
+ }
+ if(a==="speed"){
+  var idx=SPEEDS.indexOf(S.speed),next=-1;
+  for(var i=idx+1;i<SPEEDS.length;i++){if(S.bestFloor>=SPEED_FLOORS[i]){next=i;break;}}
+  if(next<0){toast("Maksymalna prędkość osiągnięta.");return;}
+  S.speed=SPEEDS[next];renderDungeon();toast("⏩ Prędkość: "+S.speed+"×");sfx("click");return;
+ }
+ if(a==="skill"){castSkill(id);return;}
+ if(a==="auto-skill"){S.settings.autoSkill=!S.settings.autoSkill;renderDungeon();toast("Auto-umiejętności: "+(S.settings.autoSkill?"ON":"OFF"));return;}
+ if(a==="auto-rune"){S.autoRune=!S.autoRune;renderRunes();return;}
+ if(a==="rune-equip"){equipRune(+el.dataset.id);return;}
+ if(a==="rune-unequip"){
+  var si=+el.dataset.slot,rid=S.runeSlots[si];
+  if(rid)S.runeSlots[si]=null;
+  renderRunes();renderDungeon();save();return;
+ }
+ if(a==="rune-reroll"){rerollRune(+el.dataset.id);return;}
+ if(a==="rune-sell"){
+  var rr=S.runes.find(function(x){return x.id===+el.dataset.id;});if(!rr)return;
+  var v=runeValue(rr);S.gold+=v;S.totalGold+=v;S.runes.splice(S.runes.indexOf(rr),1);
+  renderTop();renderTab();toast("Sprzedano runę · +"+fmt(v)+" 🪙");return;
+ }
+ if(a==="node"){
+  var n=SOUL_NODES.find(function(x){return x.id===id;});if(!n)return;
+  var c=nodeCost(n);if(S.souls<c){toast("Za mało dusz.","bad");return;}
+  S.souls-=c;S.node[n.id]++;refreshHp();renderTemple();renderTop();renderDungeon();save();
+  toast("🏛️ "+n.n+" → poziom "+S.node[n.id],"epic");sfx("level");return;
+ }
+ if(a==="rebirth"){
+  var g=soulsGain();openModal(modalHead("✦ Odrodzenie")+'<p>Zamieniasz progres na <b>'+fmt(g)+' dusz</b>. Dusze zostają, reszta się resetuje.</p><div class="reward"><div><b>'+fmt(g)+'</b><small>dusz</small></div><div><b>+'+((S.souls+g)*8)+'%</b><small>obrażeń</small></div><div><b>'+S.rebirths+'</b><small>odrodzeń</small></div></div><div class="mactions"><button class="btn violet" data-action="do-rebirth">✦ Potwierdź</button><button class="btn ghost" data-action="close">Anuluj</button></div>','rebirth');return;}
+ if(a==="do-rebirth"){doRebirth();return;}
+ if(a==="ascend"){
+  if(S.rebirths<5||S.souls<50){toast("Najpierw 5 odrodzeń i 50 dusz.","bad");return;}
+  var g=essenceGain();openModal(modalHead("💠 Przebudzenie")+'<p>Oddajesz dusze i progres w zamian za <b>'+fmt(g)+' esencji</b>. Każda daje +25% obrażeń, +5% złota i +3% surowców. Rekordy, osiągnięcia i zlecenia zostają.</p><div class="mactions"><button class="btn cyan" data-action="do-ascend">💠 Potwierdź przebudzenie</button><button class="btn ghost" data-action="close">Anuluj</button></div>','asc');return;}
+ if(a==="do-ascend"){doAscend();return;}
+});
+$("#modal").addEventListener("click",function(e){if(e.target===$("#modal"))closeModal();});
+document.addEventListener("keydown",function(e){
+ if(e.target&&e.target.closest&&e.target.closest("input,textarea"))return;
+ if(e.key==="Escape"){closeModal();return;}
+ if($("#modal").classList.contains("on"))return;
+ if(e.code==="Space"){e.preventDefault();manualHit();return;}
+ if(e.key.toLowerCase()==="f"){special();return;}
+ var sk="zxcv".indexOf(e.key.toLowerCase());
+ if(sk>=0&&SKILLS[sk]){var uid=firstUidOfType(SKILLS[sk].id);if(uid)castSkill(uid);return;}
+ if(/^[1-9]$/.test(e.key)||e.key==="0"){var tv=["dungeon","heroes","gear","forge","upgrades","ach","quests","rebirth","runes","potions"];setTab(tv[e.key==="0"?9:+e.key-1]);}
+});
+
+/* ============ START ============ */
+var loaded=load();if(loaded)S=loaded;
+initRuntime();var off=offline();renderAll();if(off)showOffline(off);
+$("#soundBtn").textContent=S.settings.sound?"🔊 Dźwięk":"🔇 Cicho";
+checkProgress();save();
+setInterval(save,5000);window.addEventListener("beforeunload",save);
+document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
+window.addEventListener("resize",function(){if(rt.tab==="upgrades")drawTreeLinks();});
+function loop(ts){
+ if(!rt.last)rt.last=ts;var dt=Math.min(.1,(ts-rt.last)/1000);rt.last=ts;
+ if(!rt.paused&&!$("#modal").classList.contains("on"))tick(dt*(S.speed||1));
+ rt.acc+=dt;rt.secAcc+=dt;
+ if(rt.acc>=.18){rt.acc=0;renderTop();renderDungeon();if(rt.tab==="heroes")updateHeroBars();if(rt.tab==="potions")updateEffectTimers();}
+ if(rt.secAcc>=1){rt.secAcc=0;checkProgress();}
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>FRONT 1943 v2 — Czołgi i Skrzydła</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div><div class="scanlines"></div>
+
+  <!-- ============================== HUD ============================== -->
+  <div id="hud">
+    <div id="topbar">
+      <div class="score blue">NIEBIESCY <b id="blueScore">0</b></div>
+      <div class="center">
+        <div id="mission">OPERACJA: PRZEŁAMANIE FRONTU</div>
+        <div id="timer">08:00</div>
+      </div>
+      <div class="score red"><b id="redScore">0</b> CZERWONI</div>
+    </div>
+
+    <div id="objPanel" class="panel">
+      <div class="lbl">BILETY / PRZEBIEG FRONTU</div>
+      <div class="ticket blue"><i id="blueTickets"></i><span id="blueTicketsTxt">100</span></div>
+      <div class="ticket red"><i id="redTickets"></i><span id="redTicketsTxt">100</span></div>
+      <div id="zoneList" class="zones"></div>
+    </div>
+
+    <div id="leftPanel" class="panel">
+      <div class="lbl">JEDNOSTKA</div>
+      <div id="vehName">T-34/76</div>
+      <div id="vehTag">CZOŁG · ZSRR</div>
+      <div class="barwrap"><div id="hpBar" class="bar hp"></div></div>
+      <div id="hpText" class="tiny">110 / 110</div>
+      <div id="moduleList" class="modules"></div>
+      <div class="statline"><span id="speedText">0 km/h</span><span id="altText">—</span></div>
+      <div id="statusText" class="status"></div>
+      <div id="kitStatus" class="kit">DYM 3 · NAPRAWA 2</div>
+      <div id="armorStatus" class="armor-status">PANCERZ · ZAŁOGA · MAGAZYN</div>
+      <div class="keys">[1/2] AP / HE · [G] DYM · [R] NAPRAWA · [E] GAŚNICA<br>[Q] WSPOMAGANIE CELU · [V] KAMERA · [TAB] POJAZD</div>
+    </div>
+
+    <div id="rightPanel" class="panel">
+      <div class="lbl">RADAR · 400 m</div>
+      <canvas id="radar" width="184" height="184"></canvas>
+      <div id="killfeed"></div>
+    </div>
+
+    <div id="bottomPanel" class="panel">
+      <div class="weapon"><span class="lbl">UZBROJENIE</span><b id="weaponName">DZIAŁO 76 mm</b></div>
+      <div class="ammo"><span class="lbl">AMUNICJA</span><b id="ammoText">AP ✦</b></div>
+      <div class="reloadwrap"><div id="reloadBar" class="bar reload"></div><span id="reloadText">GOTOWE</span></div>
+    </div>
+
+    <div id="crosshair"><i></i><i></i><i></i><i></i><span></span></div>
+    <div id="hitmark">✕</div>
+    <div id="msg"></div>
+    <div id="damageVignette"></div>
+  </div>
+
+  <!-- ============================== MENU ============================= -->
+  <div id="menu" class="overlay">
+    <div class="menu-inner">
+      <div class="titlewrap">
+        <div class="kicker">WESTERN FRONT · 1943 · DRUŻYNOWA BITWA 3D</div>
+        <h1>FRONT <span>1943</span></h1>
+        <p class="sub">Czołgi i skrzydła. Ty i niebiescy przeciwko czerwonym AI.</p>
+      </div>
+
+      <div class="menu-top">
+        <div id="profileBox" class="profile"></div>
+        <div class="setup">
+          <div class="sectitle">TRYB WALKI</div>
+          <div id="modeButtons" class="pill-buttons">
+            <button data-mode="capture" class="on">🎯 PRZEŁAMANIE FRONTU</button>
+            <button data-mode="deathmatch">💥 BITWA ZNISZCZENIA</button>
+          </div>
+          <div class="sectitle" style="margin-top:12px">POGODA / PORA</div>
+          <div id="weatherButtons" class="pill-buttons">
+            <button data-weather="day" class="on">☀ DZIEŃ</button>
+            <button data-weather="dusk">🌇 ZMROK</button>
+            <button data-weather="night">🌙 NOC</button>
+            <button data-weather="fog">🌫 MGŁA</button>
+          </div>
+          <div class="sectitle" style="margin-top:12px">POZIOM WROGA</div>
+          <div id="diffButtons" class="pill-buttons">
+            <button data-diff="0">SZEREGOWIEC</button>
+            <button data-diff="1" class="on">WETERAN</button>
+            <button data-diff="2">AS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-cols">
+        <div class="hangar">
+          <div class="sectitle">01 · WYBIERZ POJAZD</div>
+          <div id="vehicleGrid" class="vehicle-grid"></div>
+        </div>
+        <div class="briefing">
+          <div class="sectitle">02 · ROZKAZ</div>
+          <div class="preview-wrap"><canvas id="preview"></canvas><div class="preview-tag">PODGLĄD 3D · OBRACA SIĘ</div></div>
+          <div id="detailCard" class="detail-card"></div>
+          <button id="startBtn" class="start-btn">▶ ROZPOCZNIJ WALKĘ</button>
+          <div class="hint">Zdobywaj punkty A · B · C, aby wyczerpać bilety wroga. Sojusznicy walczą u Twojej strony.</div>
+        </div>
+      </div>
+
+      <div class="controls-strip">
+        <span><b>CZOŁG</b> WASD jazda · MYSZ wieża · 1/2 AP/HE · SPACE działo · G dym · R naprawa · E gaśnica</span>
+        <span><b>SAMOLOT</b> WASD ster · SPACE karabiny · 2 rakiety · B bomby · SHIFT boost</span>
+        <span><b>V</b> kamera · <b>TAB</b> zmiana pojazdu · <b>P</b> pauza · <b>M</b> dźwięk</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ RESPAWN ============================ -->
+  <div id="respawn" class="overlay hidden small">
+    <div class="dialog">
+      <div class="kicker">JEDNOSTKA ZNISZCZONA</div>
+      <h2 id="deathReason">WRÓG TRAFIŁ W PANCERZ</h2>
+      <p>Powrót na pozycję wyjściową za <b id="respawnCount">4</b> s.</p>
+      <div id="respawnChoices" class="choice-row"></div>
+      <button id="respawnBtn" class="ghost-btn">ZMIANA POJAZDU / WRÓĆ WCZEŚNIEJ</button>
+    </div>
+  </div>
+
+  <!-- ============================ GAMEOVER =========================== -->
+  <div id="gameover" class="overlay hidden small">
+    <div class="dialog">
+      <div id="endKicker" class="kicker">KONIEC WALKI</div>
+      <h2 id="endTitle">ZWYCIĘSTWO</h2>
+      <div id="endStats" class="end-stats"></div>
+      <div id="xpGain" class="xgain">+0 XP</div>
+      <div id="rankLine" class="rankline">RANG: SZEREGOWIEC</div>
+      <button id="againBtn" class="start-btn">▶ JESZCZE JEDNA BITWA</button>
+      <button id="menuBtn" class="ghost-btn">POWRÓT DO HANGARU</button>
+    </div>
+  </div>
+
+  <!-- ============================= PAUSE ============================= -->
+  <div id="pause" class="overlay hidden small">
+    <div class="dialog">
+      <div class="kicker">WSTRZYMANIE WALKI</div>
+      <h2>PAUZA</h2>
+      <p>Wciśnij <b>P</b>, aby wrócić na pole bitwy.</p>
+      <button id="resumeBtn" class="start-btn">▶ WZNÓW</button>
+      <button id="quitBtn" class="ghost-btn">WYJDŹ DO MENU</button>
+    </div>
+  </div>
+</div>
+
+<script src="models_blender.js"></script>
+<script src="models.js"></script>
+<script src="engine.js"></script>
+<script src="preview.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
